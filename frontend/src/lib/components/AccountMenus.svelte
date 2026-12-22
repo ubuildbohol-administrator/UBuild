@@ -2,9 +2,7 @@
 	import FolderOpen from '@lucide/svelte/icons/folder-open';
 	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 	import LogOut from '@lucide/svelte/icons/log-out';
-	import Pencil from '@lucide/svelte/icons/pencil';
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
-	import UserRound from '@lucide/svelte/icons/user-round';
 	import { enhance } from '$app/forms';
 	import { VERIFICATION } from '#lib/format.ts';
 	import type { Me } from '#lib/types.ts';
@@ -20,7 +18,6 @@
 	const links = $derived([
 		{ href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
 		{ href: '/dashboard/projects', label: 'My projects', icon: FolderOpen },
-		{ href: `/u/${me.person.handle}`, label: 'Public profile', icon: UserRound },
 		...(me.role === 'member' ? [] : [{ href: '/admin', label: 'Administration', icon: ShieldCheck }])
 	]);
 	const row = 'cursor-pointer gap-3 rounded-md px-3 py-2.5 font-medium [&_svg]:!size-4.5';
@@ -34,22 +31,19 @@
 		{/snippet}
 	</Menu.Trigger>
 	<Menu.Content align="end" collisionPadding={12} class="w-[min(21rem,calc(100vw-2rem))] rounded-xl p-2 shadow-xl">
-		<div class="flex items-center gap-3.5 px-2 pt-2 pb-3">
-			<Menu.Item class="relative shrink-0 cursor-pointer rounded-full p-0">
-				{#snippet child({ props })}
-					<a href="/settings" {...props}>
-						<Avatar person={me.person} class="size-14 text-base" />
-						<span class="bg-card text-foreground shadow-lift absolute -right-0.5 -bottom-0.5 flex size-6 items-center justify-center rounded-full"><Pencil class="!size-3" aria-hidden="true" /></span>
-						<span class="sr-only">Edit your profile and picture</span>
-					</a>
-				{/snippet}
-			</Menu.Item>
-			<div class="min-w-0">
-				<p class="flex items-center gap-1.5 text-base leading-tight font-semibold"><span class="truncate">{me.person.name}</span>{#if verified}<Verified class="size-4.5" />{/if}</p>
-				<p class="text-muted-foreground mt-0.5 truncate text-sm">{email}</p>
-				{#if me.suspended || !verified}<p class="text-warning mt-0.5 text-sm font-medium">{me.suspended ? 'Suspended' : `Verification: ${VERIFICATION[me.verification_status]}`}</p>{/if}
-			</div>
-		</div>
+		<Menu.Item class="mb-2 cursor-pointer gap-3.5 rounded-lg p-2">
+			{#snippet child({ props })}
+				<a href="/u/{me.person.handle}" {...props}>
+					<Avatar person={me.person} class="size-14 text-base" />
+					<span class="min-w-0 flex-1">
+						<span class="flex items-center gap-1.5 text-base leading-tight font-semibold"><span class="truncate">{me.person.name}</span>{#if verified}<Verified class="size-4.5" />{/if}</span>
+						<span class="text-muted-foreground mt-0.5 block truncate text-sm">{email}</span>
+						{#if me.suspended || !verified}<span class="text-warning mt-0.5 block text-sm font-medium">{me.suspended ? 'Suspended' : `Verification: ${VERIFICATION[me.verification_status]}`}</span>{/if}
+						<span class="sr-only">See your public profile</span>
+					</span>
+				</a>
+			{/snippet}
+		</Menu.Item>
 		<Menu.Item>
 			{#snippet child({ props })}<a href="/settings/account" {...props} class="{buttonVariants({ variant: 'outline' })} data-highlighted:bg-accent w-full outline-hidden">Manage your account</a>{/snippet}
 		</Menu.Item>

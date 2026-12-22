@@ -28,8 +28,15 @@
 	--border: light-dark(#e3e7f0, #28334d);
 	--input: light-dark(#7d879d, #5d6b89);
 	--ring: var(--primary);
+	/* Height of the tab bar at the bottom of small screens. */
+	--tabs: 0px;
 	--radius: 16px;
 	--lift: 0 1px 2px light-dark(rgb(19 26 44 / 0.05), rgb(0 0 0 / 0.3)), 0 12px 32px -16px light-dark(rgb(19 26 44 / 0.16), rgb(0 0 0 / 0.5));
+}
+@media (width < 64rem) {
+	:root {
+		--tabs: calc(4rem + env(safe-area-inset-bottom));
+	}
 }
 [data-theme='light'] {
 	color-scheme: light;
@@ -76,6 +83,25 @@
 		scroll-padding-top: 5rem;
 		scrollbar-gutter: stable;
 		-webkit-tap-highlight-color: transparent;
+	}
+	@media (pointer: coarse) {
+		html {
+			scroll-padding-bottom: calc(var(--tabs) + 1rem);
+		}
+		/* Feels like an app: two fingers do not zoom the page. The phone's own magnifier still works, and so does pinching an opened picture. */
+		html:not(:has(dialog[open])) {
+			touch-action: pan-x pan-y;
+		}
+		header,
+		button,
+		summary {
+			user-select: none;
+			-webkit-touch-callout: none;
+		}
+	}
+	/* Turned sideways, nothing hides behind the camera. */
+	body {
+		padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 	}
 	/* Everything is sized in rem, so on very large screens the whole page grows together. */
 	@media (min-width: 1920px) {
@@ -215,6 +241,12 @@
 		border-radius: var(--radius-md);
 		color: var(--foreground);
 		transition: border-color 0.15s, box-shadow 0.15s;
+	}
+	/* iPhones zoom into any field with smaller text. */
+	@media (pointer: coarse) {
+		.field-input {
+			font-size: 1rem;
+		}
 	}
 	/* For search boxes and filters, which say what they are without an outline. */
 	.field-soft {

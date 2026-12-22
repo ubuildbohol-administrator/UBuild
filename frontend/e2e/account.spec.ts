@@ -269,13 +269,20 @@ test('a username can be changed, but not to a reserved one', async ({ browser })
 	const page = await (await browser.newContext({ storageState: as('dan') })).newPage();
 	const mine = `dan-${RUN}`;
 	await open(page, '/settings');
-	await page.getByLabel('Username').fill('ub-admin');
-	await page.getByRole('button', { name: 'Save profile' }).click();
+	const username = page.getByRole('textbox', { name: 'Username' });
+	const section = page.getByRole('region', { name: 'Picture and username' });
+	await expect(username).toBeDisabled();
+	await section.getByRole('link', { name: 'Edit' }).click();
+	await username.fill('ub-admin');
+	await section.getByRole('button', { name: 'Save' }).click();
 	await expect(page.getByText('This username is reserved. Try another one.')).toBeVisible();
-	await page.getByLabel('Username').fill(mine);
-	await page.getByRole('button', { name: 'Save profile' }).click();
-	await expect(page.getByText('Profile saved.')).toBeVisible();
-	await page.getByRole('link', { name: 'your profile page' }).click();
+	await username.fill(mine);
+	await section.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Username changed.')).toBeVisible();
+	await expect(username).toBeDisabled();
+	// Your name in the account menu leads to the public profile.
+	await page.getByRole('button', { name: 'Your account' }).click();
+	await page.getByRole('menuitem', { name: /See your public profile/ }).click();
 	await expect(page).toHaveURL(`/u/${mine}`);
 	const card = page.getByRole('article').first();
 	await expect(card.getByText(`@${mine}`, { exact: true })).toBeVisible();
@@ -296,4 +303,26 @@ test('an administrator gives and takes back the Founder badge', async ({ browser
 	await expect(page.getByRole('button', { name: 'Give Founder badge' })).toBeVisible();
 	await page.context().close();
 	await visitor.context().close();
+});
+
+test('social accounts are linked one by one and keep what is typed elsewhere', async ({ browser }) => {
+	const page = await (await browser.newContext({ storageState: as('dan') })).newPage();
+	await open(page, '/settings');
+	const row = page.getByRole('region', { name: 'Social accounts' }).getByRole('listitem').filter({ hasText: 'TikTok' });
+	await page.getByLabel('About you').fill('Not saved yet');
+	await row.getByRole('link', { name: 'Link' }).click();
+	await row.getByRole('textbox').fill('https://example.com/dan');
+	await row.getByRole('button', { name: 'Save' }).click();
+	await expect(row.getByText('Enter your username, or paste the link to your profile on this site.')).toBeVisible();
+	await row.getByRole('textbox').fill(`@dan.${RUN}`);
+	await row.getByRole('button', { name: 'Save' }).click();
+	await expect(row.getByRole('link', { name: `tiktok.com/@dan.${RUN}` })).toBeVisible();
+	await expect(page.getByLabel('About you')).toHaveValue('Not saved yet');
+	await page.getByRole('link', { name: 'your profile page' }).click();
+	await expect(page).toHaveURL(/\/u\//);
+	await expect(page.getByRole('link', { name: 'TikTok', exact: true })).toHaveAttribute('href', `https://tiktok.com/@dan.${RUN}`);
+	await open(page, '/settings');
+	await row.getByRole('button', { name: 'Remove' }).click();
+	await expect(row.getByText('Not linked')).toBeVisible();
+	await page.context().close();
 });

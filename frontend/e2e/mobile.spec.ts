@@ -33,3 +33,29 @@ test.describe('signed in', () => {
 		}
 	});
 });
+test('works like an app: tabs, no pinch zoom, installable, and a page for no connection', async ({ page, context }) => {
+	await open(page, '/');
+	const tabs = page.getByRole('navigation', { name: 'Tabs' });
+	await tabs.getByRole('link', { name: 'Ranking' }).click();
+	await expect(page).toHaveURL('/leaderboard');
+	await expect(tabs.getByRole('link', { name: 'Ranking' })).toHaveAttribute('aria-current', 'page');
+	expect(await page.evaluate(() => getComputedStyle(document.documentElement).touchAction)).toBe('pan-x pan-y');
+
+	await page.locator('summary', { hasText: 'Menu' }).click();
+	await page.getByRole('button', { name: 'Install the app' }).click();
+	await expect(page.getByRole('dialog', { name: 'Put UBuild on your home screen' })).toBeVisible();
+
+	const manifest = await (await page.request.get('/manifest.webmanifest')).json();
+	expect(manifest.display).toBe('standalone');
+	for (const { src } of manifest.icons) expect((await page.request.get(src)).headers()['content-type'], src).toBe('image/png');
+
+	await page.evaluate(() => navigator.serviceWorker.ready);
+	await context.setOffline(true);
+	await page.goto('/people');
+	await expect(page.getByRole('heading', { name: 'You are offline' })).toBeVisible();
+	await context.setOffline(false);
+	await page.getByRole('link', { name: 'Try again' }).click();
+	await expect(page.getByRole('heading', { name: 'People' })).toBeVisible();
+	// Nothing personal is kept: the offline page is the only thing stored.
+	expect(await page.evaluate(async () => (await Promise.all((await caches.keys()).map(async (key) => (await (await caches.open(key)).keys()).map((r) => new URL(r.url).pathname)))).flat())).toEqual(['/offline.html']);
+});

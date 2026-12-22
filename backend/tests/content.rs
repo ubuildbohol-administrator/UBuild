@@ -200,3 +200,24 @@ async fn badges_come_from_activity_and_only_administrators_name_a_founder() {
     assert!(got(2, "top_contributor") && got(2, "creator") && !got(2, "top_fan"));
     assert!(has[3].is_empty());
 }
+
+#[tokio::test]
+async fn social_accounts_take_a_username_or_a_link_and_follow_privacy() {
+    let app = app().await;
+    let me = app.verified("CPE").await;
+    let mut profile = app.get("/v1/me/profile", me).await.data();
+    let path = format!("/v1/users/{}", profile["handle"].as_str().unwrap());
+    profile["tiktok_url"] = json!("@juan");
+    profile["facebook_url"] = json!("https://www.facebook.com/profile.php?id=100");
+    app.put("/v1/me/profile", me, profile.clone()).await.done();
+    let shown = app.get(&path, None).await.data();
+    assert_eq!(shown["tiktok_url"], "https://tiktok.com/@juan");
+    assert_eq!(shown["facebook_url"], "https://www.facebook.com/profile.php?id=100");
+    profile["instagram_url"] = json!("https://example.com/juan");
+    let refused = app.put("/v1/me/profile", me, profile.clone()).await.json();
+    assert!(refused["error"]["fields"]["instagram_url"].is_string());
+    profile["instagram_url"] = Value::Null;
+    profile["is_public"] = json!(false);
+    app.put("/v1/me/profile", me, profile).await.done();
+    assert!(app.get(&path, None).await.data()["tiktok_url"].is_null());
+}

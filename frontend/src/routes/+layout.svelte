@@ -2,9 +2,11 @@
 	import '../app.css';
 	import { PUBLIC_API_URL } from '$app/env/public';
 	import { navigating, page } from '$app/state';
+	import InstallApp from '#lib/components/InstallApp.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import SiteHeader from '#lib/components/SiteHeader.svelte';
 	import SlowPage from '#lib/components/SlowPage.svelte';
+	import TabBar from '#lib/components/TabBar.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import Toasts from '#lib/components/Toasts.svelte';
 
@@ -22,9 +24,9 @@
 </script>
 
 <a href="#main" class="bg-primary text-primary-foreground sr-only z-[70] rounded-md px-4 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
-{#if navigating.to}<div class="progress bg-primary fixed inset-x-0 top-0 z-[60] h-0.5 origin-left" role="progressbar" aria-label="Loading page"></div>{/if}
+{#if navigating.to}<div class="progress bg-primary fixed inset-x-0 top-[env(safe-area-inset-top)] z-[60] h-0.5 origin-left" role="progressbar" aria-label="Loading page"></div>{/if}
 
-<div class="flex min-h-dvh flex-col">
+<div class="flex min-h-dvh flex-col pb-(--tabs)">
 	<SiteHeader me={data.me} email={data.email} Account={data.Account} />
 	{#if notice}
 		<div class="wrap text-sm">
@@ -49,6 +51,8 @@
 		</div>
 	</footer>
 </div>
+<TabBar signedIn={!!data.me} />
+<InstallApp />
 <Toasts />
 <svelte:head>
 	<!-- Opens the connection early, so the first click does not wait for it. -->

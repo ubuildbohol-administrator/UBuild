@@ -6099,6 +6099,12 @@
               "bio": {
                 "type": "string"
               },
+              "facebook_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "github_url": {
                 "type": [
                   "string",
@@ -6107,6 +6113,12 @@
               },
               "handle": {
                 "type": "string"
+              },
+              "instagram_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "is_public": {
                 "type": "boolean"
@@ -6125,6 +6137,24 @@
               },
               "show_achievements": {
                 "type": "boolean"
+              },
+              "tiktok_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "x_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "youtube_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             }
           }
@@ -6282,7 +6312,19 @@
                       "$ref": "#/components/schemas/ProjectCard"
                     }
                   },
+                  "facebook_url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "github_url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "instagram_url": {
                     "type": [
                       "string",
                       "null"
@@ -6309,6 +6351,24 @@
                     }
                   },
                   "portfolio_url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "tiktok_url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "x_url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "youtube_url": {
                     "type": [
                       "string",
                       "null"
@@ -7960,6 +8020,12 @@
           "bio": {
             "type": "string"
           },
+          "facebook_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "github_url": {
             "type": [
               "string",
@@ -7968,6 +8034,12 @@
           },
           "handle": {
             "type": "string"
+          },
+          "instagram_url": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "is_public": {
             "type": "boolean"
@@ -7986,6 +8058,24 @@
           },
           "show_achievements": {
             "type": "boolean"
+          },
+          "tiktok_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "x_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "youtube_url": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -9315,7 +9405,19 @@
                   "$ref": "#/components/schemas/ProjectCard"
                 }
               },
+              "facebook_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "github_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "instagram_url": {
                 "type": [
                   "string",
                   "null"
@@ -9346,6 +9448,24 @@
                   "string",
                   "null"
                 ]
+              },
+              "tiktok_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "x_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "youtube_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             }
           }
@@ -9362,6 +9482,12 @@
           "bio": {
             "type": "string"
           },
+          "facebook_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "github_url": {
             "type": [
               "string",
@@ -9369,6 +9495,12 @@
             ]
           },
           "handle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "instagram_url": {
             "type": [
               "string",
               "null"
@@ -9391,6 +9523,24 @@
           },
           "show_achievements": {
             "type": "boolean"
+          },
+          "tiktok_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "x_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "youtube_url": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "additionalProperties": false

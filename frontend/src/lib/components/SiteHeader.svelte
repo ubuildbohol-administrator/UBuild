@@ -3,9 +3,11 @@
 	import MenuIcon from '@lucide/svelte/icons/menu';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Search from '@lucide/svelte/icons/search';
+	import Smartphone from '@lucide/svelte/icons/smartphone';
 	import X from '@lucide/svelte/icons/x';
 	import { afterNavigate } from '$app/navigation';
 	import { navigating, page } from '$app/state';
+	import { install, startInstall } from '#lib/install.svelte.ts';
 	import type { Me } from '#lib/types.ts';
 	import type AccountMenus from './AccountMenus.svelte';
 	import Logo from './Logo.svelte';
@@ -35,7 +37,7 @@
 	</form>
 {/snippet}
 
-<header class="bg-background/80 sticky top-0 z-40 backdrop-blur-xl">
+<header class="bg-background/80 sticky top-0 z-40 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
 	<div class="wrap flex h-18 items-center gap-2 lg:gap-6">
 		<a href="/" aria-label="UBuild, home"><Logo /></a>
 		<nav class="hidden items-center gap-1 lg:flex" aria-label="Main">
@@ -66,6 +68,7 @@
 							<a {href} aria-current={current(href!) && 'page'} class="hover:bg-muted aria-[current]:text-primary rounded-md px-3 py-2.5 font-semibold">{label}</a>
 						{/each}
 					</nav>
+					{#if install.possible}<Button variant="outline" class="w-full" onclick={() => { details?.removeAttribute('open'); startInstall(); }}><Smartphone aria-hidden="true" />Install the app</Button>{/if}
 				</div>
 			</details>
 		</div>

@@ -109,7 +109,7 @@ model! {
         #[serde(flatten)] person: Person,
         /// False when the person keeps their profile private; the remaining fields are then empty.
         is_public: bool,
-        bio: String, github_url: Option<String>, linkedin_url: Option<String>, portfolio_url: Option<String>, joined_at: DateTime<Utc>,
+        bio: String, github_url: Option<String>, linkedin_url: Option<String>, facebook_url: Option<String>, instagram_url: Option<String>, tiktok_url: Option<String>, youtube_url: Option<String>, x_url: Option<String>, portfolio_url: Option<String>, joined_at: DateTime<Utc>,
         /// founder, weekly_winner, top_contributor, top_fan, creator, early_member; the most important first.
         badges: Vec<String>,
         owned: Vec<ProjectCard>, collaborations: Vec<ProjectCard>, achievements: Vec<Achievement>,
@@ -124,7 +124,7 @@ model! {
         current: bool,
     }
     Me { person: Person, role: String, verification_status: String, verification_note: Option<String>, suspended: bool, two_step: bool, unread: i64, invitations: i64, deletion_requested: bool }
-    MyProfile { handle: String, bio: String, github_url: Option<String>, linkedin_url: Option<String>, portfolio_url: Option<String>, is_public: bool, show_achievements: bool }
+    MyProfile { handle: String, bio: String, github_url: Option<String>, linkedin_url: Option<String>, facebook_url: Option<String>, instagram_url: Option<String>, tiktok_url: Option<String>, youtube_url: Option<String>, x_url: Option<String>, portfolio_url: Option<String>, is_public: bool, show_achievements: bool }
     Identity {
         first_name: String, middle_name: Option<String>, surname: String, birthdate: NaiveDate, phone: String, student_id: Option<String>,
         affiliation: String, department_id: Uuid,
@@ -198,7 +198,7 @@ input! {
         consent: bool,
     }
     IdentityInput { first_name: String, middle_name: Option<String>, surname: String, birthdate: NaiveDate, phone: String, student_id: String, affiliation: String, department_id: Uuid }
-    ProfileInput { handle: Option<String>, bio: String, github_url: Option<String>, linkedin_url: Option<String>, portfolio_url: Option<String>, is_public: bool, show_achievements: bool }
+    ProfileInput { handle: Option<String>, bio: String, github_url: Option<String>, linkedin_url: Option<String>, facebook_url: Option<String>, instagram_url: Option<String>, tiktok_url: Option<String>, youtube_url: Option<String>, x_url: Option<String>, portfolio_url: Option<String>, is_public: bool, show_achievements: bool }
     NewProject { title: String }
     DraftInput {
         title: String, short_description: String, description_md: String, primary_department_id: Uuid, category_id: Option<Uuid>, dev_status: Option<String>, project_type: String,

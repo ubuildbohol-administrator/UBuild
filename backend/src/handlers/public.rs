@@ -261,6 +261,7 @@ pub async fn profile(State(state): State<AppState>, headers: HeaderMap, Path(han
             Profile,
             "select app.person(u.id) || jsonb_build_object('is_public', u.is_public, 'joined_at', u.created_at, 'badges', coalesce(app.badges(u.id), '{}'), 'bio', case when u.is_public then u.bio else '' end,
                'github_url', case when u.is_public then u.github_url end, 'linkedin_url', case when u.is_public then u.linkedin_url end,
+               'facebook_url', case when u.is_public then u.facebook_url end, 'instagram_url', case when u.is_public then u.instagram_url end, 'tiktok_url', case when u.is_public then u.tiktok_url end, 'youtube_url', case when u.is_public then u.youtube_url end, 'x_url', case when u.is_public then u.x_url end,
                'portfolio_url', case when u.is_public then u.portfolio_url end,
                'owned', coalesce((select jsonb_agg(app.project_card(p.id) order by p.published_at desc) from projects p where p.owner_id = u.id and p.state = 'published' and u.is_public), '[]'),
                'collaborations', coalesce((select jsonb_agg(app.project_card(p.id) order by p.published_at desc) from project_members m join projects p on p.id = m.project_id and p.state = 'published'

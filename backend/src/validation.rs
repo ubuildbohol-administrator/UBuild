@@ -126,11 +126,23 @@ pub fn link(value: &str) -> Result<String, &'static str> {
     Ok(url.into())
 }
 
-pub fn link_on(value: &str, host: &str, message: &'static str) -> Result<String, &'static str> {
-    let url = link(value)?;
-    let parsed = Url::parse(&url).map_err(|_| message)?;
-    let actual = parsed.host_str().unwrap_or_default();
-    if parsed.scheme() == "https" && (actual == host || actual.ends_with(&format!(".{host}"))) { Ok(url) } else { Err(message) }
+/// A profile on another site: a pasted link to one of `hosts`, or just the username, which goes after `before` on the first host.
+pub fn social(value: &str, hosts: &[&str], before: &str) -> Result<String, &'static str> {
+    const MESSAGE: &str = "Enter your username, or paste the link to your profile on this site.";
+    let name = value.trim().trim_start_matches('@');
+    let on_host = |h: &str| hosts.iter().any(|host| h == *host || h.strip_suffix(host).is_some_and(|rest| rest.ends_with('.')));
+    let url = if name.contains("://") {
+        name.replacen("http://", "https://", 1)
+    } else if name.split_once('/').is_some_and(|(h, _)| on_host(&h.to_lowercase())) {
+        format!("https://{name}")
+    } else if !name.is_empty() && name.chars().all(|c| c.is_alphanumeric() || matches!(c, '.' | '_' | '-')) {
+        format!("https://{}/{before}{name}", hosts[0])
+    } else {
+        return Err(MESSAGE);
+    };
+    let url = Url::parse(&link(&url)?).map_err(|_| MESSAGE)?;
+    let ok = url.scheme() == "https" && on_host(url.host_str().unwrap_or_default()) && url.path().len() > 1 && url.as_str().len() <= 300;
+    if ok { Ok(url.into()) } else { Err(MESSAGE) }
 }
 
 /// Accepts watch, youtu.be, Shorts, embed and live links and returns the 11-character video id.
@@ -195,8 +207,22 @@ mod tests {
         for bad in ["javascript:alert(1)", "ftp://a.com", "https://user:pw@a.com", "https://localhost/x", "data:text/html,x", "ub.edu.ph"] {
             assert!(link(bad).is_err(), "{bad}");
         }
-        assert!(link_on("https://github.com/x", "github.com", "no").is_ok());
-        assert!(link_on("https://evilgithub.com/x", "github.com", "no").is_err());
+        let x = |v| social(v, &["x.com", "twitter.com"], "");
+        assert_eq!(x("@juan_dc").unwrap(), "https://x.com/juan_dc");
+        assert_eq!(x("www.twitter.com/juan").unwrap(), "https://www.twitter.com/juan");
+        assert_eq!(x("http://x.com/juan").unwrap(), "https://x.com/juan");
+        assert_eq!(social("juan", &["tiktok.com"], "@").unwrap(), "https://tiktok.com/@juan");
+        for bad in [
+            "https://evilx.com/juan",
+            "https://x.com/",
+            "https://x.com.evil.com/a",
+            "javascript:alert(1)",
+            "two words",
+            "@",
+            "https://me@x.com/a",
+        ] {
+            assert!(x(bad).is_err(), "{bad}");
+        }
     }
 
     #[test]

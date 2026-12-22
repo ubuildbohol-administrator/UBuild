@@ -1606,12 +1606,17 @@ export interface components {
         Data_MyProfile: {
             data: {
                 bio: string;
+                facebook_url?: string | null;
                 github_url?: string | null;
                 handle: string;
+                instagram_url?: string | null;
                 is_public: boolean;
                 linkedin_url?: string | null;
                 portfolio_url?: string | null;
                 show_achievements: boolean;
+                tiktok_url?: string | null;
+                x_url?: string | null;
+                youtube_url?: string | null;
             };
         };
         Data_Option_MyReview: {
@@ -1645,7 +1650,9 @@ export interface components {
                 badges: string[];
                 bio: string;
                 collaborations: components["schemas"]["ProjectCard"][];
+                facebook_url?: string | null;
                 github_url?: string | null;
+                instagram_url?: string | null;
                 /** @description False when the person keeps their profile private; the remaining fields are then empty. */
                 is_public: boolean;
                 /** Format: date-time */
@@ -1653,6 +1660,9 @@ export interface components {
                 linkedin_url?: string | null;
                 owned: components["schemas"]["ProjectCard"][];
                 portfolio_url?: string | null;
+                tiktok_url?: string | null;
+                x_url?: string | null;
+                youtube_url?: string | null;
             };
         };
         Data_ProjectDetail: {
@@ -2080,12 +2090,17 @@ export interface components {
         };
         MyProfile: {
             bio: string;
+            facebook_url?: string | null;
             github_url?: string | null;
             handle: string;
+            instagram_url?: string | null;
             is_public: boolean;
             linkedin_url?: string | null;
             portfolio_url?: string | null;
             show_achievements: boolean;
+            tiktok_url?: string | null;
+            x_url?: string | null;
+            youtube_url?: string | null;
         };
         MyProject: {
             can_edit: boolean;
@@ -2434,7 +2449,9 @@ export interface components {
             badges: string[];
             bio: string;
             collaborations: components["schemas"]["ProjectCard"][];
+            facebook_url?: string | null;
             github_url?: string | null;
+            instagram_url?: string | null;
             /** @description False when the person keeps their profile private; the remaining fields are then empty. */
             is_public: boolean;
             /** Format: date-time */
@@ -2442,15 +2459,23 @@ export interface components {
             linkedin_url?: string | null;
             owned: components["schemas"]["ProjectCard"][];
             portfolio_url?: string | null;
+            tiktok_url?: string | null;
+            x_url?: string | null;
+            youtube_url?: string | null;
         };
         ProfileInput: {
             bio: string;
+            facebook_url?: string | null;
             github_url?: string | null;
             handle?: string | null;
+            instagram_url?: string | null;
             is_public: boolean;
             linkedin_url?: string | null;
             portfolio_url?: string | null;
             show_achievements: boolean;
+            tiktok_url?: string | null;
+            x_url?: string | null;
+            youtube_url?: string | null;
         };
         ProjectCard: {
             category: components["schemas"]["Category"];

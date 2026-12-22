@@ -59,15 +59,22 @@ pub async fn put_profile(State(state): State<AppState>, viewer: Viewer, Body(inp
     let handle = input.handle.filter(|h| *h != current).and_then(|h| c.parse(validation::username(&h), "handle"));
     let bio = validation::text(&input.bio);
     c.length(&bio, 0, 600, "bio");
-    let github = validation::optional(input.github_url)
-        .and_then(|v| c.parse(validation::link_on(&v, "github.com", "Enter a link to your GitHub profile."), "github_url"));
-    let linkedin = validation::optional(input.linkedin_url)
-        .and_then(|v| c.parse(validation::link_on(&v, "linkedin.com", "Enter a link to your LinkedIn profile."), "linkedin_url"));
+    let mut social = |value: Option<String>, hosts: &[&str], before: &str, field| {
+        validation::optional(value).and_then(|v| c.parse(validation::social(&v, hosts, before), field))
+    };
+    let github = social(input.github_url, &["github.com"], "", "github_url");
+    let linkedin = social(input.linkedin_url, &["linkedin.com"], "in/", "linkedin_url");
+    let facebook = social(input.facebook_url, &["facebook.com", "fb.com"], "", "facebook_url");
+    let instagram = social(input.instagram_url, &["instagram.com"], "", "instagram_url");
+    let tiktok = social(input.tiktok_url, &["tiktok.com"], "@", "tiktok_url");
+    let youtube = social(input.youtube_url, &["youtube.com"], "@", "youtube_url");
+    let x = social(input.x_url, &["x.com", "twitter.com"], "", "x_url");
     let portfolio = validation::optional(input.portfolio_url).and_then(|v| c.parse(validation::link(&v), "portfolio_url"));
     c.finish()?;
     exec!(
         tx,
-        "update profiles set bio = $2, github_url = $3, linkedin_url = $4, portfolio_url = $5, is_public = $6, show_achievements = $7, handle = coalesce($8, handle) where id = $1",
+        "update profiles set bio = $2, github_url = $3, linkedin_url = $4, portfolio_url = $5, is_public = $6, show_achievements = $7, handle = coalesce($8, handle),
+           facebook_url = $9, instagram_url = $10, tiktok_url = $11, youtube_url = $12, x_url = $13 where id = $1",
         id,
         bio,
         github,
@@ -75,7 +82,12 @@ pub async fn put_profile(State(state): State<AppState>, viewer: Viewer, Body(inp
         portfolio,
         input.is_public,
         input.show_achievements,
-        handle
+        handle,
+        facebook,
+        instagram,
+        tiktok,
+        youtube,
+        x
     )?;
     tx.commit().await?;
     state.cache.clear();

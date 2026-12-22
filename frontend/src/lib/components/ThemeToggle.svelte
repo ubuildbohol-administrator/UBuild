@@ -12,6 +12,13 @@
 	$effect(() => {
 		theme = document.documentElement.dataset.theme ?? 'system';
 	});
+	// The bar around the clock and battery follows the chosen theme too.
+	$effect(() => {
+		for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+			const dark = theme === 'system' ? meta.media.includes('dark') : theme === 'dark';
+			meta.content = dark ? '#0c111d' : '#f1f3f8';
+		}
+	});
 	function choose(value: string) {
 		theme = value;
 		document.documentElement.dataset.theme = value;

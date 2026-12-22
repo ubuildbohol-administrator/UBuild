@@ -6,7 +6,7 @@
 	import { dismiss, toasts } from '#lib/toast.svelte.ts';
 </script>
 
-<div class="pointer-events-none fixed inset-x-4 bottom-6 z-[60] flex flex-col items-center gap-2" role="region" aria-label="Messages" aria-live="polite">
+<div class="pointer-events-none fixed inset-x-4 bottom-[calc(var(--tabs)+1.5rem)] max-lg:bottom-[calc(var(--tabs)+0.75rem)] z-[60] flex flex-col items-center gap-2" role="region" aria-label="Messages" aria-live="polite">
 	{#each toasts as toast (toast.id)}
 		{const Icon = $derived(toast.tone === 'error' ? CircleAlert : Check)}
 		<div transition:fly={{ y: 16, duration: 180 }} class="bg-foreground text-background pointer-events-auto flex max-w-md items-center gap-3 rounded-3xl py-2.5 pr-2.5 pl-3 text-sm font-medium shadow-xl">
