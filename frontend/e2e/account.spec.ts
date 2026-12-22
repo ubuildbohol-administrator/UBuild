@@ -131,6 +131,29 @@ test('register, confirm, get verified, reset the password, ask for deletion', as
 	await expect(reviews).toHaveAttribute('aria-checked', 'false');
 	await expect(stranger.getByRole('switch', { name: 'Your projects' })).toHaveAttribute('aria-checked', 'true');
 
+	// Personal details are locked until Edit, and Cancel puts the saved ones back.
+	await open(stranger, '/settings/identity');
+	const surnameField = stranger.getByLabel('Surname');
+	await expect(surnameField).toBeDisabled();
+	await stranger.getByRole('button', { name: 'What happens when I change something?' }).hover();
+	await expect(stranger.getByRole('tooltip')).toBeVisible();
+	await stranger.keyboard.press('Escape');
+	await expect(stranger.getByRole('tooltip')).toBeHidden();
+	await stranger.getByRole('link', { name: 'Edit', exact: true }).click();
+	await surnameField.fill('Wrong');
+	await stranger.getByRole('link', { name: 'Cancel' }).click();
+	await expect(surnameField).toBeDisabled();
+	await expect(surnameField).toHaveValue(surname);
+	await stranger.getByRole('link', { name: 'Edit', exact: true }).click();
+	await stranger.getByRole('textbox', { name: 'Phone number' }).fill('12');
+	await stranger.getByRole('button', { name: 'Save details' }).click();
+	await expect(stranger.locator('#phone-error')).toBeVisible();
+	await stranger.getByRole('textbox', { name: 'Phone number' }).fill('0917 555 0009');
+	await stranger.getByRole('button', { name: 'Save details' }).click();
+	await expect(surnameField).toBeDisabled();
+	await expect(stranger.getByRole('textbox', { name: 'Phone number' })).toHaveValue(/9175550009/);
+	await open(stranger, '/settings/account');
+
 	// A code by email: proved once to switch it on, then asked for at every sign-in.
 	await stranger.getByRole('button', { name: 'Turn on' }).click();
 	const firstCode = await codeFor(request, email);

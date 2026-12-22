@@ -127,7 +127,7 @@ test.describe('administrator pages', () => {
 	test.use({ storageState: as('admin') });
 	test('no accessibility violations on signed-in pages', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
-		for (const path of ['/dashboard', '/dashboard/projects', '/dashboard/notifications', '/settings', '/settings/identity', '/settings/account', '/admin', '/admin/users', '/admin/projects', '/admin/blog', '/admin/content', '/admin/reports', '/admin/taxonomy/departments', '/admin/audit']) {
+		for (const path of ['/dashboard', '/dashboard/projects', '/dashboard/notifications', '/settings', '/settings/identity', '/settings/identity?edit', '/settings/account', '/admin', '/admin/users', '/admin/projects', '/admin/blog', '/admin/content', '/admin/reports', '/admin/taxonomy/departments', '/admin/audit']) {
 			await open(page, path);
 			const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
 			expect(violations.map((v) => `${path} ${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);

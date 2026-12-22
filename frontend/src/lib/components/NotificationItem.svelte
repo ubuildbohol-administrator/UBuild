@@ -26,7 +26,7 @@
 			case 'leaderboard':
 				return [`${title} finished the week in place ${item.rank}. Congratulations!`, '/leaderboard/archive'];
 			case 'verification':
-				return item.approved ? ['Your university affiliation is verified. You can now publish, vote and comment.', '/dashboard'] : [`Your affiliation could not be verified${item.note ? `: ${item.note}` : '.'}`, '/settings/identity'];
+				return item.approved ? ['Your university affiliation is verified. You can now publish, vote and comment.', '/dashboard'] : [`Your affiliation could not be verified${item.note ? `: ${item.note}` : '.'}`, '/settings/identity?edit'];
 			default:
 				return ['You have a new notification.', '/dashboard/notifications'];
 		}

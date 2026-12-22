@@ -305,6 +305,15 @@
 	}
 	.field-input:disabled {
 		opacity: 0.6;
+		cursor: not-allowed;
+	}
+	/* A locked form: its controls step back until someone chooses to edit. */
+	fieldset:disabled .field-input {
+		background-color: var(--muted);
+		border-color: transparent;
+	}
+	fieldset:disabled input[type='radio'] {
+		filter: grayscale(1);
 	}
 	.link {
 		color: var(--primary);
