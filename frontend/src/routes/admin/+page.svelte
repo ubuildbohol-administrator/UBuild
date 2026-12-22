@@ -22,11 +22,11 @@
 	<h1>Administration</h1>
 	<section aria-labelledby="todo">
 		<h2 id="todo" class="mb-3">Waiting for you</h2>
-		<ul class="title-block sm:grid-cols-2">{#each todo as item (item.href)}<li class="hover:!bg-muted relative"><strong class="num text-2xl {item.n ? '' : 'text-muted-foreground'}">{count(item.n)}</strong> <a href={item.href} class="after:absolute after:inset-0">{item.label}</a></li>{/each}</ul>
+		<ul class="blocks sm:grid-cols-2">{#each todo as item (item.href)}<li class="hover:!bg-muted relative"><strong class="num text-2xl {item.n ? '' : 'text-muted-foreground'}">{count(item.n)}</strong> <a href={item.href} class="after:absolute after:inset-0">{item.label}</a></li>{/each}</ul>
 	</section>
 	<section aria-labelledby="totals">
 		<h2 id="totals" class="mb-3">Platform</h2>
-		<dl class="title-block grid-cols-3">{#each [['Members', o.users], ['Published projects', o.published_projects], ['Suspended', o.suspended_users]] as const as [label, value] (label)}<div><dt class="text-muted-foreground text-sm">{label}</dt><dd class="num text-xl font-bold">{count(value)}</dd></div>{/each}</dl>
+		<dl class="blocks grid-cols-3">{#each [['Members', o.users], ['Published projects', o.published_projects], ['Suspended', o.suspended_users]] as const as [label, value] (label)}<div><dt class="text-muted-foreground text-sm">{label}</dt><dd class="num text-xl font-bold">{count(value)}</dd></div>{/each}</dl>
 	</section>
 	{#if admin}
 		<section aria-labelledby="weeks">

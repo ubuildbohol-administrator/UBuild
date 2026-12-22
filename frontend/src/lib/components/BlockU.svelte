@@ -1,0 +1,47 @@
+<script lang="ts">
+	import Plus from '@lucide/svelte/icons/plus';
+	import { count } from '#lib/format.ts';
+	import type { DepartmentCount } from '#lib/types.ts';
+	import DepartmentIcon from './DepartmentIcon.svelte';
+
+	/** The logo's U, built from the first nine departments. The gold block is the reader's own. */
+	let { departments, projects }: { departments: DepartmentCount[]; projects: number } = $props();
+	// Row and column of each block, in the order a pen would draw the U. The tenth place, top right, is the gold one.
+	const PLACES = ['1 / 1', '2 / 1', '3 / 1', '4 / 1', '4 / 2', '4 / 3', '4 / 4', '3 / 4', '2 / 4'];
+	const look = 'flex size-full flex-col items-center justify-center gap-1 rounded-[inherit] text-xs font-semibold transition-transform duration-200 hover:-translate-y-1 sm:gap-1.5 sm:text-sm';
+</script>
+
+<div class="relative mx-auto w-full max-w-lg">
+	<ul class="grid grid-cols-4 gap-2" aria-label="Departments">
+		{#each PLACES as place, i (place)}
+			{const department = $derived(departments[i])}
+			<li style:grid-area={place} style:--i={i} class="rounded-lg {place === '4 / 1' ? 'rounded-bl-[2.75rem]' : ''} {place === '4 / 4' ? 'rounded-br-[2.75rem]' : ''}" aria-hidden={department ? undefined : 'true'}>
+				{#if department}
+					<a href="/discover?department={department.slug}" title={department.name} class="{look} bg-block text-white">
+						<DepartmentIcon name={department.icon} class="size-6 sm:size-7" /><span>{department.abbr}<span class="sr-only">, {department.name}</span></span>
+					</a>
+				{:else}<span class="{look} bg-block"></span>{/if}
+			</li>
+		{/each}
+		<li style:grid-area="1 / 4" style:--i={PLACES.length} class="rounded-lg">
+			<a href="/submit" class="{look} bg-gold text-gold-foreground"><Plus class="size-6 sm:size-7" strokeWidth={2.5} aria-hidden="true" /><span>Yours<span class="sr-only">: submit a project</span></span></a>
+		</li>
+	</ul>
+	<p class="pointer-events-none absolute inset-x-1/4 top-0 bottom-1/4 flex flex-col items-center justify-center px-3 text-center">
+		{#if projects}<strong class="num text-5xl leading-none font-extrabold tracking-tight sm:text-6xl">{count(projects)}</strong><span class="text-muted-foreground mt-1.5 text-sm sm:text-base">{projects === 1 ? 'project' : 'projects'} so far</span>
+		{:else}<span class="text-lg font-semibold">The first block is yours.</span>{/if}
+	</p>
+</div>
+
+<style>
+	li {
+		aspect-ratio: 5 / 4;
+		animation: lay 0.45s calc(var(--i) * 45ms) cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+	}
+	@keyframes lay {
+		from {
+			opacity: 0;
+			transform: translateY(-1.25rem);
+		}
+	}
+</style>

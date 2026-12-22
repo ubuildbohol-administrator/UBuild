@@ -21,7 +21,7 @@
 <div class="space-y-8">
 	<div class="flex flex-wrap items-center justify-between gap-3"><h1>Hello, {data.me.person.name.split(' ')[0]}</h1><Button href="/submit">Submit a project</Button></div>
 	{#if live.length}
-		<dl class="title-block grid-cols-2 sm:grid-cols-5">
+		<dl class="blocks grid-cols-2 sm:grid-cols-5">
 			{#each stats as [label, value] (label)}<div class="last:col-span-2 sm:last:col-span-1"><dt class="text-muted-foreground text-sm">{label}</dt><dd class="num text-2xl font-bold">{count(value)}</dd></div>{/each}
 		</dl>
 	{/if}

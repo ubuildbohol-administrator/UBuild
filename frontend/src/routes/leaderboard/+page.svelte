@@ -48,9 +48,9 @@
 	</div>
 
 	<div class="flex flex-wrap items-center gap-3">
-		<nav class="bg-card flex rounded-md border p-1" aria-label="Period">
+		<nav class="bg-card flex rounded-lg p-1" aria-label="Period">
 			{#each PERIODS as [value, label] (value)}
-				<a href={withParam('period', value === 'week' ? '' : value!)} aria-current={data.board.period === value ? 'page' : undefined} class="aria-[current]:bg-primary aria-[current]:text-primary-foreground rounded-sm px-3 py-1.5 text-sm font-semibold">{label}</a>
+				<a href={withParam('period', value === 'week' ? '' : value!)} aria-current={data.board.period === value ? 'page' : undefined} class="aria-[current]:bg-primary aria-[current]:text-primary-foreground rounded-md px-4 py-2 text-sm font-semibold">{label}</a>
 			{/each}
 		</nav>
 		<form class="grid flex-1 gap-2 sm:grid-cols-3" action="/leaderboard">

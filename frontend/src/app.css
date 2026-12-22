@@ -5,13 +5,13 @@
 /* light-dark() follows the visitor's system unless they pick a theme, with no script and no flash. */
 :root {
 	color-scheme: light dark;
-	--background: light-dark(#f5f6f9, #0d1220);
+	--background: light-dark(#f1f3f8, #0c111d);
 	--foreground: light-dark(#131a2c, #e7ebf4);
-	--card: light-dark(#ffffff, #141b2d);
+	--card: light-dark(#ffffff, #161e31);
 	--card-foreground: var(--foreground);
 	--popover: var(--card);
 	--popover-foreground: var(--foreground);
-	--muted: light-dark(#eaedf3, #1c263c);
+	--muted: light-dark(#e9edf5, #222c44);
 	--muted-foreground: light-dark(#525c73, #a0abc2);
 	--secondary: var(--muted);
 	--secondary-foreground: var(--foreground);
@@ -22,12 +22,14 @@
 	--destructive: light-dark(#b3261e, #ff9a92);
 	--success: light-dark(#17693e, #7ed9a6);
 	--warning: light-dark(#8a5a00, #f2c14e);
-	--gold: light-dark(#f2b632, #f2b632);
-	--border: light-dark(#d6dbe5, #2b3650);
-	--input: light-dark(#8b95a9, #5d6b89);
+	--gold: #f2b632;
+	--gold-foreground: #131a2c;
+	/* The blocks of the U on the home page: brand blue in both themes, so white text always reads. */
+	--block: light-dark(#1f3fae, #2f50c4);
+	--border: light-dark(#e3e7f0, #28334d);
+	--input: light-dark(#7d879d, #5d6b89);
 	--ring: var(--primary);
-	--radius: 6px;
-	--grid: light-dark(rgb(31 63 174 / 0.07), rgb(157 178 255 / 0.07));
+	--radius: 14px;
 }
 [data-theme='light'] {
 	color-scheme: light;
@@ -56,13 +58,15 @@
 	--color-success: var(--success);
 	--color-warning: var(--warning);
 	--color-gold: var(--gold);
+	--color-gold-foreground: var(--gold-foreground);
+	--color-block: var(--block);
 	--color-border: var(--border);
 	--color-input: var(--input);
 	--color-ring: var(--ring);
-	--radius-sm: 3px;
-	--radius-md: 5px;
+	--radius-sm: 6px;
+	--radius-md: 10px;
 	--radius-lg: var(--radius);
-	--radius-xl: 8px;
+	--radius-xl: 20px;
 }
 
 @layer base {
@@ -84,16 +88,16 @@
 	h1,
 	h2,
 	h3 {
-		font-weight: 650;
+		font-weight: 700;
 		line-height: 1.2;
-		letter-spacing: -0.012em;
+		letter-spacing: -0.02em;
 		text-wrap: balance;
 	}
 	h1 {
-		font-size: 1.75rem;
+		font-size: 2rem;
 	}
 	h2 {
-		font-size: 1.25rem;
+		font-size: 1.375rem;
 	}
 	h3 {
 		font-size: 1rem;
@@ -136,7 +140,11 @@
 	}
 	.panel {
 		background: var(--card);
-		border: 1px solid var(--border);
+		border-radius: var(--radius-xl);
+	}
+	/* A panel inside a panel steps back instead of stacking a second white box. */
+	.panel .panel {
+		background: color-mix(in oklab, var(--muted) 55%, var(--card));
 		border-radius: var(--radius);
 	}
 	.field-input {
@@ -145,7 +153,7 @@
 		padding: 0.5rem 0.75rem;
 		background: var(--card);
 		border: 1px solid var(--input);
-		border-radius: 5px;
+		border-radius: var(--radius-md);
 		color: var(--foreground);
 	}
 	.field-input[aria-invalid='true'] {
@@ -163,28 +171,28 @@
 	.link:hover {
 		text-decoration-thickness: 2px;
 	}
-	/* Drafting paper, used once: behind the page's opening statement. */
-	.drafting {
-		background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-		background-size: 24px 24px;
-		background-position: center top;
+	/* Department colours are chosen for light paper; lighten them on dark. */
+	.text-dept {
+		color: light-dark(var(--dept), color-mix(in oklab, var(--dept) 45%, white));
 	}
 	/* Department colours are chosen for light paper; lighten them on dark. */
 	.text-dept {
 		color: light-dark(var(--dept), color-mix(in oklab, var(--dept) 45%, white));
 	}
-	/* The title block of an engineering drawing: labelled cells sharing their rules. */
-	.title-block {
-		display: grid;
-		background: var(--border);
-		gap: 1px;
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		overflow: hidden;
+	/* What stands for a project or department without a picture: its icon on a tint of its colour. */
+	.tint {
+		background: color-mix(in oklab, var(--dept) 13%, var(--card));
+		color: light-dark(var(--dept), color-mix(in oklab, var(--dept) 45%, white));
 	}
-	.title-block > * {
+	/* Figures and facts, each in a block of its own. */
+	.blocks {
+		display: grid;
+		gap: 0.5rem;
+	}
+	.blocks > * {
 		background: var(--card);
-		padding: 0.75rem 1rem;
+		border-radius: var(--radius);
+		padding: 0.875rem 1.125rem;
 	}
 	.prose {
 		line-height: 1.65;
@@ -221,7 +229,7 @@
 	.prose pre {
 		background: var(--muted);
 		padding: 0.85rem;
-		border-radius: 5px;
+		border-radius: var(--radius-md);
 		overflow-x: auto;
 	}
 	.prose pre code {

@@ -33,7 +33,7 @@
 	<section aria-labelledby="details">
 		<h2 id="details">Registration details</h2>
 		<p class="text-muted-foreground mt-1 mb-3 text-sm">Private. Opening this page was recorded in the audit log.</p>
-		<dl class="title-block sm:grid-cols-2">{#each details as [label, value] (label)}<div class="!py-2.5"><dt class="text-muted-foreground text-xs">{label}</dt><dd class="font-semibold">{value}</dd></div>{/each}</dl>
+		<dl class="blocks sm:grid-cols-2">{#each details as [label, value] (label)}<div class="!py-2.5"><dt class="text-muted-foreground text-xs">{label}</dt><dd class="font-semibold">{value}</dd></div>{/each}</dl>
 	</section>
 	{#if user.verification_note}<p><strong>Note on verification:</strong> {user.verification_note}</p>{/if}
 	{#if user.suspension_reason}<p><strong>Reason for suspension:</strong> {user.suspension_reason}</p>{/if}

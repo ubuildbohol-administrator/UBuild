@@ -11,4 +11,4 @@
 	};
 </script>
 
-<span class="bg-card inline-flex shrink-0 items-center gap-1.5 rounded-sm border px-2 py-0.5 text-xs font-semibold {TONE[state] ?? 'text-muted-foreground'}"><span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span>{label}</span>
+<span class="bg-muted inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold {TONE[state] ?? 'text-muted-foreground'}"><span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span>{label}</span>

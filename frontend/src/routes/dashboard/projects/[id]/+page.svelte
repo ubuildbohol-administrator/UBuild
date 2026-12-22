@@ -51,7 +51,7 @@
 
 	{#if stats.length}
 		<section aria-label="Statistics">
-			<dl class="title-block grid-cols-3 sm:grid-cols-6">{#each stats as [label, value] (label)}<div><dt class="text-muted-foreground text-sm">{label}</dt><dd class="num text-xl font-bold">{value}</dd></div>{/each}</dl>
+			<dl class="blocks grid-cols-3 sm:grid-cols-6">{#each stats as [label, value] (label)}<div><dt class="text-muted-foreground text-sm">{label}</dt><dd class="num text-xl font-bold">{value}</dd></div>{/each}</dl>
 			<p class="text-muted-foreground mt-2 text-sm">Views count each device at most once a day, so they are not a number of people.</p>
 		</section>
 	{/if}

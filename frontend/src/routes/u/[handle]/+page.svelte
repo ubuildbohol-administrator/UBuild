@@ -26,7 +26,7 @@
 </svelte:head>
 
 <div class="wrap space-y-10 py-8">
-	<header class="flex flex-col gap-5 sm:flex-row sm:items-start">
+	<header class="panel p-6 sm:p-8 flex flex-col gap-5 sm:flex-row sm:items-start">
 		<Avatar person={profile} class="size-24 text-2xl" />
 		<div class="min-w-0 flex-1">
 			<h1 class="flex items-center gap-2">{profile.name}{#if profile.verified}<BadgeCheck class="text-primary size-6" aria-hidden="true" /><span class="sr-only">Verified</span>{/if}</h1>

@@ -70,13 +70,13 @@
 		<div class="flex h-full flex-col">
 			<div class="flex items-center justify-between px-4 py-2">
 				<p class="num text-sm" aria-live="polite">{index + 1} of {images.length}</p>
-				<button type="button" onclick={() => dialog.close()} class="rounded p-2 hover:bg-white/10"><X class="size-6" aria-hidden="true" /><span class="sr-only">Close</span></button>
+				<button type="button" onclick={() => dialog.close()} class="rounded-md p-2 hover:bg-white/10"><X class="size-6" aria-hidden="true" /><span class="sr-only">Close</span></button>
 			</div>
 			<div class="relative flex min-h-0 flex-1 items-center justify-center px-2 sm:px-16">
 				{#key current.id}<ProjectImage image={current} alt={alt(current, index)} variant="full" {draft} class="max-h-full max-w-full object-contain" />{/key}
 				{#if images.length > 1}
-					<button type="button" onclick={() => move(-1)} class="absolute left-2 rounded bg-black/60 p-2 hover:bg-black"><ChevronLeft class="size-6" aria-hidden="true" /><span class="sr-only">Previous image</span></button>
-					<button type="button" onclick={() => move(1)} class="absolute right-2 rounded bg-black/60 p-2 hover:bg-black"><ChevronRight class="size-6" aria-hidden="true" /><span class="sr-only">Next image</span></button>
+					<button type="button" onclick={() => move(-1)} class="absolute left-2 rounded-md bg-black/60 p-2 hover:bg-black"><ChevronLeft class="size-6" aria-hidden="true" /><span class="sr-only">Previous image</span></button>
+					<button type="button" onclick={() => move(1)} class="absolute right-2 rounded-md bg-black/60 p-2 hover:bg-black"><ChevronRight class="size-6" aria-hidden="true" /><span class="sr-only">Next image</span></button>
 				{/if}
 			</div>
 			<div class="flex min-h-16 flex-col items-center gap-2 px-4 py-3">

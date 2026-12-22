@@ -9,6 +9,6 @@
 <div class="wrap space-y-6 py-8">
 	<h1>{data.q ? `Tags matching “${data.q}”` : 'Popular tags'}</h1>
 	<form class="flex max-w-md gap-2" role="search"><input type="search" name="q" value={data.q} aria-label="Search tags" placeholder="Search tags" maxlength="40" class="field-input" /><Button type="submit" variant="outline" class="h-10">Search</Button></form>
-	{#if data.tags.length}<ul class="flex flex-wrap gap-2">{#each data.tags as tag (tag.slug)}<li><a href="/tags/{tag.slug}" class="panel hover:border-primary block px-3 py-1.5 font-semibold">{tag.name}</a></li>{/each}</ul>
+	{#if data.tags.length}<ul class="flex flex-wrap gap-2">{#each data.tags as tag (tag.slug)}<li><a href="/tags/{tag.slug}" class="bg-card hover:bg-primary hover:text-primary-foreground block rounded-full px-4 py-2 font-semibold">{tag.name}</a></li>{/each}</ul>
 	{:else}<EmptyState title="No tags match" />{/if}
 </div>

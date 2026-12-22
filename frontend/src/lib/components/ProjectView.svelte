@@ -41,32 +41,32 @@
 	);
 </script>
 
-<article class="wrap grid gap-x-10 gap-y-8 py-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-	<div class="min-w-0 space-y-10">
-		<header>
+<article class="wrap grid gap-6 py-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
+	<div class="min-w-0 space-y-6">
+		<header class="pb-2">
 			<div class="flex flex-wrap items-center gap-2">
 				<DepartmentBadge department={project.department} full />
 				{#each project.additional_departments as department (department.id)}<DepartmentBadge {department} />{/each}
 				{#if project.category}<a href="/discover?category={project.category.slug}" class="text-muted-foreground text-sm hover:underline">{project.category.name}</a>{/if}
 			</div>
-			<h1 class="mt-3 sm:text-[2rem]">{project.title}</h1>
+			<h1 class="mt-4 text-3xl sm:text-4xl">{project.title}</h1>
 			<p class="text-muted-foreground mt-2 text-lg">{project.short_description}</p>
 			{#if project.review_count}<a href="#reviews" class="mt-2 inline-block text-sm"><RatingStars rating={project.rating} count={project.review_count} /></a>{/if}
 			{#if vote}<div class="mt-5 lg:hidden">{@render vote()}</div>{/if}
 		</header>
 		{#if project.links.youtube_id}<YouTubeEmbed id={project.links.youtube_id} title={project.title} />{/if}
 		{#if project.description_html}
-			<section aria-labelledby="about"><h2 id="about" class="mb-3">About</h2><ExpandableDescription html={project.description_html} /></section>
+			<section aria-labelledby="about" class="panel p-5 sm:p-7"><h2 id="about" class="mb-3">About</h2><ExpandableDescription html={project.description_html} /></section>
 		{/if}
 		{#if project.images.length}
-			<section aria-labelledby="screenshots"><h2 id="screenshots" class="mb-4">Screenshots</h2><ImageGallery images={project.images} title={project.title} {draft} /></section>
+			<section aria-labelledby="screenshots" class="panel p-5 sm:p-7"><h2 id="screenshots" class="mb-4">Screenshots</h2><ImageGallery images={project.images} title={project.title} {draft} /></section>
 		{/if}
 		<!-- On phones the facts come before the discussion. -->
 		<div class="lg:hidden">{@render facts()}</div>
 		{@render children?.()}
 	</div>
 	<aside class="hidden lg:block" aria-label="Project details">
-		<div class="sticky top-20 max-h-[calc(100dvh-6rem)] space-y-6 overflow-y-auto pb-2">
+		<div class="sticky top-22 max-h-[calc(100dvh-6.5rem)] space-y-4 overflow-y-auto pb-2">
 			{@render vote?.()}
 			{@render facts()}
 		</div>
@@ -74,25 +74,25 @@
 </article>
 
 {#snippet facts()}
-	<div class="space-y-6">
+	<div class="space-y-4">
 		{#if actions}<div class="space-y-2">{@render actions()}</div>{/if}
-		<dl class="title-block grid-cols-2">
-			{#each details as [label, value] (label)}<div class="!py-2.5 last:odd:col-span-2"><dt class="text-muted-foreground text-xs">{label}</dt><dd class="text-sm font-semibold">{value}</dd></div>{/each}
+		<dl class="panel space-y-3 p-5 text-sm">
+			{#each details as [label, value] (label)}<div class="flex justify-between gap-4"><dt class="text-muted-foreground">{label}</dt><dd class="text-right font-semibold">{value}</dd></div>{/each}
 		</dl>
-		<section aria-label="Made by">
+		<section aria-label="Made by" class="panel p-5">
 			<h2 class="mb-3 text-base">Made by</h2>
 			<ul class="space-y-3">{#each project.team as member (member.person.id)}<li><CreatorCard person={member.person} role={member.role_title} /></li>{/each}</ul>
 		</section>
 		{#if links.length}
-			<section aria-label="Links">
+			<section aria-label="Links" class="panel p-5">
 				<h2 class="mb-2 text-base">Links</h2>
 				<ul class="space-y-1.5">{#each links as [label, url] (label)}<li><a class="link inline-flex items-center gap-1.5" href={url} target="_blank" rel="noopener nofollow ugc">{label}<ExternalLink class="size-3.5" aria-hidden="true" /><span class="sr-only">(opens in a new tab)</span></a></li>{/each}</ul>
 			</section>
 		{/if}
 		{#if project.tags.length}
-			<section aria-label="Tags">
+			<section aria-label="Tags" class="panel p-5">
 				<h2 class="mb-2 text-base">Tags</h2>
-				<ul class="flex flex-wrap gap-1.5">{#each project.tags as tag (tag.slug)}<li><a href="/tags/{tag.slug}" class="bg-muted block rounded-sm px-2 py-1 text-sm hover:underline">{tag.name}</a></li>{/each}</ul>
+				<ul class="flex flex-wrap gap-1.5">{#each project.tags as tag (tag.slug)}<li><a href="/tags/{tag.slug}" class="bg-muted block rounded-full px-3 py-1 text-sm hover:underline">{tag.name}</a></li>{/each}</ul>
 			</section>
 		{/if}
 	</div>

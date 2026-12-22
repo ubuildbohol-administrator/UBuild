@@ -91,7 +91,7 @@
 			{:else}
 				<Field id="invite" label="Invite a contributor" hint="Search by name. Only verified members can be invited.">{#snippet children(c)}<input {...c} type="search" bind:value={q} oninput={search} autocomplete="off" maxlength="60" class="field-input" />{/snippet}</Field>
 				{#if found}
-					<ul class="divide-y rounded border" aria-label="People found">
+					<ul class="divide-y rounded-md border" aria-label="People found">
 						{#each found as person (person.id)}<li class="flex items-center gap-3 p-2.5"><div class="min-w-0 flex-1"><CreatorCard {person} /></div><Button variant="outline" size="sm" onclick={() => (chosen = person)}>Choose<span class="sr-only"> {person.name}</span></Button></li>
 						{:else}<li class="text-muted-foreground p-3 text-sm">No verified member with that name.</li>{/each}
 					</ul>

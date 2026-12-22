@@ -64,16 +64,16 @@
 {/snippet}
 
 <ProjectView {project} {vote} {actions}>
-	<section id="comments" aria-labelledby="comments-title">
+	<section id="comments" class="panel p-5 sm:p-7" aria-labelledby="comments-title">
 		<h2 id="comments-title" class="mb-4">Comments</h2>
 		<CommentThread projectId={project.id} initial={data.comments} signedIn={!!me} blocked={limited} staff={!!me && me.role !== 'member'} signInHref={signIn} />
 	</section>
-	<section id="reviews" aria-labelledby="reviews-title">
+	<section id="reviews" class="panel p-5 sm:p-7" aria-labelledby="reviews-title">
 		<h2 id="reviews-title" class="mb-4">Reviews</h2>
 		<ReviewSection {project} initial={data.reviews} mine={data.mine} signedIn={!!me} blocked={outsider('review')} signInHref={signIn} />
 	</section>
 </ProjectView>
 {#if project.related.length}
-	<section class="wrap pt-6" aria-labelledby="related"><h2 id="related" class="mb-4">Related projects</h2><ProjectGrid projects={project.related} /></section>
+	<section class="wrap pt-8" aria-labelledby="related"><h2 id="related" class="mb-4">Related projects</h2><ProjectGrid projects={project.related} /></section>
 {/if}
 {#if reporting}<ReportDialog type="project" id={project.id} bind:open={reporting} />{/if}

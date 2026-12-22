@@ -11,8 +11,8 @@
 	let { project, level = 'h3', priority = false }: { project: ProjectCard; level?: 'h2' | 'h3'; priority?: boolean } = $props();
 </script>
 
-<article class="panel group hover:border-input relative flex h-full flex-col overflow-hidden transition-colors">
-	<div class="bg-muted aspect-video overflow-hidden border-b">
+<article class="panel group relative flex h-full flex-col p-2">
+	<div class="bg-muted aspect-video overflow-hidden rounded-lg">
 		{#if project.cover}
 			<ProjectImage
 				image={project.cover}
@@ -22,17 +22,17 @@
 				class="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
 			/>
 		{:else}
-			<div class="drafting text-dept flex size-full items-center justify-center" style:--dept={project.department.color}>
-				<DepartmentIcon name={project.department.icon} class="size-12 opacity-60" />
+			<div class="tint flex size-full items-center justify-center" style:--dept={project.department.color}>
+				<DepartmentIcon name={project.department.icon} class="size-12" />
 			</div>
 		{/if}
 	</div>
-	<div class="flex flex-1 flex-col gap-2 p-4">
+	<div class="flex flex-1 flex-col gap-2 p-3 pt-4">
 		<div class="flex items-center gap-2 text-xs">
 			<DepartmentBadge department={project.department} />
 			<span class="text-muted-foreground truncate">{project.category.name}</span>
 		</div>
-		<svelte:element this={level} class="text-base font-semibold">
+		<svelte:element this={level} class="text-lg leading-snug font-semibold">
 			<!-- The link covers the card, so the whole card is one target with one name. -->
 			<a href="/projects/{project.slug}" class="after:absolute after:inset-0 group-hover:underline">{project.title}</a>
 		</svelte:element>

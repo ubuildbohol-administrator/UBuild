@@ -101,7 +101,7 @@
 				ondrop={(event) => { event.preventDefault(); if (dragged !== undefined) move(dragged, i); dragged = undefined; }}
 			>
 				<div draggable="true" role="presentation" ondragstart={() => (dragged = i)} ondragend={() => (dragged = undefined)} class="cursor-grab">
-					<ProjectImage {image} alt={image.alt_text ?? `Image ${i + 1}`} draft variant="thumb" class="aspect-[4/3] w-full rounded object-cover" />
+					<ProjectImage {image} alt={image.alt_text ?? `Image ${i + 1}`} draft variant="thumb" class="aspect-[4/3] w-full rounded-md object-cover" />
 				</div>
 				<div class="space-y-3">
 					<div class="grid gap-3 sm:grid-cols-2">
@@ -119,7 +119,7 @@
 			</li>
 		{/each}
 		{#each uploading as item (item.url)}
-			<li class="flex items-center gap-4 rounded-lg border p-3" role="status"><img src={item.url} alt="" class="h-16 w-24 animate-pulse rounded object-cover" /><span class="truncate">Uploading {item.name}…</span></li>
+			<li class="flex items-center gap-4 rounded-lg border p-3" role="status"><img src={item.url} alt="" class="h-16 w-24 animate-pulse rounded-md object-cover" /><span class="truncate">Uploading {item.name}…</span></li>
 		{/each}
 	</ol>
 </div>

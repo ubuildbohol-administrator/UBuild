@@ -7,7 +7,7 @@ const PROJECT = '/projects/tide-gauge-for-coastal-barangays';
 test('home shows real numbers, the featured project and departments', async ({ page }) => {
 	await open(page, '/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Discover what UB students are building.');
-	await expect(page.getByRole('article', { name: 'Tide Gauge for Coastal Barangays' })).toBeVisible();
+	await expect(page.getByRole('region', { name: 'Featured project' }).getByRole('link', { name: 'Tide Gauge for Coastal Barangays' })).toBeVisible();
 	await page.getByRole('link', { name: /Computer Engineering/ }).last().click();
 	await expect(page).toHaveURL(/\/discover\?department=/);
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Computer Engineering');

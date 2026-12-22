@@ -5,7 +5,7 @@
 </script>
 
 {#if medal}
-	<span class="num inline-flex size-9 shrink-0 items-center justify-center rounded-sm text-base font-bold text-[#131a2c]" style:background={medal[0]}>
+	<span class="num inline-flex size-9 shrink-0 items-center justify-center rounded-md text-base font-bold text-gold-foreground" style:background={medal[0]}>
 		{rank}<span class="sr-only">, {medal[1]}</span>
 	</span>
 {:else}

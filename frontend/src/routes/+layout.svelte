@@ -19,19 +19,19 @@
 	});
 </script>
 
-<a href="#main" class="bg-primary text-primary-foreground sr-only z-[70] rounded px-4 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
+<a href="#main" class="bg-primary text-primary-foreground sr-only z-[70] rounded-md px-4 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
 {#if navigating.to}<div class="bg-primary fixed inset-x-0 top-0 z-[60] h-0.5 origin-left animate-pulse" role="progressbar" aria-label="Loading page"></div>{/if}
 
 <div class="flex min-h-dvh flex-col">
 	<SiteHeader me={data.me} Account={data.Account} />
 	{#if notice}
-		<div class="bg-muted border-b text-sm">
-			<p class="wrap py-2.5">{notice.text}{#if notice.href}{' '}<a class="link" href={notice.href}>Review your details</a>{/if}</p>
+		<div class="wrap text-sm">
+			<p class="panel px-5 py-3">{notice.text}{#if notice.href}{' '}<a class="link" href={notice.href}>Review your details</a>{/if}</p>
 		</div>
 	{/if}
 	<main id="main" class="flex-1" tabindex="-1">{@render children()}</main>
-	<footer class="mt-16 border-t">
-		<div class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-4 py-8 text-sm">
+	<footer class="mt-20">
+		<div class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-5 py-10 text-sm">
 			<div>
 				<Logo />
 				<p class="text-muted-foreground mt-1">Student innovation at the University of Bohol.</p>

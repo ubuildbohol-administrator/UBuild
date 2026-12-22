@@ -37,20 +37,18 @@
 		}
 	}
 	const id = $props.id(); // the page shows this button twice, once per layout
-	const look = 'flex w-full items-stretch overflow-hidden rounded-lg border text-left transition-colors';
+	const look = 'flex min-h-14 w-full items-center gap-3 rounded-lg px-5 text-left transition-colors';
 </script>
 
 {#snippet stub(label: string)}
-	<span class="flex items-center justify-center px-4 transition-colors {current.voted ? 'bg-primary text-primary-foreground' : 'bg-muted'}"><ChevronUp class="size-6" strokeWidth={2.5} aria-hidden="true" /></span>
-	<span class="flex flex-1 items-center justify-between gap-3 px-4 py-3">
-		<span class="font-semibold">{label}</span>
-		<span class="num text-2xl font-bold" aria-hidden="true">{count(current.votes)}</span>
-	</span>
+	<ChevronUp class="size-6" strokeWidth={2.5} aria-hidden="true" />
+	<span class="flex-1 text-base font-semibold">{label}</span>
+	<span class="num text-2xl font-bold" aria-hidden="true">{count(current.votes)}</span>
 {/snippet}
 
 <div>
 	{#if signInHref}
-		<a href={signInHref} class="{look} bg-card hover:border-primary">{@render stub('Sign in to upvote')}</a>
+		<a href={signInHref} class="{look} bg-primary text-primary-foreground hover:bg-primary/90">{@render stub('Sign in to upvote')}</a>
 	{:else}
 		<form method="POST" action="?/vote" onsubmit={toggle}>
 			<input type="hidden" name="active" value={current.voted ? '' : 'yes'} />
@@ -58,7 +56,7 @@
 				disabled={!!blocked}
 				aria-pressed={current.voted}
 				aria-describedby={blocked ? `${id}-blocked` : undefined}
-				class="{look} bg-card hover:border-primary disabled:hover:border-border disabled:opacity-70 {current.voted ? 'border-primary' : ''}"
+				class="{look} disabled:opacity-60 {current.voted ? 'bg-gold text-gold-foreground' : 'bg-primary text-primary-foreground enabled:hover:bg-primary/90'}"
 			>
 				{@render stub(current.voted ? 'Upvoted' : 'Upvote')}
 			</button>

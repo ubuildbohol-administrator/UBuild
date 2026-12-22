@@ -65,7 +65,7 @@
 		<div class="flex flex-wrap items-center gap-2">
 			{#each tags as tag (tag)}
 				{const rest = $derived(new URLSearchParams([...url.searchParams].filter(([k]) => k !== 'page').map(([k, v]) => [k, k === 'tags' ? tags.filter((t) => t !== tag).join(',') : v]).filter(([, v]) => v)))}
-				<a href="/discover?{rest}" data-sveltekit-reset="off" class="bg-muted inline-flex items-center gap-1 rounded-sm px-2 py-1 text-sm hover:underline">{tag}<X class="size-3.5" aria-hidden="true" /><span class="sr-only">Remove this tag filter</span></a>
+				<a href="/discover?{rest}" data-sveltekit-reset="off" class="bg-muted inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm hover:underline">{tag}<X class="size-3.5" aria-hidden="true" /><span class="sr-only">Remove this tag filter</span></a>
 			{/each}
 			<Button variant="ghost" size="sm" href="/discover">Clear all filters</Button>
 		</div>

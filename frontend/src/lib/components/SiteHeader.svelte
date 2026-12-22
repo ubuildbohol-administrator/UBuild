@@ -26,38 +26,38 @@
 
 {#snippet search(id: string)}
 	<form action="/discover" role="search" class="relative w-full">
-		<Search class="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" aria-hidden="true" />
-		<input {id} type="search" name="q" maxlength="100" placeholder="Search projects" aria-label="Search all projects" class="field-input !min-h-9 !py-1.5 !pl-8" />
+		<Search class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden="true" />
+		<input {id} type="search" name="q" maxlength="100" placeholder="Search projects" aria-label="Search all projects" class="field-input !pl-9" />
 	</form>
 {/snippet}
 
-<header class="bg-card sticky top-0 z-40 border-b">
-	<div class="wrap flex h-16 items-center gap-2 lg:gap-4">
+<header class="bg-background/90 sticky top-0 z-40 backdrop-blur-md">
+	<div class="wrap flex h-18 items-center gap-2 lg:gap-6">
 		<a href="/" aria-label="UBuild, home"><Logo /></a>
-		<nav class="hidden h-full items-stretch lg:flex" aria-label="Main">
+		<nav class="hidden items-center gap-1 lg:flex" aria-label="Main">
 			{#each LINKS as [href, label] (href)}
-				<a {href} aria-current={current(href) && 'page'} class="text-muted-foreground hover:text-foreground aria-[current]:border-primary aria-[current]:text-foreground flex items-center border-b-2 border-transparent px-3 text-sm font-semibold">{label}</a>
+				<a {href} aria-current={current(href) && 'page'} class="text-muted-foreground hover:text-foreground aria-[current]:bg-card aria-[current]:text-foreground rounded-md px-3.5 py-2 text-sm font-semibold">{label}</a>
 			{/each}
 		</nav>
 		<div class="ml-auto hidden max-w-60 flex-1 md:block">{@render search('search')}</div>
 		<div class="ml-auto flex items-center gap-1 md:ml-0 md:gap-2">
-			<Button href="/submit" size="sm" class="hidden sm:inline-flex"><Plus aria-hidden="true" />Submit project</Button>
+			<Button href="/submit" class="hidden sm:inline-flex"><Plus aria-hidden="true" />Submit project</Button>
 			{#if me && Account}
 				<Account {me} />
 			{:else}
-				<Button href="/sign-in" variant="ghost" size="sm">Sign in</Button>
-				<Button href="/register" variant="outline" size="sm" class="hidden sm:inline-flex">Register</Button>
+				<Button href="/sign-in" variant="ghost">Sign in</Button>
+				<Button href="/register" variant="ghost" class="bg-card hidden sm:inline-flex">Register</Button>
 			{/if}
 			<!-- A native disclosure, so the menu also works before scripts load. -->
 			<details bind:this={details} class="group lg:hidden">
-				<summary class="hover:bg-muted flex size-9 list-none items-center justify-center rounded-md [&::-webkit-details-marker]:hidden">
+				<summary class="hover:bg-muted flex size-10 list-none items-center justify-center rounded-md [&::-webkit-details-marker]:hidden">
 					<MenuIcon class="size-5 group-open:hidden" aria-hidden="true" /><X class="hidden size-5 group-open:block" aria-hidden="true" /><span class="sr-only">Menu</span>
 				</summary>
-				<div class="bg-card absolute inset-x-0 top-full space-y-3 border-b p-4 shadow-lg">
+				<div class="bg-card absolute inset-x-3 top-full space-y-3 rounded-xl p-4 shadow-xl">
 					<div class="md:hidden">{@render search('search-mobile')}</div>
 					<nav class="grid" aria-label="Mobile">
 						{#each [...LINKS, ['/submit', 'Submit a project'], ...(me ? [['/dashboard', 'Dashboard'], ['/settings', 'Settings']] : [['/register', 'Register']])] as [href, label] (href)}
-							<a {href} aria-current={current(href!) && 'page'} class="hover:bg-muted aria-[current]:text-primary rounded px-3 py-2.5 font-semibold">{label}</a>
+							<a {href} aria-current={current(href!) && 'page'} class="hover:bg-muted aria-[current]:text-primary rounded-md px-3 py-2.5 font-semibold">{label}</a>
 						{/each}
 					</nav>
 				</div>
