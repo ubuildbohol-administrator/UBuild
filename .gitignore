@@ -1,0 +1,15 @@
+node_modules/
+.svelte-kit/
+build/
+.vercel/
+target/
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+test-results/
+playwright-report/
+*.log
+.auth/
+tokens.txt

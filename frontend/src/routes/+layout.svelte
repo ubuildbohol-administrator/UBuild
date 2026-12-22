@@ -1,0 +1,52 @@
+<script lang="ts">
+	import '../app.css';
+	import { navigating, page } from '$app/state';
+	import Logo from '#lib/components/Logo.svelte';
+	import SiteHeader from '#lib/components/SiteHeader.svelte';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import Toasts from '#lib/components/Toasts.svelte';
+
+	let { data, children } = $props();
+	// Lets automated tests (and nothing else) know that scripts have taken over the page.
+	$effect(() => void (document.documentElement.dataset.ready = 'yes'));
+	const notice = $derived.by(() => {
+		const me = data.me;
+		if (!me) return null;
+		if (me.suspended) return { text: 'Your account is suspended, so you cannot publish, vote or comment.', href: null };
+		if (me.verification_status === 'pending') return { text: 'Your university affiliation is waiting for verification. Until then you can browse and prepare drafts.', href: null };
+		if (me.verification_status === 'rejected') return { text: 'Your affiliation could not be verified. Check your details and send them again.', href: '/settings/identity' };
+		return null;
+	});
+</script>
+
+<a href="#main" class="bg-primary text-primary-foreground sr-only z-[70] rounded px-4 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
+{#if navigating.to}<div class="bg-primary fixed inset-x-0 top-0 z-[60] h-0.5 origin-left animate-pulse" role="progressbar" aria-label="Loading page"></div>{/if}
+
+<div class="flex min-h-dvh flex-col">
+	<SiteHeader me={data.me} Account={data.Account} />
+	{#if notice}
+		<div class="bg-muted border-b text-sm">
+			<p class="wrap py-2.5">{notice.text}{#if notice.href}{' '}<a class="link" href={notice.href}>Review your details</a>{/if}</p>
+		</div>
+	{/if}
+	<main id="main" class="flex-1" tabindex="-1">{@render children()}</main>
+	<footer class="mt-16 border-t">
+		<div class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-4 py-8 text-sm">
+			<div>
+				<Logo />
+				<p class="text-muted-foreground mt-1">Student innovation at the University of Bohol.</p>
+			</div>
+			<nav class="flex flex-wrap gap-x-5 gap-y-2" aria-label="Footer">
+				<a class="hover:underline" href="/rules">Voting rules</a>
+				<a class="hover:underline" href="/leaderboard/archive">Past winners</a>
+				<a class="hover:underline" href="/tags">Tags</a>
+				<a class="hover:underline" href="/privacy">Privacy</a>
+			</nav>
+			<ThemeToggle />
+		</div>
+	</footer>
+</div>
+<Toasts />
+<svelte:head>
+	{#if page.status >= 400}<meta name="robots" content="noindex" />{/if}
+</svelte:head>

@@ -1,0 +1,337 @@
+//! Who may see and do what: tokens, registration, private data and roles.
+mod common;
+use axum::{
+    body::Body,
+    http::{Request, header},
+};
+use common::{app, now, student_id};
+use jsonwebtoken::Algorithm;
+use serde_json::{Value, json};
+use uuid::Uuid;
+
+#[tokio::test]
+async fn only_properly_signed_tokens_are_accepted() {
+    let app = app().await;
+    let user = app.verified("CS").await;
+    app.get("/v1/me", user).await.done();
+    app.get("/v1/me", None).await.expect(401, "unauthenticated");
+
+    let with = |change: fn(&mut Value)| {
+        let mut claims = app.claims(user);
+        change(&mut claims);
+        app.sign(claims, app.secret(), Algorithm::HS256)
+    };
+    let good = app.token(user);
+    let unsigned = format!("eyJhbGciOiJub25lIn0.{}.", good.split('.').nth(1).unwrap());
+    for (why, token) in [
+        ("wrong secret", app.sign(app.claims(user), &"z".repeat(40), Algorithm::HS256)),
+        ("wrong algorithm", app.sign(app.claims(user), app.secret(), Algorithm::HS512)),
+        ("expired", with(|c| c["exp"] = json!(now() - 60))),
+        ("issuer", with(|c| c["iss"] = json!("https://evil.example/auth/v1"))),
+        ("audience", with(|c| c["aud"] = json!("anon"))),
+        ("service role", with(|c| c["role"] = json!("service_role"))),
+        ("no expiry", with(|c| _ = c.as_object_mut().unwrap().remove("exp"))),
+        ("alg none", unsigned),
+        ("garbage", "abc".into()),
+    ] {
+        for path in ["/v1/me", "/v1/projects/00000000-0000-0000-0000-000000000000/comments"] {
+            let request = Request::get(path).header(header::AUTHORIZATION, format!("Bearer {token}")).body(Body::empty()).unwrap();
+            assert_eq!(app.send(request).await.status, 401, "{why} on {path}");
+        }
+    }
+    // Identity and role come from the token and the database; nothing in a request can change them.
+    let request = Request::get("/v1/admin/overview")
+        .header(header::AUTHORIZATION, format!("Bearer {good}"))
+        .header("x-user-role", "administrator")
+        .body(Body::empty())
+        .unwrap();
+    app.send(request).await.expect(403, "forbidden");
+}
+
+#[tokio::test]
+async fn registration_validates_and_never_reveals_who_exists() {
+    let app = app().await;
+    let meta = app.get("/v1/meta", None).await.data();
+    let sid = student_id();
+    let form = |email: &str, sid: &str| {
+        json!({ "first_name": "Rosa", "middle_name": null, "surname": "Lim", "birthdate": "2004-02-03", "phone": "0917 123 4567", "student_id": sid,
+            "affiliation": "student", "department_id": meta["departments"][0]["id"], "email": email, "password": "correct-horse-9", "consent": true })
+    };
+    let register = async |body: Value| app.call("POST", "/v1/register", None, body).await;
+    let email = || format!("{}@example.test", Uuid::new_v4().simple());
+
+    for (field, value) in [
+        ("student_id", json!("22-2124-47")),
+        ("student_id", json!("22-2124-4745")),
+        ("student_id", json!("ab-cdef-ghi")),
+        ("phone", json!("12345")),
+        ("email", json!("nope")),
+        ("password", json!("short1")),
+        ("password", json!("onlylettershere")),
+        ("birthdate", json!("2025-01-01")),
+        ("affiliation", json!("faculty")),
+        ("surname", json!("<b>Lim</b>")),
+        ("consent", json!(false)),
+        ("department_id", json!(Uuid::new_v4())),
+    ] {
+        let mut body = form(&email(), &sid);
+        body[field] = value;
+        let reply = register(body).await;
+        reply.expect(422, "validation_failed");
+        assert!(reply.json()["error"]["fields"][field].is_string(), "{field}: {}", reply.json());
+    }
+
+    let first = email();
+    let created = register(form(&first, &sid.replace('-', ""))).await;
+    assert_eq!(created.status, 202, "{}", created.json());
+    let stored: String =
+        sqlx::query_scalar("select d.student_id from private_user_details d join auth.users u on u.id = d.user_id where u.email = $1")
+            .bind(&first)
+            .fetch_one(&app.admin)
+            .await
+            .unwrap();
+    assert_eq!(stored, sid, "typed without hyphens, stored in the official format");
+
+    // The same student ID and the same email both get exactly the answer a new person gets.
+    let second = email();
+    for body in [form(&second, &sid), form(&first, &student_id())] {
+        let again = register(body).await;
+        assert_eq!((again.status, &again.bytes), (created.status, &created.bytes));
+    }
+    let accounts: i64 =
+        sqlx::query_scalar("select count(*) from auth.users where email = $1").bind(&second).fetch_one(&app.admin).await.unwrap();
+    assert_eq!(accounts, 0, "no account for a student ID that is taken");
+    // The database is the last word.
+    let raced = sqlx::query("update private_user_details set student_id = $2 where user_id = $1")
+        .bind(app.newcomer("CS").await)
+        .bind(&sid)
+        .execute(&app.admin)
+        .await;
+    assert!(matches!(raced, Err(sqlx::Error::Database(e)) if e.constraint().is_some_and(|c| c.contains("student_id"))));
+}
+
+#[tokio::test]
+async fn private_details_stay_private() {
+    let app = app().await;
+    let (owner, stranger) = (app.verified("CS").await, app.verified("ME").await);
+    let (_, slug) = app.published(owner).await;
+    let mine = app.get("/v1/me/identity", owner).await.data();
+    let secrets = [mine["student_id"].as_str().unwrap(), "2003-01-02", "09170000000"].map(str::to_owned);
+    let handle = app.get("/v1/me", owner).await.data()["person"]["handle"].as_str().unwrap().to_owned();
+
+    for path in [
+        format!("/v1/projects/{slug}"),
+        format!("/v1/users/{handle}"),
+        "/v1/home".into(),
+        "/v1/projects".into(),
+        "/v1/leaderboard?period=all".into(),
+    ] {
+        for viewer in [None, Some(stranger)] {
+            let reply = app.get(&path, viewer).await;
+            reply.done();
+            let text = String::from_utf8_lossy(&reply.bytes);
+            assert!(!secrets.iter().any(|s| text.contains(s)) && !text.contains("@example.test") && !text.contains("birthdate"), "{path}");
+        }
+    }
+    // Moderators handle content, not identities.
+    app.get(&format!("/v1/admin/users/{owner}"), app.staff("moderator").await).await.expect(403, "forbidden");
+    app.get(&format!("/v1/admin/users/{owner}"), stranger).await.expect(403, "forbidden");
+    let admin = app.staff("administrator").await;
+    assert_eq!(app.get(&format!("/v1/admin/users/{owner}"), admin).await.data()["student_id"], mine["student_id"]);
+    let logged = app.count("select count(*) from audit_logs where action = 'identity.viewed' and target_id = $1::text", owner).await;
+    assert_eq!(logged, 1, "looking at someone's identity is recorded");
+    // Personal responses must never reach a shared cache.
+    assert_eq!(app.get("/v1/me", owner).await.headers[header::CACHE_CONTROL], "no-store");
+}
+
+#[tokio::test]
+async fn every_admin_endpoint_refuses_members() {
+    let app = app().await;
+    let (member, id) = (app.verified("CS").await, Uuid::new_v4());
+    let spec: Value = serde_json::to_value(ubuild_api::routes::openapi()).unwrap();
+    let mut checked = 0;
+    for (path, methods) in spec["paths"].as_object().unwrap() {
+        if !path.starts_with("/v1/admin") {
+            continue;
+        }
+        for (method, operation) in methods.as_object().unwrap() {
+            let url = path.replace("{id}", &id.to_string()).replace("{kind}", if path.contains("content") { "comment" } else { "tags" });
+            let body = match operation["requestBody"]["content"]["application/json"]["schema"]["$ref"].as_str() {
+                Some(r) if r.ends_with("/Verdict") => json!({ "approve": true }),
+                Some(r) if r.ends_with("/RoleInput") => json!({ "role": "administrator" }),
+                Some(r) if r.ends_with("/SuspensionInput") => json!({ "suspended": true, "reason": "x" }),
+                Some(r) if r.ends_with("/ReportDecision") => json!({ "status": "resolved" }),
+                Some(r) if r.ends_with("/TaxonomyInput") => json!({ "name": "x", "is_active": true }),
+                Some(_) => json!({}),
+                None => Value::Null,
+            };
+            let method = method.to_uppercase();
+            app.call(&method, &url, Some(member), body.clone()).await.expect(403, "forbidden");
+            app.call(&method, &url, None, body).await.expect(401, "unauthenticated");
+            checked += 1;
+        }
+    }
+    assert!(checked >= 20, "only {checked} admin endpoints found");
+}
+
+#[tokio::test]
+async fn row_level_security_holds_without_the_api() {
+    let app = app().await;
+    let (owner, stranger) = (app.verified("CS").await, app.verified("CS").await);
+    let project = app.draft(owner, "Hidden draft").await;
+    let denied = |r: Result<sqlx::postgres::PgQueryResult, sqlx::Error>| matches!(r, Err(sqlx::Error::Database(e)) if e.code().as_deref() == Some("42501"));
+
+    let mut tx = app.state.db.begin(Some(stranger)).await.unwrap();
+    for sql in [
+        "select count(*) from projects where id = $1",
+        "select count(*) from project_versions where project_id = $1",
+        "select count(*) from project_members where project_id = $1",
+    ] {
+        let seen: i64 = sqlx::query_scalar(sql).bind(project).fetch_one(&mut *tx).await.unwrap();
+        assert_eq!(seen, 0, "{sql}");
+    }
+    let seen: i64 = sqlx::query_scalar("select count(*) from private_user_details").fetch_one(&mut *tx).await.unwrap();
+    assert_eq!(seen, 1, "only the person's own row");
+    let changed =
+        sqlx::query("update project_versions set title = 'Hijacked' where project_id = $1").bind(project).execute(&mut *tx).await.unwrap();
+    assert_eq!(changed.rows_affected(), 0);
+    let changed = sqlx::query("update profiles set bio = 'Hijacked' where id = $1").bind(owner).execute(&mut *tx).await.unwrap();
+    assert_eq!(changed.rows_affected(), 0);
+    drop(tx);
+
+    // Things the API role may not do at all, whoever is asking.
+    for sql in [
+        "update profiles set verification_status = 'verified'",
+        "update profiles set suspended_at = null",
+        "insert into user_roles (user_id, role) select id, 'administrator' from profiles limit 1",
+        "update projects set vote_count = 1000",
+        "update projects set state = 'published'",
+        "insert into votes (project_id, user_id) select p.id, u.id from projects p, profiles u limit 1",
+        "update votes set counted_at = now()",
+        "delete from projects",
+        "select * from vote_events",
+        "select * from auth.users",
+        "delete from audit_logs",
+        "select app.bootstrap_admin('a@example.test')",
+        "insert into weekly_leaderboards (week_start, starts_at, ends_at) values ('2020-01-06', now(), now())",
+    ] {
+        let mut tx = app.state.db.begin(Some(stranger)).await.unwrap();
+        assert!(denied(sqlx::query(sql).execute(&mut *tx).await), "{sql}");
+    }
+
+    // The browser-facing Supabase roles reach nothing.
+    for role in ["set local role anon", "set local role authenticated"] {
+        for sql in [
+            "select * from public.profiles",
+            "select * from public.private_user_details",
+            "select * from public.projects",
+            "select app.uid()",
+        ] {
+            let mut tx = app.admin.begin().await.unwrap();
+            sqlx::query(role).execute(&mut *tx).await.unwrap();
+            assert!(denied(sqlx::query(sql).execute(&mut *tx).await), "{role}: {sql}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn unverified_and_suspended_people_are_limited() {
+    let app = app().await;
+    let newcomer = app.newcomer("CS").await;
+    let (project, _) = app.published(app.verified("CS").await).await;
+    // Unverified: may draft, may not take part.
+    let draft = app.draft(newcomer, "Early idea").await;
+    let p = format!("/v1/projects/{project}");
+    app.post(&format!("/v1/projects/{draft}/submission"), newcomer, Value::Null).await.expect(403, "not_verified");
+    app.put(&format!("{p}/vote"), newcomer, Value::Null).await.expect(403, "not_verified");
+    app.post(&format!("{p}/comments"), newcomer, json!({ "body": "Hello" })).await.expect(403, "not_verified");
+    app.put(&format!("{p}/review"), newcomer, json!({ "rating": 5, "body": "Ten characters" })).await.expect(403, "not_verified");
+
+    // Verification needs an administrator, and rejection needs a reason.
+    let admin = app.staff("administrator").await;
+    let verdict = format!("/v1/admin/users/{newcomer}/verification");
+    app.post(&verdict, newcomer, json!({ "approve": true })).await.expect(403, "forbidden");
+    app.post(&verdict, admin, json!({ "approve": false })).await.expect(422, "reason_required");
+    app.post(&verdict, admin, json!({ "approve": true })).await.done();
+    app.put(&format!("{p}/vote"), newcomer, Value::Null).await.done();
+
+    // Changing a verified detail sends the account back for checking.
+    let mut identity = app.get("/v1/me/identity", newcomer).await.data();
+    identity["surname"] = json!("Changed");
+    assert_eq!(app.put("/v1/me/identity", newcomer, identity).await.data(), "pending");
+    app.post(&format!("{p}/comments"), newcomer, json!({ "body": "Hello" })).await.expect(403, "not_verified");
+    app.post(&verdict, admin, json!({ "approve": true })).await.done();
+
+    // Suspension applies at once, takes the votes out, and reinstatement restores them.
+    let suspension = format!("/v1/admin/users/{newcomer}/suspension");
+    app.put(&suspension, admin, json!({ "suspended": true, "reason": "Spam" })).await.done();
+    app.post(&format!("{p}/comments"), newcomer, json!({ "body": "Hello" })).await.expect(403, "suspended");
+    app.post("/v1/projects", newcomer, json!({ "title": "Another" })).await.expect(403, "suspended");
+    assert_eq!(app.count("select vote_count::bigint from projects where id = $1", project).await, 0);
+    app.put(&suspension, admin, json!({ "suspended": false })).await.done();
+    assert_eq!(app.count("select vote_count::bigint from projects where id = $1", project).await, 1);
+    // Nobody can lock themself out or promote themself.
+    app.put(&format!("/v1/admin/users/{admin}/suspension"), admin, json!({ "suspended": true, "reason": "x" }))
+        .await
+        .expect(403, "self_action");
+    app.put(&format!("/v1/admin/users/{admin}/role"), admin, json!({ "role": "member" })).await.expect(403, "self_action");
+}
+
+#[tokio::test]
+async fn deleting_an_account_hands_over_team_projects() {
+    let app = app().await;
+    let (owner, mate, admin) = (app.verified("CS").await, app.verified("ME").await, app.staff("administrator").await);
+    let (team, _) = app.published(owner).await;
+    let (solo, _) = app.published(owner).await;
+    let handle = app.get("/v1/me", mate).await.data()["person"]["handle"].clone();
+    app.post(&format!("/v1/projects/{team}/members"), owner, json!({ "handle": handle, "role_title": "Designer", "can_edit": false }))
+        .await
+        .done();
+    let invitation = app.get("/v1/me/invitations", mate).await.data()[0]["id"].as_str().unwrap().to_owned();
+    app.post(&format!("/v1/me/invitations/{invitation}"), mate, json!({ "accept": true })).await.done();
+
+    app.delete(&format!("/v1/admin/users/{owner}"), admin).await.expect(409, "no_deletion_request");
+    app.post("/v1/me/deletion-request", owner, json!({ "reason": null })).await.done();
+    app.delete(&format!("/v1/admin/users/{owner}"), admin).await.done();
+    assert_eq!(app.count("select count(*) from auth.users where id = $1", owner).await, 0);
+    assert_eq!(app.count("select count(*) from private_user_details where user_id = $1", owner).await, 0);
+    assert_eq!(app.count("select count(*) from projects where id = $1", solo).await, 0);
+    let new_owner: Uuid = sqlx::query_scalar("select owner_id from projects where id = $1").bind(team).fetch_one(&app.admin).await.unwrap();
+    assert_eq!(new_owner, mate);
+}
+
+#[tokio::test]
+async fn errors_limits_and_headers() {
+    let app = app().await;
+    app.get("/v1/nothing-here", None).await.expect(404, "not_found");
+    app.get("/v1/projects/no-such-project", None).await.expect(404, "project_not_found");
+    app.get("/v1/projects?page=abc", None).await.expect(400, "invalid_query");
+    let user = app.verified("CS").await;
+    app.post("/v1/projects", user, json!({ "title": "Okay", "owner_id": user })).await.expect(422, "invalid_json");
+    app.post("/v1/projects", user, json!({ "title": "x".repeat(200_000) })).await.expect(413, "invalid_json");
+
+    let reply = app.get("/v1/home", None).await;
+    assert_eq!(reply.headers["x-content-type-options"], "nosniff");
+    assert!(reply.headers.contains_key("x-request-id"));
+    let etag = reply.headers[header::ETAG].clone();
+    let request = Request::get("/v1/home").header(header::IF_NONE_MATCH, etag).body(Body::empty()).unwrap();
+    assert_eq!(app.send(request).await.status, 304);
+
+    let preflight = |origin: &str| {
+        Request::builder()
+            .method("OPTIONS")
+            .uri("/v1/me")
+            .header("origin", origin)
+            .header("access-control-request-method", "GET")
+            .body(Body::empty())
+            .unwrap()
+    };
+    assert_eq!(app.send(preflight("http://localhost:5173")).await.headers["access-control-allow-origin"], "http://localhost:5173");
+    assert!(!app.send(preflight("https://evil.example")).await.headers.contains_key("access-control-allow-origin"));
+
+    let mut limited = 0;
+    for _ in 0..130 {
+        limited += (app.post("/v1/reports", user, json!({})).await.status == 429) as u32;
+    }
+    assert_eq!(limited, 12, "120 writes a minute per person; two were used above");
+}

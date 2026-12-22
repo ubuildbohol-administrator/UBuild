@@ -1,0 +1,47 @@
+# The website and the API as production images, next to a local Supabase stack.
+#   supabase start && sh scripts/dev-env.sh && docker compose up --build
+services:
+  api:
+    build: ./backend
+    # Each service lists its own settings, so the secret key never reaches the website.
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY}
+      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY}
+      SUPABASE_JWT_SECRET: ${SUPABASE_JWT_SECRET}
+      PROXY_SECRET: ${PROXY_SECRET}
+      VIEW_HASH_SECRET: ${VIEW_HASH_SECRET}
+      SUPABASE_URL: http://supabase_kong_ubuild:8000
+      SUPABASE_JWT_ISSUER: http://127.0.0.1:54321/auth/v1
+      ALLOWED_ORIGINS: http://localhost:3000
+    ports: ["8080:8080"]
+    networks: [supabase]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    stop_grace_period: 30s
+    restart: unless-stopped
+  web:
+    build: ./frontend
+    environment:
+      PROXY_SECRET: ${PROXY_SECRET}
+      PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${PUBLIC_SUPABASE_PUBLISHABLE_KEY}
+      ORIGIN: http://localhost:3000
+      API_URL: http://api:8080
+      SUPABASE_URL: http://supabase_kong_ubuild:8000
+      PUBLIC_API_URL: http://localhost:8080
+      PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+    ports: ["3000:3000"]
+    networks: [supabase]
+    depends_on:
+      api: { condition: service_healthy }
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    restart: unless-stopped
+networks:
+  supabase:
+    name: supabase_network_ubuild
+    external: true

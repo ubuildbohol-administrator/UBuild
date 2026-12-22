@@ -1,0 +1,165 @@
+import { expect, test, type APIRequestContext } from '@playwright/test';
+import { as, open, RUN } from './helpers.ts';
+
+const MAIL = process.env.E2E_MAIL ?? 'http://localhost:54324';
+const digits = String(Date.now()).slice(-9);
+
+/** The link in the newest email to this address. */
+async function link(request: APIRequestContext, to: string, kind: string) {
+	let found = '';
+	await expect
+		.poll(async () => {
+			const { messages } = await (await request.get(`${MAIL}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`)).json();
+			for (const { ID } of messages) {
+				const { HTML } = await (await request.get(`${MAIL}/api/v1/message/${ID}`)).json();
+				found = /href="([^"]*auth\/confirm[^"]*)"/.exec(HTML)?.[1]?.replaceAll('&amp;', '&') ?? '';
+				if (found.includes(`type=${kind}`)) return true;
+			}
+			return false;
+		})
+		.toBe(true);
+	const url = new URL(found);
+	return url.pathname + url.search;
+}
+
+test('register, confirm, get verified, reset the password, ask for deletion', async ({ page, request, browser }) => {
+	test.setTimeout(90_000);
+	const email = `new-${RUN}@ubuild.test`;
+	const surname = `Tester ${RUN.replace(/\d/g, (d) => 'abcdefghij'[Number(d)]!)}`; // names refuse digits
+	const first = `First-${RUN}`;
+	const second = `Second-${RUN}-1`;
+	await open(page, '/register');
+	await page.getByLabel('First name').fill('Nena');
+	await page.getByLabel('Surname').fill(surname);
+	await page.getByLabel('Birthdate', { exact: true }).fill('2004-02-29');
+	await page.getByRole('textbox', { name: 'Phone number' }).fill('0917 555 0000');
+	await page.getByRole('textbox', { name: 'Student ID' }).pressSequentially(digits.slice(0, 8));
+	await expect(page.getByRole('textbox', { name: 'Student ID' })).toHaveValue(`${digits.slice(0, 2)}-${digits.slice(2, 6)}-${digits.slice(6, 8)}`);
+	await page.getByLabel('Department').selectOption({ label: 'Computer Science' });
+	await page.getByLabel('Email').fill(email);
+	await page.getByLabel('Password', { exact: true }).fill(`${first}-1`);
+	await page.getByLabel('Repeat password').fill(`${first}-2`);
+	await page.getByRole('checkbox').check();
+	const create = page.getByRole('button', { name: 'Create account' });
+	await create.click();
+	await expect(page.getByText('The passwords are not the same.')).toBeVisible();
+	await page.getByLabel('Repeat password').fill(`${first}-1`);
+	await create.click();
+	await expect(page.getByText(/nine digits/)).toBeVisible();
+	await page.getByRole('textbox', { name: 'Student ID' }).fill(digits);
+	await create.click();
+	await expect(page.getByRole('heading', { name: 'Almost done' })).toBeVisible();
+
+	await page.goto(await link(request, email, 'email'));
+	await expect(page).toHaveURL('/dashboard');
+	await expect(page.getByText('waiting for verification')).toBeVisible();
+
+	// The student ID is taken now, but the answer must not give that away.
+	const stranger = await (await browser.newContext()).newPage();
+	await open(stranger, '/register');
+	for (const [label, value] of [['First name', 'Copy'], ['Surname', 'Cat'], ['Birthdate', '2003-01-01'], ['Phone number', '09175550001'], ['Student ID', digits], ['Email', `copy-${RUN}@ubuild.test`]] as const) await stranger.getByRole('textbox', { name: label }).fill(value);
+	await stranger.getByLabel('Department').selectOption({ index: 1 });
+	await stranger.getByLabel('Password', { exact: true }).fill(`${first}-1`);
+	await stranger.getByLabel('Repeat password').fill(`${first}-1`);
+	await stranger.getByRole('checkbox').check();
+	await stranger.getByRole('button', { name: 'Create account' }).click();
+	await expect(stranger.getByRole('heading', { name: 'Almost done' })).toBeVisible();
+
+	const admin = await (await browser.newContext({ storageState: as('admin') })).newPage();
+	await open(admin, `/admin/users?status=pending&q=${encodeURIComponent(surname)}`);
+	await admin.getByRole('link', { name: `Nena ${surname}` }).click();
+	await expect(admin.getByText(digits.replace(/^(..)(....)/, '$1-$2-'))).toBeVisible();
+	await admin.waitForFunction(() => document.documentElement.dataset.ready === 'yes');
+	await admin.getByRole('button', { name: 'Verify' }).click();
+	await expect(admin.getByRole('button', { name: 'Verify' })).toHaveCount(0);
+	await page.goto('/dashboard');
+	await expect(page.getByText('waiting for verification')).toHaveCount(0);
+
+	await open(stranger, '/forgot-password');
+	await stranger.getByLabel('Email').fill(email);
+	await stranger.getByRole('button', { name: 'Send link' }).click();
+	await expect(stranger.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+	const reset = await link(request, email, 'recovery');
+	await stranger.goto(reset);
+	await expect(stranger).toHaveURL('/reset-password');
+	await stranger.getByLabel('New password', { exact: true }).fill(second);
+	await stranger.getByLabel('Repeat new password').fill(second);
+	await stranger.getByRole('button', { name: 'Save password' }).click();
+	await expect(stranger).toHaveURL('/dashboard');
+	await stranger.context().clearCookies();
+	await stranger.goto(reset);
+	await expect(stranger.getByText('expired or was already used')).toBeVisible();
+	await stranger.getByLabel('Email').fill(email);
+	await stranger.getByLabel('Password').fill(`${first}-1`);
+	await stranger.getByRole('button', { name: 'Sign in' }).click();
+	await expect(stranger.getByText('The email or password is not right.')).toBeVisible();
+	await stranger.getByLabel('Password').fill(second);
+	await stranger.getByRole('button', { name: 'Sign in' }).click();
+	await expect(stranger).toHaveURL('/dashboard');
+
+	await open(stranger, '/settings/account');
+	await stranger.getByRole('button', { name: 'Request deletion' }).click();
+	await stranger.getByRole('dialog').getByRole('button', { name: 'Request deletion' }).click();
+	await expect(stranger.getByText('You asked for your account to be deleted.')).toBeVisible();
+	await open(admin, admin.url());
+	await admin.getByRole('button', { name: 'Delete account' }).click();
+	await admin.getByRole('dialog').getByRole('button', { name: 'Delete account' }).click();
+	await expect(admin).toHaveURL(/status=deletion/);
+	await stranger.goto('/dashboard');
+	await expect(stranger).toHaveURL(/\/sign-in/);
+});
+
+test('a new notification appears without reloading', async ({ browser }) => {
+	const ben = await (await browser.newContext({ storageState: as('ben') })).newPage();
+	await open(ben, '/');
+	const bell = ben.getByRole('button', { name: /^Notifications/ });
+	const unread = async () => Number(/(\d+) unread/.exec(await bell.innerText())?.[1] ?? 0);
+	const before = await unread();
+	await ben.waitForTimeout(3000); // the live channel joins in the background
+	const dan = await (await browser.newContext({ storageState: as('dan') })).newPage();
+	await open(dan, '/projects/hand-cranked-coconut-dehusker');
+	await dan.getByLabel('Add a comment').fill(`Which bearings did you use? ${RUN}`);
+	await dan.getByRole('button', { name: 'Comment', exact: true }).click();
+	await expect.poll(unread, { timeout: 10_000 }).toBeGreaterThan(before);
+	await bell.click();
+	await expect(ben.getByRole('menu').getByText(/Dan Sample commented/).first()).toBeVisible();
+});
+
+test.describe('administration', () => {
+	test.use({ storageState: as('admin') });
+	test('a report leads to removal and lands in the audit log', async ({ page, browser }) => {
+		const text = `Buy cheap followers ${RUN}`;
+		const dan = await (await browser.newContext({ storageState: as('dan') })).newPage();
+		await open(dan, '/projects/bamboo-covered-court');
+		await dan.getByLabel('Add a comment').fill(text);
+		await dan.getByRole('button', { name: 'Comment', exact: true }).click();
+		await expect(dan.getByText(text)).toBeVisible();
+		const ana = await (await browser.newContext({ storageState: as('ana') })).newPage();
+		await open(ana, '/projects/bamboo-covered-court');
+		await ana.locator('li[id^="comment-"]', { hasText: text }).getByRole('button', { name: 'More for this comment' }).click();
+		await ana.getByRole('menuitem', { name: 'Report' }).click();
+		await ana.getByLabel('Spam or advertising').check();
+		await ana.getByRole('button', { name: 'Send report' }).click();
+		await expect(ana.getByText('A moderator will look at this.')).toBeVisible();
+
+		await open(page, '/admin/reports');
+		const report = page.getByRole('listitem').filter({ hasText: text });
+		await report.getByRole('button', { name: 'Remove content' }).click();
+		await page.getByRole('button', { name: 'Take down' }).click();
+		await expect(report).toHaveCount(0);
+		await ana.reload();
+		await expect(ana.getByText(text)).toHaveCount(0);
+		await page.goto('/admin/audit?kind=comment');
+		await expect(page.getByText('Comment removed').first()).toBeVisible();
+	});
+	test('categories can be added and hidden', async ({ page }) => {
+		await open(page, '/admin/taxonomy/categories');
+		await page.getByRole('button', { name: 'Add category' }).click();
+		await page.getByLabel('Name', { exact: true }).fill(`Test ${RUN}`);
+		await page.getByRole('button', { name: 'Save' }).click();
+		await page.getByRole('button', { name: `Edit Test ${RUN}` }).click();
+		await page.getByLabel('Can be chosen for new projects').uncheck();
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page.getByRole('row', { name: new RegExp(`Test ${RUN}`) }).getByText('Hidden')).toBeVisible();
+	});
+});

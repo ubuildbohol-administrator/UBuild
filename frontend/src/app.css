@@ -1,0 +1,271 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/archivo';
+
+/* light-dark() follows the visitor's system unless they pick a theme, with no script and no flash. */
+:root {
+	color-scheme: light dark;
+	--background: light-dark(#f5f6f9, #0d1220);
+	--foreground: light-dark(#131a2c, #e7ebf4);
+	--card: light-dark(#ffffff, #141b2d);
+	--card-foreground: var(--foreground);
+	--popover: var(--card);
+	--popover-foreground: var(--foreground);
+	--muted: light-dark(#eaedf3, #1c263c);
+	--muted-foreground: light-dark(#525c73, #a0abc2);
+	--secondary: var(--muted);
+	--secondary-foreground: var(--foreground);
+	--accent: var(--muted);
+	--accent-foreground: var(--foreground);
+	--primary: light-dark(#1f3fae, #9db2ff);
+	--primary-foreground: light-dark(#ffffff, #0b1330);
+	--destructive: light-dark(#b3261e, #ff9a92);
+	--success: light-dark(#17693e, #7ed9a6);
+	--warning: light-dark(#8a5a00, #f2c14e);
+	--gold: light-dark(#f2b632, #f2b632);
+	--border: light-dark(#d6dbe5, #2b3650);
+	--input: light-dark(#8b95a9, #5d6b89);
+	--ring: var(--primary);
+	--radius: 6px;
+	--grid: light-dark(rgb(31 63 174 / 0.07), rgb(157 178 255 / 0.07));
+}
+[data-theme='light'] {
+	color-scheme: light;
+}
+[data-theme='dark'] {
+	color-scheme: dark;
+}
+
+@theme inline {
+	--font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-destructive: var(--destructive);
+	--color-success: var(--success);
+	--color-warning: var(--warning);
+	--color-gold: var(--gold);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--radius-sm: 3px;
+	--radius-md: 5px;
+	--radius-lg: var(--radius);
+	--radius-xl: 8px;
+}
+
+@layer base {
+	* {
+		border-color: var(--border);
+	}
+	html {
+		scroll-padding-top: 5rem;
+		scrollbar-gutter: stable;
+	}
+	body {
+		background: var(--background);
+		color: var(--foreground);
+		font-size: 0.9375rem;
+		line-height: 1.55;
+		-webkit-font-smoothing: antialiased;
+		overflow-wrap: break-word;
+	}
+	h1,
+	h2,
+	h3 {
+		font-weight: 650;
+		line-height: 1.2;
+		letter-spacing: -0.012em;
+		text-wrap: balance;
+	}
+	h1 {
+		font-size: 1.75rem;
+	}
+	h2 {
+		font-size: 1.25rem;
+	}
+	h3 {
+		font-size: 1rem;
+	}
+	:focus-visible {
+		outline: 2px solid var(--ring);
+		outline-offset: 2px;
+	}
+	button:not(:disabled),
+	summary,
+	select {
+		cursor: pointer;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		::before,
+		::after {
+			animation-duration: 0.01ms !important;
+			transition-duration: 0.01ms !important;
+			scroll-behavior: auto !important;
+		}
+	}
+}
+
+@layer components {
+	/* Without this, a one-column grid grows to fit long unwrapped text and the page scrolls sideways on phones. */
+	.grid {
+		grid-auto-columns: minmax(0, 1fr);
+	}
+	.wrap {
+		width: 100%;
+		max-width: 76rem;
+		margin-inline: auto;
+		padding-inline: 1rem;
+	}
+	@media (min-width: 640px) {
+		.wrap {
+			padding-inline: 1.5rem;
+		}
+	}
+	.panel {
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+	}
+	.field-input {
+		width: 100%;
+		min-height: 2.5rem;
+		padding: 0.5rem 0.75rem;
+		background: var(--card);
+		border: 1px solid var(--input);
+		border-radius: 5px;
+		color: var(--foreground);
+	}
+	.field-input[aria-invalid='true'] {
+		border-color: var(--destructive);
+	}
+	.field-input:disabled {
+		opacity: 0.6;
+	}
+	.link {
+		color: var(--primary);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		text-decoration-thickness: 1px;
+	}
+	.link:hover {
+		text-decoration-thickness: 2px;
+	}
+	/* Drafting paper, used once: behind the page's opening statement. */
+	.drafting {
+		background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+		background-size: 24px 24px;
+		background-position: center top;
+	}
+	/* Department colours are chosen for light paper; lighten them on dark. */
+	.text-dept {
+		color: light-dark(var(--dept), color-mix(in oklab, var(--dept) 45%, white));
+	}
+	/* The title block of an engineering drawing: labelled cells sharing their rules. */
+	.title-block {
+		display: grid;
+		background: var(--border);
+		gap: 1px;
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		overflow: hidden;
+	}
+	.title-block > * {
+		background: var(--card);
+		padding: 0.75rem 1rem;
+	}
+	.prose {
+		line-height: 1.65;
+	}
+	.prose > :first-child {
+		margin-top: 0;
+	}
+	.prose > * + * {
+		margin-top: 0.85em;
+	}
+	.prose :is(h2, h3, h4) {
+		margin-top: 1.4em;
+		font-size: 1.0625rem;
+		font-weight: 650;
+	}
+	.prose ul {
+		list-style: disc;
+		padding-left: 1.4rem;
+	}
+	.prose ol {
+		list-style: decimal;
+		padding-left: 1.4rem;
+	}
+	.prose a {
+		color: var(--primary);
+		text-decoration: underline;
+	}
+	.prose code {
+		background: var(--muted);
+		padding: 0.1em 0.3em;
+		border-radius: 3px;
+		font-size: 0.9em;
+	}
+	.prose pre {
+		background: var(--muted);
+		padding: 0.85rem;
+		border-radius: 5px;
+		overflow-x: auto;
+	}
+	.prose pre code {
+		padding: 0;
+	}
+	.prose blockquote {
+		padding-left: 0.9rem;
+		border-left: 2px solid var(--border);
+		color: var(--muted-foreground);
+	}
+	.prose table {
+		display: block;
+		overflow-x: auto;
+	}
+	.prose :is(th, td) {
+		border: 1px solid var(--border);
+		padding: 0.35rem 0.6rem;
+		text-align: left;
+	}
+	.table-wrap {
+		overflow-x: auto;
+	}
+	.data-table {
+		width: 100%;
+		border-collapse: collapse;
+	}
+	.data-table th {
+		text-align: left;
+		font-weight: 600;
+		font-size: 0.8125rem;
+		color: var(--muted-foreground);
+		padding: 0.6rem 0.75rem;
+		border-bottom: 1px solid var(--border);
+		white-space: nowrap;
+	}
+	.data-table td {
+		padding: 0.65rem 0.75rem;
+		border-bottom: 1px solid var(--border);
+		vertical-align: top;
+	}
+	.data-table tr:last-child td {
+		border-bottom: 0;
+	}
+	.num {
+		font-variant-numeric: tabular-nums;
+	}
+}

@@ -1,0 +1,4 @@
+# Toolchain for hosts without Rust. Used by scripts/cargo.sh.
+FROM rust:1-slim-trixie
+RUN rustup component add clippy rustfmt
+WORKDIR /work

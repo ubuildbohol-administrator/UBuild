@@ -1,0 +1,69 @@
+import { PUBLIC_API_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY, PUBLIC_SUPABASE_URL } from '$app/env/public';
+import { SUPABASE_URL } from '$app/env/private';
+import { error } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
+import { createServerClient } from '@supabase/ssr';
+import { call } from '#lib/server/api.ts';
+import type { Me } from '#lib/types.ts';
+
+const AUTH_COOKIE = 'ubuild-auth';
+const THEMES = ['light', 'dark'];
+
+/** Runs `make` at most once per request. */
+function once<T>(make: () => Promise<T>) {
+	let value: Promise<T> | undefined;
+	return () => (value ??= make());
+}
+
+const socket = PUBLIC_SUPABASE_URL.replace(/^http/, 'ws');
+// Browsers enforce this together with the policy from vite.config.ts, so the stricter of the two wins.
+const DEPLOYMENT_CSP = [
+	`img-src 'self' data: blob: ${PUBLIC_API_URL} https://i.ytimg.com`,
+	`connect-src 'self' ${PUBLIC_API_URL} ${PUBLIC_SUPABASE_URL} ${socket}${import.meta.env.DEV ? ' ws://localhost:5180' : ''}`
+].join('; ');
+
+export const handle: Handle = async ({ event, resolve }) => {
+	const secure = event.url.protocol === 'https:';
+	event.locals.supabase = createServerClient(SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
+		// httpOnly: scripts on the page never see the refresh token.
+		cookieOptions: { name: AUTH_COOKIE, httpOnly: true, secure, sameSite: 'lax', path: '/' },
+		cookies: {
+			getAll: () => event.cookies.getAll(),
+			setAll: (cookies) => {
+				for (const { name, value, options } of cookies) event.cookies.set(name, value, { ...options, httpOnly: true, secure, path: '/' });
+			}
+		}
+	});
+	const mayBeSignedIn = event.cookies.getAll().some((c) => c.name.startsWith(AUTH_COOKIE));
+	event.locals.token = once(async () => {
+		if (!mayBeSignedIn) return null;
+		// The cookie is only a claim. The API verifies the token's signature on every request.
+		const { data } = await event.locals.supabase.auth.getSession();
+		return data.session?.access_token ?? null;
+	});
+	event.locals.me = once(async () => {
+		if (!(await event.locals.token())) return null;
+		const result = await call<Me>(event, 'GET', '/me');
+		if (result.ok) return result.data;
+		if (result.status >= 500) error(503, result.error.message);
+		await event.locals.supabase.auth.signOut({ scope: 'local' });
+		return null;
+	});
+
+	const theme = event.cookies.get('theme') ?? '';
+	const response = await resolve(event, {
+		transformPageChunk: ({ html }) => html.replace('%theme%', THEMES.includes(theme) ? theme : 'system')
+	});
+	const { headers } = response;
+	if (headers.get('content-type')?.startsWith('text/html')) {
+		headers.append('content-security-policy', DEPLOYMENT_CSP);
+		// Pages carry the visitor's name and state, so only their own browser may keep them.
+		headers.set('cache-control', 'private, no-cache');
+	}
+	headers.set('x-content-type-options', 'nosniff');
+	headers.set('x-frame-options', 'DENY');
+	headers.set('referrer-policy', 'strict-origin-when-cross-origin');
+	headers.set('permissions-policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+	if (secure) headers.set('strict-transport-security', 'max-age=63072000; includeSubDomains');
+	return response;
+};

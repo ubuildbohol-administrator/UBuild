@@ -1,0 +1,12 @@
+node_modules
+build
+.svelte-kit
+.vercel
+.auth
+.env
+.env.*
+!.env.example
+test-results
+playwright-report
+e2e
+Dockerfile
