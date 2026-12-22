@@ -148,3 +148,24 @@ test('text typed before the scripts arrive is kept', async ({ page }) => {
 	await page.waitForFunction(() => document.documentElement.dataset.ready === 'yes');
 	await expect(page.getByLabel('Email')).toHaveValue('early@ubuild.test');
 });
+
+test('slow work shows that something is happening', async ({ page }) => {
+	const slowly = async (route: import('@playwright/test').Route) => {
+		await new Promise((done) => setTimeout(done, 1500));
+		await route.continue();
+	};
+	await open(page, '/sign-in');
+	await page.route('**/sign-in*', slowly);
+	await page.getByLabel('Email').fill('nobody@ubuild.test');
+	await page.getByLabel('Password').fill('not-the-password-1');
+	await page.getByRole('button', { name: 'Sign in' }).click();
+	await expect(page.getByRole('button', { name: 'Signing in…' })).toHaveAttribute('aria-busy', 'true');
+	await expect(page.getByRole('alert')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Sign in' })).not.toHaveAttribute('aria-busy');
+
+	await page.route('**/v1/leaderboard*', slowly);
+	await page.getByRole('banner').getByRole('link', { name: 'Leaderboard' }).click();
+	await expect(page.getByTestId('skeleton')).toBeVisible();
+	await expect(page).toHaveURL('/leaderboard');
+	await expect(page.getByTestId('skeleton')).toHaveCount(0);
+});

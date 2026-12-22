@@ -16,7 +16,7 @@
 	<AuthCard title="Reset your password" text="We will email you a link to choose a new one." message={form?.message}>
 		<form method="POST" class="space-y-4" use:enhance={submit({ busy: (b) => (busy = b), quiet: true })}>
 			<Field id="email" label="Email">{#snippet children(c)}<input {...c} name="email" type="email" autocomplete="email" required class="field-input" />{/snippet}</Field>
-			<Button type="submit" size="lg" class="w-full" disabled={busy}>Send link</Button>
+			<Button type="submit" size="lg" class="w-full" disabled={busy}>{busy ? 'Sending…' : 'Send link'}</Button>
 		</form>
 	</AuthCard>
 {/if}

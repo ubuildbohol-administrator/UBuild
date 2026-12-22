@@ -86,7 +86,7 @@
 				<div class="flex flex-wrap items-end gap-4">
 					<Field id="role" label="Role on the project">{#snippet children(c)}<input {...c} bind:value={role} required maxlength="60" placeholder="Hardware designer" class="field-input" />{/snippet}</Field>
 					<label class="flex h-10 items-center gap-2 text-sm"><input type="checkbox" bind:checked={canEdit} class="accent-primary size-4" />Can edit the project</label>
-					<Button type="submit" class="h-10" disabled={busy || !role.trim()}>Send invitation</Button>
+					<Button type="submit" class="h-10" aria-busy={busy} disabled={busy || !role.trim()}>Send invitation</Button>
 				</div>
 			{:else}
 				<Field id="invite" label="Invite a contributor" hint="Search by name. Only verified members can be invited.">{#snippet children(c)}<input {...c} type="search" bind:value={q} oninput={search} autocomplete="off" maxlength="60" class="field-input" />{/snippet}</Field>

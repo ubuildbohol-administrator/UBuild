@@ -105,7 +105,7 @@
 			</div>
 			{#if error}<p class="text-destructive text-sm font-medium" role="alert">{error}</p>{/if}
 			<div class="flex flex-wrap gap-2">
-				<Button type="submit" disabled={busy || !rating}>{mine ? 'Save review' : 'Publish review'}</Button>
+				<Button type="submit" aria-busy={busy} disabled={busy || !rating}>{mine ? 'Save review' : 'Publish review'}</Button>
 				<Button variant="outline" onclick={() => (writing = false)}>Cancel</Button>
 				{#if mine}<Button variant="ghost" class="text-destructive sm:ml-auto" disabled={busy} onclick={() => confirm('Delete your review?') && change('DELETE', 'Review deleted.')}>Delete review</Button>{/if}
 			</div>

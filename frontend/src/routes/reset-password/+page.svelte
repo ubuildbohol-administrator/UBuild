@@ -13,6 +13,6 @@
 <AuthCard title="Choose a new password" text="You will be signed out on your other devices.">
 	<form method="POST" class="space-y-4" use:enhance={submit({ busy: (b) => (busy = b), quiet: true, success: 'Your password was changed.' })}>
 		<NewPasswordFields errors={(form as FormResult)?.fields ?? {}} />
-		<Button type="submit" size="lg" class="w-full" disabled={busy}>Save password</Button>
+		<Button type="submit" size="lg" class="w-full" disabled={busy}>{busy ? 'Saving…' : 'Save password'}</Button>
 	</form>
 </AuthCard>

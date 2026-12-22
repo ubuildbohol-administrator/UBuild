@@ -131,6 +131,7 @@
 		::before,
 		::after {
 			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
 			transition-duration: 0.01ms !important;
 			scroll-behavior: auto !important;
 		}
@@ -314,6 +315,50 @@
 	}
 	fieldset:disabled input[type='radio'] {
 		filter: grayscale(1);
+	}
+	/* A button at work: the spinner takes the label's place, or stands before it on wide buttons. Quick answers never show it. */
+	[data-slot='button'][aria-busy='true'] {
+		position: relative;
+		pointer-events: none;
+		opacity: 1 !important;
+	}
+	[data-slot='button'][aria-busy='true']::before {
+		content: '';
+		width: 1.125rem;
+		height: 1.125rem;
+		flex-shrink: 0;
+		border: 2.5px solid color-mix(in oklab, var(--spinner, currentColor) 28%, transparent);
+		border-top-color: var(--spinner, currentColor);
+		border-radius: 50%;
+		animation:
+			spinner 0.7s linear infinite,
+			spinner-in 0.2s 0.12s both;
+	}
+	[data-slot='button'][aria-busy='true']:not(.w-full) {
+		--spinner: var(--foreground);
+		color: transparent !important;
+		transition-delay: 0.12s;
+	}
+	[data-slot='button'][aria-busy='true'].bg-primary {
+		--spinner: var(--primary-foreground);
+	}
+	[data-slot='button'][aria-busy='true'].bg-destructive {
+		--spinner: var(--background);
+	}
+	[data-slot='button'][aria-busy='true']:not(.w-full)::before {
+		position: absolute;
+		inset: 0;
+		margin: auto;
+	}
+	@keyframes spinner {
+		to {
+			rotate: 1turn;
+		}
+	}
+	@keyframes spinner-in {
+		from {
+			opacity: 0;
+		}
 	}
 	.link {
 		color: var(--primary);

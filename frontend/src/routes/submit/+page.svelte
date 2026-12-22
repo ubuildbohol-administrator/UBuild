@@ -22,6 +22,6 @@
 	{/if}
 	<form method="POST" class="space-y-4" use:enhance={submit({ busy: (b) => (busy = b) })}>
 		<Field id="title" label="Project title" error={form?.fields?.title}>{#snippet children(c)}<input {...c} name="title" required maxlength="100" class="field-input" defaultValue={form?.values?.title ?? ''} />{/snippet}</Field>
-		<Button type="submit" size="lg" class="w-full" disabled={busy}>Start draft</Button>
+		<Button type="submit" size="lg" class="w-full" disabled={busy}>{busy ? 'Starting your draft…' : 'Start draft'}</Button>
 	</form>
 </AuthCard>

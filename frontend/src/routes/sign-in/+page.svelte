@@ -14,7 +14,7 @@
 	<form method="POST" class="space-y-4" use:enhance={submit({ busy: (b) => (busy = b), quiet: true })}>
 		<Field id="email" label="Email">{#snippet children(c)}<input {...c} name="email" type="email" autocomplete="email" required class="field-input" defaultValue={form?.values?.email ?? ''} />{/snippet}</Field>
 		<Field id="password" label="Password">{#snippet children(c)}<input {...c} name="password" type="password" autocomplete="current-password" required class="field-input" />{/snippet}</Field>
-		<Button type="submit" size="lg" class="w-full" disabled={busy}>Sign in</Button>
+		<Button type="submit" size="lg" class="w-full" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</Button>
 	</form>
 	<div class="mt-5 flex flex-wrap justify-between gap-2 text-sm"><a class="link" href="/forgot-password">Forgot your password?</a><a class="link" href="/register">Create an account</a></div>
 </AuthCard>

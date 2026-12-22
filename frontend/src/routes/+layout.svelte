@@ -4,6 +4,7 @@
 	import { navigating, page } from '$app/state';
 	import Logo from '#lib/components/Logo.svelte';
 	import SiteHeader from '#lib/components/SiteHeader.svelte';
+	import SlowPage from '#lib/components/SlowPage.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import Toasts from '#lib/components/Toasts.svelte';
 
@@ -30,7 +31,7 @@
 			<p class="panel px-5 py-3">{notice.text}{#if notice.href}{' '}<a class="link" href={notice.href}>Review your details</a>{/if}</p>
 		</div>
 	{/if}
-	<main id="main" class="flex-1" tabindex="-1">{@render children()}</main>
+	<main id="main" class="relative flex-1" tabindex="-1"><SlowPage>{@render children()}</SlowPage></main>
 	<footer class="mt-20">
 		<div class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-5 py-10 text-sm">
 			<div>

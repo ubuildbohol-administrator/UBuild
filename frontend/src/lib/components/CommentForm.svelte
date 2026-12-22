@@ -33,7 +33,7 @@
 	<textarea {id} bind:value={body} maxlength={MAX} rows="3" autofocus={!!oncancel} class="field-input" aria-invalid={error ? 'true' : undefined} aria-describedby={error ? `${id}-error` : undefined}></textarea>
 	{#if error}<p id="{id}-error" class="text-destructive text-sm font-medium" role="alert">{error}</p>{/if}
 	<div class="flex items-center gap-2">
-		<Button type="submit" size="sm" disabled={busy || !body.trim()}>{button}</Button>
+		<Button type="submit" size="sm" aria-busy={busy} disabled={busy || !body.trim()}>{button}</Button>
 		{#if oncancel}<Button variant="ghost" size="sm" onclick={oncancel}>Cancel</Button>{/if}
 		{#if body.length > MAX - 200}<span class="text-muted-foreground num ml-auto text-sm">{MAX - body.length} left</span>{/if}
 	</div>

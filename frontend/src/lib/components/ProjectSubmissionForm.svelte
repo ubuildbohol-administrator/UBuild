@@ -181,13 +181,13 @@
 			{#if me.verification_status !== 'verified'}<Note tone="warning">You can submit once your university affiliation is verified. Your draft is saved.</Note>
 			{:else if !editor.is_owner}<p class="text-muted-foreground">Only the project owner can send it for review.</p>{/if}
 			<div class="flex flex-wrap gap-2">
-				<Button onclick={send} disabled={busy || missing.length > 0 || !editor.is_owner || me.verification_status !== 'verified'}>Submit for review</Button>
+				<Button onclick={send} aria-busy={busy} disabled={busy || missing.length > 0 || !editor.is_owner || me.verification_status !== 'verified'}>Submit for review</Button>
 				<Button variant="outline" href="/dashboard/projects/{editor.id}/preview">Preview first</Button>
 			</div>
 		{/if}
 		<div class="flex flex-wrap items-center gap-2 border-t pt-4">
 			{#if step > 0}<Button variant="outline" onclick={() => go(step - 1)} disabled={busy}>Back</Button>{/if}
-			{#if step < STEPS.length - 1}<Button onclick={() => go(step + 1)} disabled={busy}>Save and continue</Button>{/if}
+			{#if step < STEPS.length - 1}<Button onclick={() => go(step + 1)} aria-busy={busy} disabled={busy}>Save and continue</Button>{/if}
 			<Button type="submit" variant="ghost" disabled={busy || !dirty}>Save draft</Button>
 			<span class="text-muted-foreground ml-auto text-sm" role="status">{busy ? 'Saving…' : dirty ? 'Unsaved changes' : 'All changes saved'}</span>
 		</div>

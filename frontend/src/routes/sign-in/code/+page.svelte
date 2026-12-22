@@ -45,7 +45,7 @@
 <AuthCard title="Check your email" {text}>
 	<form method="POST" action={action('enter')} class="space-y-4" use:enhance={submit({ busy: (b) => (busy = b), quiet: true })}>
 		<CodeField error={form?.fields?.code} />
-		<Button type="submit" size="lg" class="w-full" disabled={busy}>Sign in</Button>
+		<Button type="submit" size="lg" class="w-full" disabled={busy}>{busy ? 'Checking the code…' : 'Sign in'}</Button>
 	</form>
 	<div class="mt-5 flex flex-wrap items-center justify-between gap-2 text-sm">
 		<form bind:this={again} method="POST" action={action('again')} use:enhance={submit({ success: 'We sent you a new code.', done: sent })}>

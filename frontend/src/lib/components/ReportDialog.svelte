@@ -44,7 +44,7 @@
 			</div>
 			<Dialog.Footer>
 				<Button variant="outline" onclick={() => (open = false)}>Cancel</Button>
-				<Button type="submit" disabled={busy}>Send report</Button>
+				<Button type="submit" aria-busy={busy} disabled={busy}>Send report</Button>
 			</Dialog.Footer>
 		</form>
 	</Dialog.Content>

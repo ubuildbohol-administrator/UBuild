@@ -2,6 +2,7 @@
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import { navigating, page } from '$app/state';
 	import type { Snippet } from 'svelte';
+	import SlowPage from './SlowPage.svelte';
 
 	/** Section navigation: a column on desktop, a scrolling row on phones. `title` names it for screen readers. */
 	type Props = { title: string; links: { href: string; label: string; icon: typeof ArrowLeft; count?: number }[]; back?: boolean; children: Snippet };
@@ -32,5 +33,5 @@
 			</ul>
 		</nav>
 	</div>
-	<div class="min-w-0">{@render children()}</div>
+	<div class="relative min-w-0"><SlowPage inside>{@render children()}</SlowPage></div>
 </div>

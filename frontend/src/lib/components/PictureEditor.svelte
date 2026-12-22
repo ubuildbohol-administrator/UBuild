@@ -46,7 +46,7 @@
 	<input bind:this={picker} type="file" accept="image/jpeg,image/png,image/webp" hidden aria-label="Choose a {what}" onchange={(event) => { pick(event.currentTarget.files?.[0]); event.currentTarget.value = ''; }} />
 	<div class="space-y-1.5">
 		<div class="flex gap-2">
-			<Button variant="outline" size="sm" disabled={busy} onclick={() => picker.click()}>{busy ? 'Working…' : `${present ? 'Change' : 'Add'} ${what}`}</Button>
+			<Button variant="outline" size="sm" aria-busy={busy} disabled={busy} onclick={() => picker.click()}>{busy ? 'Working…' : `${present ? 'Change' : 'Add'} ${what}`}</Button>
 			{#if present}<Button variant="ghost" size="sm" disabled={busy} onclick={() => run(remove, `The ${what} was removed.`)}>Remove</Button>{/if}
 		</div>
 		<p class="text-muted-foreground text-sm">{hint}</p>
