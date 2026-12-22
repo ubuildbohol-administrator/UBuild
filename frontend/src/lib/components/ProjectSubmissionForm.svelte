@@ -8,6 +8,7 @@
 	import { youtubeId } from '#lib/youtube.ts';
 	import Field from './Field.svelte';
 	import ImageManager from './ImageManager.svelte';
+	import Note from './Note.svelte';
 	import PictureEditor from './PictureEditor.svelte';
 	import ProjectTile from './ProjectTile.svelte';
 	import TagInput from './TagInput.svelte';
@@ -170,14 +171,14 @@
 			</PictureEditor>
 			<ImageManager projectId={editor.id} bind:images />
 		{:else}
-			{#if missing.length}<p class="border-warning bg-muted rounded-sm border-l-4 px-3 py-2">Still needed: {missing.join(', ')}.</p>
+			{#if missing.length}<Note tone="warning">Still needed: {missing.join(', ')}.</Note>
 			{:else}<p>Everything we need is here. A moderator checks each project before it goes public, usually for completeness and appropriate content.</p>{/if}
 			<ul class="list-disc space-y-1 pl-5">
 				<li>{logo ? 'A logo' : 'No logo. Your department icon is shown instead.'}</li>
 				<li>{images.length ? `${images.length} of 5 images` : 'No images. Projects with pictures are easier to understand.'}</li>
 				<li>{draft.tags.length ? `Tags: ${draft.tags.join(', ')}` : 'No tags. Tags help people find your project.'}</li>
 			</ul>
-			{#if me.verification_status !== 'verified'}<p class="border-warning bg-muted rounded-sm border-l-4 px-3 py-2">You can submit once your university affiliation is verified. Your draft is saved.</p>
+			{#if me.verification_status !== 'verified'}<Note tone="warning">You can submit once your university affiliation is verified. Your draft is saved.</Note>
 			{:else if !editor.is_owner}<p class="text-muted-foreground">Only the project owner can send it for review.</p>{/if}
 			<div class="flex flex-wrap gap-2">
 				<Button onclick={send} disabled={busy || missing.length > 0 || !editor.is_owner || me.verification_status !== 'verified'}>Submit for review</Button>

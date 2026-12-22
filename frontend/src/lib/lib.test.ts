@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { device } from './device.ts';
 import { week } from './format.ts';
 import { imageProblem } from './images.ts';
+import { waitFrom } from './server/code.ts';
 import { safeNext } from './server/guard.ts';
 import { forgive, tooMany } from './server/throttle.ts';
 import { caretAfter, formatStudentId, isStudentId } from './student-id.ts';
@@ -65,4 +66,9 @@ it('devices are named from the user agent', () => {
 	expect(device('Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36')).toEqual({ name: 'Chrome on Android', phone: true });
 	expect(device('node')).toEqual({ name: 'Unknown device', phone: false });
 	expect(device(null).name).toBe('Unknown device');
+});
+
+it('the wait for another email is read from what Supabase answers', () => {
+	expect(waitFrom('For security purposes, you can only request this after 42 seconds.')).toBe(42);
+	expect(waitFrom('email rate limit exceeded')).toBe(0);
 });

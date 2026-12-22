@@ -37,7 +37,7 @@ export const actions: Actions = {
 		const me = await requireUser(event);
 		if (tooMany(`send ${me.person.id}`, 3)) return fail(429, { message: 'We sent several codes already. Wait 10 minutes and try again.', fields: {} });
 		const problem = await sendCode(event, await myEmail(event));
-		return problem ? fail(503, { message: problem, fields: {} }) : { success: true as const, codeSent: true };
+		return problem ? fail(503, { message: problem.message, fields: {} }) : { success: true as const, codeSent: true };
 	},
 	twoStepOn: async (event) => {
 		const me = await requireUser(event);

@@ -181,7 +181,13 @@ test('register, confirm, get verified, reset the password, ask for deletion', as
 	await stranger.getByRole('button', { name: 'Sign in' }).click();
 	await expect(stranger).toHaveURL(/\/sign-in\/code/);
 	await stranger.waitForFunction(() => document.documentElement.dataset.ready === 'yes');
-	const secondCode = await codeFor(request, email, [firstCode]);
+	const unused = await codeFor(request, email, [firstCode]);
+	// Asked again too soon: the page counts down, then sends a new code by itself.
+	await stranger.goto(`${stranger.url()}&wait=3`);
+	await expect(stranger.getByText(/New code in \ds/)).toBeVisible();
+	await expect(stranger.getByText('We sent you a new code.')).toBeVisible();
+	await expect(stranger.getByText(/New code in \d\ds/)).toBeVisible();
+	const secondCode = await codeFor(request, email, [firstCode, unused]);
 	// The password alone has not opened anything.
 	await (async () => { const peek = await stranger.context().newPage(); await peek.goto('/dashboard'); await expect(peek).toHaveURL(/\/sign-in/); await peek.close(); })();
 	await stranger.getByLabel('Code from the email').fill(secondCode);

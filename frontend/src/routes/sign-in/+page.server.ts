@@ -35,9 +35,11 @@ export const actions: Actions = {
 			// The password alone opens nothing. The code starts a session of its own.
 			await locals.supabase.auth.signOut({ scope: 'local' });
 			const problem = await sendCode(event, email);
-			if (problem) return refuse(503, problem);
+			if (problem && problem.wait === undefined) return refuse(503, problem.message);
 			cookies.set('ubuild-code', email, { path: '/sign-in', httpOnly: true, sameSite: 'lax', secure: url.protocol === 'https:', maxAge: 900 });
-			redirect(303, `/sign-in/code?next=${encodeURIComponent(safeNext(url.searchParams.get('next')))}`);
+			// Too soon for another email: the code page counts down and then sends it.
+			const wait = problem ? `&wait=${problem.wait}` : '';
+			redirect(303, `/sign-in/code?next=${encodeURIComponent(safeNext(url.searchParams.get('next')))}${wait}`);
 		}
 		redirect(303, safeNext(url.searchParams.get('next')));
 	}

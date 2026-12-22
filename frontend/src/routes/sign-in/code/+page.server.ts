@@ -10,7 +10,10 @@ function pending(event: RequestEvent) {
 	return event.cookies.get('ubuild-code') ?? redirect(303, '/sign-in');
 }
 
-export const load: PageServerLoad = (event) => ({ email: pending(event) });
+export const load: PageServerLoad = (event) => {
+	const wait = event.url.searchParams.get('wait');
+	return { email: pending(event), wait: Math.min(Math.max(Math.trunc(Number(wait)) || 0, 0), 120), full: wait === '0' };
+};
 
 export const actions: Actions = {
 	enter: async (event) => {
@@ -29,6 +32,6 @@ export const actions: Actions = {
 		const email = pending(event);
 		if (tooMany(`send ${email}`, 3)) return fail(429, { message: 'We sent several codes already. Wait 10 minutes and try again.', fields: {} });
 		const problem = await sendCode(event, email);
-		return problem ? fail(503, { message: problem, fields: {} }) : { success: true as const };
+		return problem ? fail(503, { message: problem.message, fields: {} }) : { success: true as const };
 	}
 };

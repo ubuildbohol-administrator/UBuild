@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import ConfirmForm from '#lib/components/ConfirmForm.svelte';
 	import ProjectSubmissionForm from '#lib/components/ProjectSubmissionForm.svelte';
+	import Note from '#lib/components/Note.svelte';
 	import StateBadge from '#lib/components/StateBadge.svelte';
 	import TeamManager from '#lib/components/TeamManager.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -57,12 +58,12 @@
 	{/if}
 
 	{#if version.state === 'pending'}
-		<div class="panel border-l-warning flex flex-wrap items-center justify-between gap-3 border-l-4 p-4">
+		<div class="panel flex flex-wrap items-center justify-between gap-3 p-4">
 			<div><p class="font-semibold">Waiting for review</p><p class="text-muted-foreground text-sm">We will notify you when a moderator has looked at it.{editor.published ? ' The published version stays online until then.' : ''}</p></div>
 			{#if editor.is_owner}<form method="POST" action="?/withdraw" use:enhance={submit({ success: 'Submission withdrawn. You can edit again.' })}><Button type="submit" variant="outline" size="sm">Withdraw to edit</Button></form>{/if}
 		</div>
 	{:else if version.state === 'rejected' && version.rejection_reason}
-		<div class="panel border-l-destructive border-l-4 p-4"><p class="font-semibold">Changes requested</p><p class="mt-1 whitespace-pre-line">{version.rejection_reason}</p></div>
+		<Note tone="error"><p class="font-semibold">Changes requested</p><p class="mt-1 whitespace-pre-line">{version.rejection_reason}</p></Note>
 	{:else if version.state === 'approved' && editor.can_edit && editor.state === 'published'}
 		<div class="panel flex flex-wrap items-center justify-between gap-3 p-4">
 			<div><p class="font-semibold">This version is live</p><p class="text-muted-foreground text-sm">Edits go to a new version. It replaces this one after a moderator approves it.</p></div>

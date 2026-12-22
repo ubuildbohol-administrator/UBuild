@@ -18,5 +18,5 @@
 	<p class="text-muted-foreground num mt-1 text-sm">
 		{project.is_owner ? 'Owner' : project.role_title}, updated {ago(project.updated_at)}{#if project.published_at}. {plural(project.stats.views, 'view')}, {plural(project.stats.votes, 'vote')} ({count(project.stats.week_votes)} this week), {plural(project.stats.comments, 'comment')}{/if}
 	</p>
-	{#if reason}<p class="border-destructive mt-2 border-l-2 pl-3 text-sm"><strong>Requested changes:</strong> {reason}</p>{/if}
+	{#if reason}<p class="mt-2 text-sm"><strong class="text-destructive">Requested changes:</strong> {reason}</p>{/if}
 </li>
