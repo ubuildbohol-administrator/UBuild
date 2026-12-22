@@ -19,6 +19,7 @@ The public version is the `/rules` page. The rules live in PostgreSQL (`app.set_
 - One rating per verified account per project, one to five stars. A written review is optional and belongs to the same row.
 - "Top rated" (`period = 'rated'`) orders by `app.star_score`: the average as if every project started with five 3-star ratings.
   Votes and stars never affect each other.
+- Suspending an account takes its stars and reviews out, like its votes. Reinstating it brings them back.
 
 ## Weeks and rankings
 

@@ -264,6 +264,7 @@ async fn unverified_and_suspended_people_are_limited() {
     app.post(&verdict, admin, json!({ "approve": false })).await.expect(422, "reason_required");
     app.post(&verdict, admin, json!({ "approve": true })).await.done();
     app.put(&format!("{p}/vote"), newcomer, Value::Null).await.done();
+    app.put(&format!("{p}/review"), newcomer, json!({ "rating": 5, "body": "Ten characters" })).await.done();
 
     // Changing a verified detail sends the account back for checking.
     let mut identity = app.get("/v1/me/identity", newcomer).await.data();
@@ -272,14 +273,19 @@ async fn unverified_and_suspended_people_are_limited() {
     app.post(&format!("{p}/comments"), newcomer, json!({ "body": "Hello" })).await.expect(403, "not_verified");
     app.post(&verdict, admin, json!({ "approve": true })).await.done();
 
-    // Suspension applies at once, takes the votes out, and reinstatement restores them.
+    // Suspension applies at once, takes the votes and stars out, and reinstatement restores them.
     let suspension = format!("/v1/admin/users/{newcomer}/suspension");
+    let stars = "select (review_count * 10 + rating_sum)::bigint from projects where id = $1";
     app.put(&suspension, admin, json!({ "suspended": true, "reason": "Spam" })).await.done();
     app.post(&format!("{p}/comments"), newcomer, json!({ "body": "Hello" })).await.expect(403, "suspended");
     app.post("/v1/projects", newcomer, json!({ "title": "Another" })).await.expect(403, "suspended");
     assert_eq!(app.count("select vote_count::bigint from projects where id = $1", project).await, 0);
+    assert_eq!(app.count(stars, project).await, 0);
+    assert!(app.get(&format!("{p}/reviews"), None).await.data().as_array().unwrap().is_empty());
     app.put(&suspension, admin, json!({ "suspended": false })).await.done();
     assert_eq!(app.count("select vote_count::bigint from projects where id = $1", project).await, 1);
+    assert_eq!(app.count(stars, project).await, 15);
+    assert_eq!(app.get(&format!("{p}/reviews"), None).await.data().as_array().unwrap().len(), 1);
     // Nobody can lock themself out or promote themself.
     app.put(&format!("/v1/admin/users/{admin}/suspension"), admin, json!({ "suspended": true, "reason": "x" }))
         .await

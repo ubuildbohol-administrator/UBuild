@@ -63,7 +63,7 @@
 			<div class="flex flex-wrap gap-2">
 				{#if user.suspended}<form method="POST" action="?/reinstate" use:enhance={submit({ success: 'Account reinstated.' })}><Button type="submit" variant="outline" size="sm">Reinstate account</Button></form>
 				{:else}
-					<ConfirmForm action="?/suspend" trigger="Suspend account" title="Suspend this account?" text="They cannot publish, vote or comment, and their votes stop counting until you reinstate them." confirm="Suspend" success="Account suspended." danger>
+					<ConfirmForm action="?/suspend" trigger="Suspend account" title="Suspend this account?" text="They cannot publish, vote or comment, and their votes and stars stop counting until you reinstate them." confirm="Suspend" success="Account suspended." danger>
 						<Field id="reason" label="Reason">{#snippet children(c)}<textarea {...c} name="reason" required rows="3" maxlength="500" class="field-input"></textarea>{/snippet}</Field>
 					</ConfirmForm>
 				{/if}

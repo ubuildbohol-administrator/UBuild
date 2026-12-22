@@ -156,7 +156,7 @@ pub async fn project(State(state): State<AppState>, headers: HeaderMap, Path(slu
                'images', coalesce((select jsonb_agg(to_jsonb(i) order by i.position) from project_images i where i.version_id = v.id), '[]'),
                'team', coalesce((select jsonb_agg(jsonb_build_object('person', app.person(m.user_id), 'role_title', m.role_title)
                   order by m.user_id = p.owner_id desc, m.responded_at) from project_members m where m.project_id = p.id and m.status = 'accepted'), '[]'),
-               'rating_distribution', (select jsonb_agg((select count(*) from reviews r where r.project_id = p.id and r.hidden_at is null and r.rating = n) order by n) from generate_series(1, 5) n),
+               'rating_distribution', (select jsonb_agg((select count(*) from reviews r where r.project_id = p.id and r.hidden_at is null and not r.suspended and r.rating = n) order by n) from generate_series(1, 5) n),
                'related', '[]'::jsonb)
              from projects p join project_versions v on v.id = p.published_version_id where p.slug = $1 and p.state = 'published'",
             &slug

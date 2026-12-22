@@ -21,6 +21,7 @@
 		<ul>
 			<li>Every verified member can give a project one to five stars, once, and change or remove them later. Writing a review is optional.</li>
 			<li>You cannot rate a project you own or are part of.</li>
+			<li>Stars and reviews from suspended accounts do not count.</li>
 			<li>Stars and votes are separate. Votes decide the weekly, monthly and all time rankings. Stars decide Top rated.</li>
 			<li>Top rated looks at the average and at how many people rated. Every project is counted as if it began with five 3-star ratings, so many good ratings rank above one perfect score.</li>
 		</ul>

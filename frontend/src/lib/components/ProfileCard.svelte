@@ -36,8 +36,37 @@
 </article>
 
 <style>
-	/* Set --id-card-art to an image to give every profile a printed-card background. */
+	/* The right side of a printed card. It fades out towards the text, and on phones it sits beside the photo. */
 	.id-card {
-		background: var(--id-card-art, none) center / cover var(--card);
+		isolation: isolate;
+	}
+	.id-card::before {
+		content: '';
+		position: absolute;
+		inset: 0 0 auto auto;
+		z-index: -1;
+		width: 60%;
+		height: 9rem;
+		border-radius: inherit;
+		background: url('../assets/id-card-light.webp') center / cover;
+		mask: linear-gradient(to right, transparent, black 45%) intersect, linear-gradient(to top, transparent, black 40%);
+	}
+	@media (min-width: 40rem) {
+		.id-card {
+			padding-right: 23%;
+		}
+		.id-card::before {
+			width: 40%;
+			height: 100%;
+			mask: linear-gradient(to right, transparent, black 45%);
+		}
+	}
+	:global([data-theme='dark']) .id-card::before {
+		background-image: url('../assets/id-card-dark.webp');
+	}
+	@media (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme='light'])) .id-card::before {
+			background-image: url('../assets/id-card-dark.webp');
+		}
 	}
 </style>
