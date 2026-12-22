@@ -26,6 +26,22 @@ use crate::{
 struct Claims {
     sub: Uuid,
     role: String,
+    session_id: Option<Uuid>,
+    #[serde(default)]
+    amr: Vec<SignInMethod>,
+}
+#[derive(Deserialize)]
+struct SignInMethod {
+    method: String,
+}
+
+/// What a verified access token says about its owner.
+#[derive(Clone, Copy)]
+pub struct Token {
+    pub user: Uuid,
+    pub session: Option<Uuid>,
+    /// This session was opened with a code or link sent by email.
+    pub by_email: bool,
 }
 
 pub struct JwtVerifier {
@@ -50,8 +66,8 @@ impl JwtVerifier {
         }
     }
 
-    /// Checks signature, issuer, audience, expiry and role, and returns the user id.
-    pub async fn verify(&self, token: &str) -> Result<Uuid> {
+    /// Checks signature, issuer, audience, expiry and role, and returns who it belongs to.
+    pub async fn verify(&self, token: &str) -> Result<Token> {
         let invalid = |why: &dyn std::fmt::Display| {
             tracing::warn!(target: "security", %why, "rejected access token");
             AppError::unauthenticated()
@@ -82,7 +98,7 @@ impl JwtVerifier {
         if claims.role != "authenticated" {
             return Err(invalid(&"unexpected role claim"));
         }
-        Ok(claims.sub)
+        Ok(Token { user: claims.sub, session: claims.session_id, by_email: claims.amr.iter().any(|m| m.method == "otp") })
     }
 
     fn cached(&self, kid: &str) -> (Option<Jwk>, Option<Instant>) {
@@ -116,6 +132,12 @@ pub struct Viewer {
     pub role: String,
     pub verified: bool,
     pub suspended: bool,
+    code_needed: bool,
+    session_ended: bool,
+    #[serde(skip)]
+    pub session: Option<Uuid>,
+    #[serde(skip)]
+    pub by_email: bool,
 }
 
 impl Viewer {
@@ -150,22 +172,33 @@ pub fn bearer(headers: &HeaderMap) -> Option<&str> {
 impl FromRequestParts<AppState> for Viewer {
     type Rejection = AppError;
     async fn from_request_parts(parts: &mut Parts, state: &AppState) -> Result<Self> {
-        let id = match parts.extensions.get::<Subject>() {
+        let token = match parts.extensions.get::<Subject>() {
             Some(subject) => subject.0,
             None => state.jwt.verify(bearer(&parts.headers).ok_or_else(AppError::unauthenticated)?).await?,
         };
-        let mut tx = state.db.begin(Some(id)).await?;
+        let mut tx = state.db.begin(Some(token.user)).await?;
         let viewer = json_opt!(
             tx,
             Viewer,
             "select jsonb_build_object('id', id, 'role', app.role_of(id), 'verified', verification_status = 'verified',
-               'suspended', suspended_at is not null) from profiles where id = $1",
-            id
+               'suspended', suspended_at is not null, 'code_needed', two_step and not $2,
+               'session_ended', $3::uuid is not null and not app.session_live($3)) from profiles where id = $1",
+            token.user,
+            token.by_email,
+            token.session
         )?;
         tx.commit().await?;
-        viewer.ok_or_else(|| {
+        let viewer: Self = viewer.ok_or_else(|| {
             AppError::new(StatusCode::FORBIDDEN, "profile_missing", "This account has no UBuild profile. Register to create one.")
-        })
+        })?;
+        if viewer.session_ended {
+            return Err(AppError::unauthenticated());
+        }
+        // Enforced here, because anyone who knows the password can get a token from Supabase without our sign-in page.
+        if viewer.code_needed {
+            return Err(AppError::rule(StatusCode::UNAUTHORIZED, "code_required"));
+        }
+        Ok(Self { session: token.session, by_email: token.by_email, ..viewer })
     }
 }
 

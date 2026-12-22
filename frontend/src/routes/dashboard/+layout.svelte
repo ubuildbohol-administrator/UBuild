@@ -1,14 +1,22 @@
 <script lang="ts">
+	import Bell from '@lucide/svelte/icons/bell';
+	import Bookmark from '@lucide/svelte/icons/bookmark';
+	import FolderOpen from '@lucide/svelte/icons/folder-open';
+	import House from '@lucide/svelte/icons/house';
+	import Settings from '@lucide/svelte/icons/settings';
+	import ShieldCheck from '@lucide/svelte/icons/shield-check';
+	import UserPlus from '@lucide/svelte/icons/user-plus';
 	import SideNav from '#lib/components/SideNav.svelte';
 
 	let { data, children } = $props();
 	const links = $derived([
-		{ href: '/dashboard', label: 'Overview' },
-		{ href: '/dashboard/projects', label: 'My projects' },
-		{ href: '/dashboard/invitations', label: 'Invitations', count: data.me.invitations },
-		{ href: '/dashboard/bookmarks', label: 'Bookmarks' },
-		{ href: '/dashboard/notifications', label: 'Notifications', count: data.me.unread },
-		{ href: '/settings', label: 'Account settings' }
+		{ href: '/dashboard', label: 'Overview', icon: House },
+		{ href: '/dashboard/projects', label: 'My projects', icon: FolderOpen },
+		{ href: '/dashboard/invitations', label: 'Invitations', icon: UserPlus, count: data.me.invitations },
+		{ href: '/dashboard/bookmarks', label: 'Bookmarks', icon: Bookmark },
+		{ href: '/dashboard/notifications', label: 'Notifications', icon: Bell, count: data.me.unread },
+		{ href: '/settings', label: 'Settings', icon: Settings },
+		...(data.me.role === 'member' ? [] : [{ href: '/admin', label: 'Administration', icon: ShieldCheck }])
 	]);
 </script>
 

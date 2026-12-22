@@ -6,6 +6,11 @@ export async function requireUser(event: RequestEvent) {
 	if (!me) redirect(303, `/sign-in?next=${encodeURIComponent(event.url.pathname)}`);
 	return me;
 }
+/** The signed-in address, from the token the API just accepted. No extra request. */
+export async function myEmail(event: Pick<RequestEvent, 'locals'>): Promise<string> {
+	const token = (await event.locals.me()) && (await event.locals.token());
+	return token ? (JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString()).email ?? '') : '';
+}
 export async function requireStaff(event: RequestEvent) {
 	const me = await requireUser(event);
 	if (me.role === 'member') error(403, 'This area is for the UBuild team.');

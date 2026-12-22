@@ -1,5 +1,5 @@
 //! Everything a signed-in person can read or change about themself.
-use axum::{extract::State, response::Response};
+use axum::{extract::State, http::StatusCode, response::Response};
 use sqlx::types::Json as Db;
 use uuid::Uuid;
 
@@ -33,7 +33,7 @@ pub async fn me(State(state): State<AppState>, viewer: Viewer) -> Result<Respons
         tx,
         Me,
         "select jsonb_build_object('person', app.person(p.id), 'role', app.role_of(p.id), 'verification_status', p.verification_status, 'verification_note', d.verification_note,
-           'suspended', p.suspended_at is not null, 'unread', (select count(*) from notifications where user_id = p.id and read_at is null),
+           'suspended', p.suspended_at is not null, 'two_step', p.two_step, 'unread', (select count(*) from notifications where user_id = p.id and read_at is null),
            'invitations', (select count(*) from project_members where user_id = p.id and status = 'invited'),
            'deletion_requested', exists (select from deletion_requests where user_id = p.id))
          from profiles p join private_user_details d on d.user_id = p.id where p.id = $1",
@@ -209,6 +209,50 @@ pub async fn put_mutes(State(state): State<AppState>, viewer: Viewer, Body(mut k
     let mut tx = state.db.begin(Some(viewer.id)).await?;
     exec!(tx, "delete from notification_mutes where user_id = $1", viewer.id)?;
     exec!(tx, "insert into notification_mutes select $1, unnest($2::text[])", viewer.id, kinds)?;
+    tx.commit().await?;
+    Ok(done())
+}
+
+#[utoipa::path(get, path = "/v1/me/sessions", tag = "me", security(("bearer" = [])), responses((status = 200, body = Data<Vec<Session>>)))]
+pub async fn sessions(State(state): State<AppState>, viewer: Viewer) -> Result<Response> {
+    let mut tx = state.db.begin(Some(viewer.id)).await?;
+    Ok(ok(json_all!(
+        tx,
+        Session,
+        "select to_jsonb(s) || jsonb_build_object('current', s.id is not distinct from $1) from app.my_sessions() s",
+        viewer.session
+    )?))
+}
+
+/// Signs every other device out.
+#[utoipa::path(delete, path = "/v1/me/sessions", tag = "me", security(("bearer" = [])), responses((status = 204)))]
+pub async fn end_other_sessions(State(state): State<AppState>, viewer: Viewer) -> Result<Response> {
+    let mut tx = state.db.begin(Some(viewer.id)).await?;
+    exec!(tx, "select app.end_sessions(null, $1)", viewer.session)?;
+    tx.commit().await?;
+    Ok(done())
+}
+
+#[utoipa::path(delete, path = "/v1/me/sessions/{id}", tag = "me", security(("bearer" = [])), params(("id" = Uuid, Path)), responses((status = 204)))]
+pub async fn end_session(State(state): State<AppState>, viewer: Viewer, Path(id): Path<Uuid>) -> Result<Response> {
+    let mut tx = state.db.begin(Some(viewer.id)).await?;
+    exec!(tx, "select app.end_sessions($1, null)", id)?;
+    tx.commit().await?;
+    Ok(done())
+}
+
+/// Asks for a code by email at every sign-in. Switching it on needs a session opened that way,
+/// which proves the emails arrive, and signs out the devices that never gave a code.
+#[utoipa::path(put, path = "/v1/me/two-step", tag = "me", security(("bearer" = [])), request_body = TwoStepInput, responses((status = 204), (status = 401, body = ErrorResponse)))]
+pub async fn put_two_step(State(state): State<AppState>, viewer: Viewer, Body(input): Body<TwoStepInput>) -> Result<Response> {
+    if input.on && !viewer.by_email {
+        return Err(AppError::rule(StatusCode::UNAUTHORIZED, "code_required"));
+    }
+    let mut tx = state.db.begin(Some(viewer.id)).await?;
+    exec!(tx, "update profiles set two_step = $2 where id = $1", viewer.id, input.on)?;
+    if input.on {
+        exec!(tx, "select app.end_sessions(null, $1)", viewer.session)?;
+    }
     tx.commit().await?;
     Ok(done())
 }

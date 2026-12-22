@@ -41,6 +41,7 @@ pub struct ErrorBody {
 fn message_for(code: &str) -> &'static str {
     match code {
         "unauthenticated" => "Sign in to continue.",
+        "code_required" => "Enter the code we send to your email to continue.",
         "suspended" => "Your account is suspended. Contact the UBuild team for help.",
         "not_verified" => "Your university affiliation has to be verified before you can do this.",
         "forbidden" => "You do not have permission to do this.",

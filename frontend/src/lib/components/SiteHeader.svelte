@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 	import MenuIcon from '@lucide/svelte/icons/menu';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Search from '@lucide/svelte/icons/search';
@@ -11,7 +12,7 @@
 	import { Button } from './ui/button/index.ts';
 
 	/** `Account` is loaded only for signed-in people; see +layout.ts. */
-	let { me, Account }: { me: Me | null; Account: typeof AccountMenus | null } = $props();
+	let { me, email, Account }: { me: Me | null; email: string; Account: typeof AccountMenus | null } = $props();
 	const LINKS = [
 		['/discover', 'Discover'],
 		['/spotlight', 'Spotlight'],
@@ -30,7 +31,7 @@
 {#snippet search(id: string)}
 	<form action="/discover" role="search" class="relative w-full">
 		<Search class="text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2" aria-hidden="true" />
-		<input {id} type="search" name="q" maxlength="100" placeholder="Search projects" aria-label="Search all projects" class="field-input field-soft !min-h-10 !rounded-full !py-1.5 !pl-10" />
+		<input {id} type="search" name="q" maxlength="100" placeholder="Search" aria-label="Search all projects" class="field-input field-soft !min-h-10 !rounded-full !py-1.5 !pl-10" />
 	</form>
 {/snippet}
 
@@ -47,7 +48,8 @@
 			<Button href="/discover" variant="ghost" size="icon" class="hidden lg:inline-flex xl:hidden"><Search aria-hidden="true" /><span class="sr-only">Search projects</span></Button>
 			<Button href="/submit" class="hidden sm:inline-flex"><Plus aria-hidden="true" />Submit project</Button>
 			{#if me && Account}
-				<Account {me} />
+				<Button href="/dashboard" variant="ghost" class="aria-[current]:bg-card aria-[current]:shadow-lift hidden lg:inline-flex lg:max-xl:size-10 lg:max-xl:px-0" aria-current={current('/dashboard') && 'page'}><LayoutDashboard aria-hidden="true" /><span class="lg:max-xl:sr-only">Dashboard</span></Button>
+				<Account {me} {email} />
 			{:else}
 				<Button href="/sign-in" variant="ghost">Sign in</Button>
 				<Button href="/register" variant="ghost" class="bg-card hidden sm:inline-flex lg:hidden xl:inline-flex">Register</Button>

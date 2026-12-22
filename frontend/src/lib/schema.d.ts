@@ -687,6 +687,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["sessions"];
+        put?: never;
+        post?: never;
+        /** Signs every other device out. */
+        delete: operations["end_other_sessions"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["end_session"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/two-step": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Asks for a code by email at every sign-in. Switching it on needs a session opened that way,
+         *     which proves the emails arrive, and signs out the devices that never gave a code.
+         */
+        put: operations["put_two_step"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/media/avatars/{id}": {
         parameters: {
             query?: never;
@@ -1518,6 +1571,7 @@ export interface components {
                 person: components["schemas"]["Person"];
                 role: string;
                 suspended: boolean;
+                two_step: boolean;
                 /** Format: int64 */
                 unread: number;
                 verification_note?: string | null;
@@ -1716,6 +1770,18 @@ export interface components {
                 title: string;
                 /** Format: int32 */
                 version_no: number;
+            }[];
+        };
+        Data_Vec_Session: {
+            data: {
+                /** Format: date-time */
+                created_at: string;
+                current: boolean;
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                last_used_at: string;
+                user_agent?: string | null;
             }[];
         };
         Data_Vec_String: {
@@ -1964,6 +2030,7 @@ export interface components {
             person: components["schemas"]["Person"];
             role: string;
             suspended: boolean;
+            two_step: boolean;
             /** Format: int64 */
             unread: number;
             verification_note?: string | null;
@@ -2520,6 +2587,17 @@ export interface components {
         RoleInput: {
             role: string;
         };
+        /** @description A device this person is signed in on. */
+        Session: {
+            /** Format: date-time */
+            created_at: string;
+            current: boolean;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            last_used_at: string;
+            user_agent?: string | null;
+        };
         Stats: {
             /** Format: int64 */
             creators: number;
@@ -2560,6 +2638,9 @@ export interface components {
             sort_order: number;
             /** Format: int64 */
             uses: number;
+        };
+        TwoStepInput: {
+            on: boolean;
         };
         Verdict: {
             approve: boolean;
@@ -4160,6 +4241,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Data_Vec_MyProject"];
+                };
+            };
+        };
+    };
+    sessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_Session"];
+                };
+            };
+        };
+    };
+    end_other_sessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    end_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    put_two_step: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TwoStepInput"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

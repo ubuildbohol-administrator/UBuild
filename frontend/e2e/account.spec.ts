@@ -22,8 +22,23 @@ async function link(request: APIRequestContext, to: string, kind: string) {
 	return url.pathname + url.search;
 }
 
+/** The newest sign-in code sent to this address, other than the ones already used. */
+async function codeFor(request: APIRequestContext, to: string, used: string[] = []) {
+	let code = '';
+	await expect
+		.poll(async () => {
+			const { messages } = await (await request.get(`${MAIL}/api/v1/search?query=${encodeURIComponent(`to:${to} subject:"sign-in code"`)}`)).json();
+			if (!messages[0]) return '';
+			const { HTML } = await (await request.get(`${MAIL}/api/v1/message/${messages[0].ID}`)).json();
+			code = />(\d{6,})</.exec(HTML)?.[1] ?? '';
+			return used.includes(code) ? '' : code;
+		})
+		.not.toBe('');
+	return code;
+}
+
 test('register, confirm, get verified, reset the password, ask for deletion', async ({ page, request, browser }) => {
-	test.setTimeout(90_000);
+	test.setTimeout(150_000);
 	const email = `new-${RUN}@ubuild.test`;
 	const surname = `Tester ${RUN.replace(/\d/g, (d) => 'abcdefghij'[Number(d)]!)}`; // names refuse digits
 	const first = `First-${RUN}`;
@@ -97,7 +112,64 @@ test('register, confirm, get verified, reset the password, ask for deletion', as
 	await stranger.getByRole('button', { name: 'Sign in' }).click();
 	await expect(stranger).toHaveURL('/dashboard');
 
+	// Another device shows up by name, and stops working the moment it is signed out.
 	await open(stranger, '/settings/account');
+	const devices = stranger.getByRole('region', { name: 'Your devices' });
+	await expect(devices.getByText('Chrome on Windows').first()).toBeVisible();
+	await expect(devices.getByText('This device')).toHaveCount(1);
+	await devices.getByRole('button', { name: 'Sign out all others' }).click();
+	await stranger.getByRole('dialog').getByRole('button', { name: 'Sign out others' }).click();
+	await expect(devices.getByRole('listitem')).toHaveCount(1);
+	await page.goto('/dashboard');
+	await expect(page).toHaveURL(/\/sign-in/);
+
+	// Notifications are three switches that save themselves.
+	const reviews = stranger.getByRole('switch', { name: 'Comments and reviews' });
+	await reviews.click();
+	await expect(reviews).toHaveAttribute('aria-checked', 'false');
+	await open(stranger, '/settings/account');
+	await expect(reviews).toHaveAttribute('aria-checked', 'false');
+	await expect(stranger.getByRole('switch', { name: 'Your projects' })).toHaveAttribute('aria-checked', 'true');
+
+	// A code by email: proved once to switch it on, then asked for at every sign-in.
+	await stranger.getByRole('button', { name: 'Turn on' }).click();
+	const firstCode = await codeFor(request, email);
+	await stranger.getByLabel('Code from the email').fill(firstCode === '000000' ? '111111' : '000000');
+	await stranger.getByRole('button', { name: 'Confirm' }).click();
+	await expect(stranger.getByText('not right or has expired')).toBeVisible();
+	await stranger.getByLabel('Code from the email').fill(firstCode);
+	await stranger.getByRole('button', { name: 'Confirm' }).click();
+	await expect(stranger.getByRole('button', { name: 'Turn off' })).toBeVisible();
+
+	// Changing the password signs everyone out, and signing in needs the code.
+	const third = `Third-${RUN}-1`;
+	await stranger.getByRole('button', { name: 'Change password' }).click();
+	const dialog = stranger.getByRole('dialog');
+	await dialog.getByLabel('Current password').fill(first);
+	await dialog.getByLabel('New password', { exact: true }).fill(third);
+	await dialog.getByLabel('Repeat new password').fill(third);
+	await dialog.getByRole('button', { name: 'Save password' }).click();
+	await expect(dialog.getByText('This is not your current password.')).toBeVisible();
+	await dialog.getByLabel('Current password').fill(second);
+	await dialog.getByRole('button', { name: 'Save password' }).click();
+	await expect(stranger.getByText('Your password was changed.')).toBeVisible();
+	await stranger.getByLabel('Email').fill(email);
+	await stranger.getByLabel('Password').fill(third);
+	await stranger.getByRole('button', { name: 'Sign in' }).click();
+	await expect(stranger).toHaveURL(/\/sign-in\/code/);
+	await stranger.waitForFunction(() => document.documentElement.dataset.ready === 'yes');
+	const secondCode = await codeFor(request, email, [firstCode]);
+	// The password alone has not opened anything.
+	await (async () => { const peek = await stranger.context().newPage(); await peek.goto('/dashboard'); await expect(peek).toHaveURL(/\/sign-in/); await peek.close(); })();
+	await stranger.getByLabel('Code from the email').fill(secondCode);
+	await stranger.getByRole('button', { name: 'Sign in' }).click();
+	await expect(stranger).toHaveURL('/settings/account');
+	await open(stranger, '/settings/account');
+	await stranger.getByRole('button', { name: 'Turn off' }).click();
+	await dialog.getByLabel('Current password').fill(third);
+	await dialog.getByRole('button', { name: 'Turn off' }).click();
+	await expect(stranger.getByRole('button', { name: 'Turn on' })).toBeVisible();
+
 	await stranger.getByRole('button', { name: 'Request deletion' }).click();
 	await stranger.getByRole('dialog').getByRole('button', { name: 'Request deletion' }).click();
 	await expect(stranger.getByText('You asked for your account to be deleted.')).toBeVisible();

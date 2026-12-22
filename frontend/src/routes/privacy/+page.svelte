@@ -12,7 +12,7 @@
 			<li><strong>Technical data.</strong> To count project views once per reader and day, we store a code that changes daily and cannot be turned back into your internet address.</li>
 		</ul>
 		<h2>Who else is involved</h2>
-		<p>We host accounts, the database and images with Supabase. Project videos show a preview picture from YouTube, and the player loads only when you press play. We do not sell data or show ads, and we use no advertising or analytics cookies. The cookies we set keep you signed in and remember your color theme.</p>
+		<p>We host accounts, the database and images with Supabase. Project videos show a preview picture from YouTube, and the player loads only when you press play. We do not sell data or show ads, and we use no advertising or analytics cookies. The cookies we set keep you signed in, hold a sign-in for a few minutes while you enter a code, and remember your color theme. To show you where you are signed in, we keep the browser name and times of each sign-in.</p>
 		<h2>How long we keep it</h2>
 		<ul>
 			<li>Account details: until your account is deleted.</li>

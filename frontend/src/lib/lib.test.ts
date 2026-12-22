@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { device } from './device.ts';
 import { week } from './format.ts';
 import { imageProblem } from './images.ts';
 import { safeNext } from './server/guard.ts';
@@ -56,4 +57,12 @@ it('slows down repeated attempts, then lets go', () => {
 	expect(tooMany('a', 3, 11 * 60_000)).toBe(false);
 	forgive('a');
 	expect(tooMany('a', 1, 11 * 60_000)).toBe(false);
+});
+
+it('devices are named from the user agent', () => {
+	expect(device('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0')).toEqual({ name: 'Edge on Windows', phone: false });
+	expect(device('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')).toEqual({ name: 'Safari on iPhone', phone: true });
+	expect(device('Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36')).toEqual({ name: 'Chrome on Android', phone: true });
+	expect(device('node')).toEqual({ name: 'Unknown device', phone: false });
+	expect(device(null).name).toBe('Unknown device');
 });

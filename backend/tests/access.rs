@@ -359,3 +359,58 @@ async fn visitor_address_comes_only_from_the_configured_header() {
     assert_eq!(ip("x-forwarded-for", "203.0.113.7"), "10.0.0.1");
     assert_eq!(ip("x-ubuild-client-ip", "203.0.113.7"), "10.0.0.1", "needs the shared secret");
 }
+
+/// The tokens of a person signed in on two devices: one with a password, one with a code by email.
+#[tokio::test]
+async fn devices_can_be_signed_out_and_a_code_can_be_required() {
+    let app = common::app().await;
+    let user = app.newcomer("CS").await;
+    let device = async |method: &str| {
+        let id = Uuid::new_v4();
+        sqlx::query("insert into auth.sessions (id, user_id, created_at, updated_at, user_agent) values ($1, $2, now(), now(), 'Test')")
+            .bind(id)
+            .bind(user)
+            .execute(&app.admin)
+            .await
+            .unwrap();
+        let mut claims = app.claims(user);
+        claims["session_id"] = json!(id);
+        claims["amr"] = json!([{ "method": method, "timestamp": 1 }]);
+        (id, app.sign(claims, app.secret(), Algorithm::HS256))
+    };
+    let ask = async |method: &str, path: &str, token: &str, body: Value| {
+        let request = Request::builder()
+            .method(method)
+            .uri(path)
+            .header(header::AUTHORIZATION, format!("Bearer {token}"))
+            .header(header::CONTENT_TYPE, "application/json");
+        app.send(request.body(if body.is_null() { Body::empty() } else { Body::from(body.to_string()) }).unwrap()).await
+    };
+    let (_, password) = device("password").await;
+    let (phone, by_phone) = device("password").await;
+    let (_, code) = device("otp").await;
+
+    let sessions = ask("GET", "/v1/me/sessions", &password, Value::Null).await.data();
+    assert_eq!(sessions.as_array().unwrap().len(), 3);
+    assert_eq!(sessions.as_array().unwrap().iter().filter(|s| s["current"] == true).count(), 1);
+
+    // Nobody can end someone else's session, and an ended one stops working at once.
+    let stranger = app.newcomer("CS").await;
+    app.delete(&format!("/v1/me/sessions/{phone}"), stranger).await.done();
+    ask("GET", "/v1/me", &by_phone, Value::Null).await.done();
+    ask("DELETE", &format!("/v1/me/sessions/{phone}"), &password, Value::Null).await.done();
+    ask("GET", "/v1/me", &by_phone, Value::Null).await.expect(401, "unauthenticated");
+
+    // Only a device that has shown a code can require codes, and the others are signed out.
+    ask("PUT", "/v1/me/two-step", &password, json!({ "on": true })).await.expect(401, "code_required");
+    ask("PUT", "/v1/me/two-step", &code, json!({ "on": true })).await.done();
+    ask("GET", "/v1/me", &password, Value::Null).await.expect(401, "unauthenticated");
+    let (_, stolen) = device("password").await;
+    ask("GET", "/v1/me", &stolen, Value::Null).await.expect(401, "code_required");
+    ask("PUT", "/v1/me/two-step", &stolen, json!({ "on": false })).await.expect(401, "code_required");
+    ask("GET", "/v1/me", &code, Value::Null).await.done();
+
+    ask("DELETE", "/v1/me/sessions", &code, Value::Null).await.done();
+    assert_eq!(app.count("select count(*) from auth.sessions where user_id = $1", user).await, 1);
+    ask("PUT", "/v1/me/two-step", &code, json!({ "on": false })).await.done();
+}

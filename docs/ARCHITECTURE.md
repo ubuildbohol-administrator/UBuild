@@ -14,6 +14,8 @@ Browser ──cookie──▶ SvelteKit server ──Bearer token──▶ Rust 
 - **Uploads skip the website**, because Vercel limits request bodies. The page asks `/session/token` for the short-lived access token and sends
   the file straight to the API.
 - **The API** holds validation, authorisation, image processing, Markdown rendering, caching and scheduled jobs.
+- **Codes by email** (optional per person) are enforced by the API: it refuses sessions that were opened with only a password, which the
+  token's signed `amr` claim shows. Every request also checks that its session still exists, so signing a device out works at once.
 - **PostgreSQL** holds everything that must be atomic: votes, counters, review decisions, invitations, archiving. These are functions in the
   `app` schema, which Supabase does not expose.
 

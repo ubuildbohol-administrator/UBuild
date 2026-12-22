@@ -1,4 +1,14 @@
-import { fail, type RequestEvent } from '@sveltejs/kit';
+import { PUBLIC_SUPABASE_PUBLISHABLE_KEY } from '$app/env/public';
+import { SUPABASE_URL } from '$app/env/private';
+import { fail } from '@sveltejs/kit';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+
+/** A session of its own when the password is right, apart from the visitor's cookie. Null when it is wrong. */
+export async function withPassword(email: string, password: FormDataEntryValue | null) {
+	const client = createClient(SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+	const { error } = await client.auth.signInWithPassword({ email, password: String(password ?? '') });
+	return error ? null : client;
+}
 
 /** The same rule as registration, which the API enforces. */
 export function checkNewPassword(form: FormData): { password: string } | { password?: undefined; fields: Record<string, string> } {
@@ -10,12 +20,12 @@ export function checkNewPassword(form: FormData): { password: string } | { passw
 }
 
 /** Sets the password and signs every other device out. */
-export async function setPassword(event: RequestEvent, password: string) {
-	const { error } = await event.locals.supabase.auth.updateUser({ password });
+export async function setPassword(supabase: SupabaseClient, password: string) {
+	const { error } = await supabase.auth.updateUser({ password });
 	if (error) {
 		const message = error.code === 'same_password' ? 'Choose a password you have not used here before.' : 'The password could not be changed. Ask for a new link and try again.';
 		return fail(400, { message, fields: { password: message } });
 	}
-	await event.locals.supabase.auth.signOut({ scope: 'others' });
+	await supabase.auth.signOut({ scope: 'others' });
 	return null;
 }

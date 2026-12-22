@@ -12,7 +12,7 @@ export const actions: Actions = {
 		if (!(await event.locals.me()) || !event.cookies.get('ubuild-recovery')) redirect(303, '/forgot-password');
 		const checked = checkNewPassword(await event.request.formData());
 		if (checked.password === undefined) return fail(400, { message: 'Check the highlighted fields.', fields: checked.fields });
-		const failure = await setPassword(event, checked.password);
+		const failure = await setPassword(event.locals.supabase, checked.password);
 		if (failure) return failure;
 		event.cookies.delete('ubuild-recovery', { path: '/' });
 		redirect(303, '/dashboard');

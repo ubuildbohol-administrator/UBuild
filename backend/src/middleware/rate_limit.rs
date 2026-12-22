@@ -15,9 +15,11 @@ use axum::{
 };
 use moka::future::Cache;
 
-use uuid::Uuid;
-
-use crate::{auth::bearer, errors::AppError, state::AppState};
+use crate::{
+    auth::{Token, bearer},
+    errors::AppError,
+    state::AppState,
+};
 
 /// Fixed-window counters keyed by client.
 /// shortcut: counted per API instance, so N instances allow N times the limit. Use Redis before scaling out.
@@ -75,9 +77,9 @@ pub async fn limit(
         None => None,
     };
     let client = match user {
-        Some(id) => {
-            request.extensions_mut().insert(Subject(id));
-            id.to_string()
+        Some(token) => {
+            request.extensions_mut().insert(Subject(token));
+            token.user.to_string()
         }
         None => ip.to_string(),
     };
@@ -105,6 +107,6 @@ pub async fn limit(
 #[derive(Clone, Copy)]
 pub struct ClientIp(pub IpAddr);
 
-/// The user id of a token this middleware already verified.
+/// A token this middleware already verified.
 #[derive(Clone, Copy)]
-pub struct Subject(pub Uuid);
+pub struct Subject(pub Token);

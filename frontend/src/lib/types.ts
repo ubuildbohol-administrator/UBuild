@@ -27,6 +27,7 @@ export type Me = S['Me'];
 export type Member = S['Member'];
 export type Meta = S['Meta'];
 export type MyProfile = S['MyProfile'];
+export type Session = S['Session'];
 export type MyProject = S['MyProject'];
 export type MyReview = S['MyReview'];
 export type Notification = S['Notification'];

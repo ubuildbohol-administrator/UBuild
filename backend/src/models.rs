@@ -113,7 +113,15 @@ model! {
         owned: Vec<ProjectCard>, collaborations: Vec<ProjectCard>, achievements: Vec<Achievement>,
     }
 
-    Me { person: Person, role: String, verification_status: String, verification_note: Option<String>, suspended: bool, unread: i64, invitations: i64, deletion_requested: bool }
+    /// A device this person is signed in on.
+    Session {
+        id: Uuid,
+        user_agent: Option<String>,
+        created_at: DateTime<Utc>,
+        last_used_at: DateTime<Utc>,
+        current: bool,
+    }
+    Me { person: Person, role: String, verification_status: String, verification_note: Option<String>, suspended: bool, two_step: bool, unread: i64, invitations: i64, deletion_requested: bool }
     MyProfile { bio: String, github_url: Option<String>, linkedin_url: Option<String>, portfolio_url: Option<String>, is_public: bool, show_achievements: bool }
     Identity {
         first_name: String, middle_name: Option<String>, surname: String, birthdate: NaiveDate, phone: String, student_id: Option<String>,
@@ -208,6 +216,7 @@ input! {
         /// Omit to mark everything as read.
         id: Option<Uuid>,
     }
+    TwoStepInput { on: bool }
     DeletionInput { reason: Option<String> }
     Verdict { approve: bool, note: Option<String>, #[serde(default)] release_student_id: bool }
     RoleInput { role: String }

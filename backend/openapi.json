@@ -2588,6 +2588,108 @@
         ]
       }
     },
+    "/v1/me/sessions": {
+      "get": {
+        "tags": [
+          "me"
+        ],
+        "operationId": "sessions",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_Session"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Signs every other device out.",
+        "operationId": "end_other_sessions",
+        "responses": {
+          "204": {}
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/me/sessions/{id}": {
+      "delete": {
+        "tags": [
+          "me"
+        ],
+        "operationId": "end_session",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {}
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/me/two-step": {
+      "put": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Asks for a code by email at every sign-in. Switching it on needs a session opened that way,\nwhich proves the emails arrive, and signs out the devices that never gave a code.",
+        "operationId": "put_two_step",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TwoStepInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/media/avatars/{id}": {
       "get": {
         "tags": [
@@ -5853,6 +5955,7 @@
               "role",
               "verification_status",
               "suspended",
+              "two_step",
               "unread",
               "invitations",
               "deletion_requested"
@@ -5872,6 +5975,9 @@
                 "type": "string"
               },
               "suspended": {
+                "type": "boolean"
+              },
+              "two_step": {
                 "type": "boolean"
               },
               "unread": {
@@ -6667,6 +6773,50 @@
                 "version_no": {
                   "type": "integer",
                   "format": "int32"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Data_Vec_Session": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A device this person is signed in on.",
+              "required": [
+                "id",
+                "created_at",
+                "last_used_at",
+                "current"
+              ],
+              "properties": {
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "current": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "last_used_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "user_agent": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               }
             }
@@ -7607,6 +7757,7 @@
           "role",
           "verification_status",
           "suspended",
+          "two_step",
           "unread",
           "invitations",
           "deletion_requested"
@@ -7626,6 +7777,9 @@
             "type": "string"
           },
           "suspended": {
+            "type": "boolean"
+          },
+          "two_step": {
             "type": "boolean"
           },
           "unread": {
@@ -9736,6 +9890,39 @@
         },
         "additionalProperties": false
       },
+      "Session": {
+        "type": "object",
+        "description": "A device this person is signed in on.",
+        "required": [
+          "id",
+          "created_at",
+          "last_used_at",
+          "current"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "current": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "last_used_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user_agent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "Stats": {
         "type": "object",
         "required": [
@@ -9888,6 +10075,18 @@
             "format": "int64"
           }
         }
+      },
+      "TwoStepInput": {
+        "type": "object",
+        "required": [
+          "on"
+        ],
+        "properties": {
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
       },
       "Verdict": {
         "type": "object",

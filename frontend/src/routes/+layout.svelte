@@ -24,7 +24,7 @@
 {#if navigating.to}<div class="progress bg-primary fixed inset-x-0 top-0 z-[60] h-0.5 origin-left" role="progressbar" aria-label="Loading page"></div>{/if}
 
 <div class="flex min-h-dvh flex-col">
-	<SiteHeader me={data.me} Account={data.Account} />
+	<SiteHeader me={data.me} email={data.email} Account={data.Account} />
 	{#if notice}
 		<div class="wrap text-sm">
 			<p class="panel px-5 py-3">{notice.text}{#if notice.href}{' '}<a class="link" href={notice.href}>Review your details</a>{/if}</p>

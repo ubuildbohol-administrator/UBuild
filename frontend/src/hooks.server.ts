@@ -27,6 +27,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.supabase = createServerClient(SUPABASE_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
 		// httpOnly: scripts on the page never see the refresh token.
 		cookieOptions: { name: AUTH_COOKIE, httpOnly: true, secure, sameSite: 'lax', path: '/' },
+		// So the list of signed-in devices names the visitor's browser, not this server.
+		global: { headers: { 'user-agent': event.request.headers.get('user-agent')?.slice(0, 300) ?? 'unknown' } },
 		cookies: {
 			getAll: () => event.cookies.getAll(),
 			setAll: (cookies) => {
