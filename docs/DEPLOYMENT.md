@@ -1,7 +1,7 @@
 # Deployment
 
-Order: Supabase, then the API, then the website. Nothing here has been run against a hosted account yet; the images and
-migrations were tested locally.
+Order: Supabase, then the API, then the website. Keep that order for updates too: a push to `main` deploys the API and the
+website by itself, so run `supabase db push` first when there are new migrations.
 
 ## 1. Supabase
 

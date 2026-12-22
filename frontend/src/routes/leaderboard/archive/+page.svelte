@@ -11,7 +11,7 @@
 <div class="wrap space-y-6 py-8">
 	<div><h1>Past winners</h1><p class="text-muted-foreground mt-1">Results are fixed when the week closes on Monday at midnight, Philippine time.</p></div>
 	{#if data.weeks.length}
-		<ul class="panel divide-y">
+		<ul class="panel divide-y overflow-hidden">
 			{#each data.weeks as item (item.week_start)}
 				<li class="hover:bg-muted/50 relative flex flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3.5">
 					<a href="/leaderboard/archive/{item.week_start}" class="num w-56 font-semibold after:absolute after:inset-0">{week(item.week_start)}</a>

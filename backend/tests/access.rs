@@ -162,11 +162,18 @@ async fn every_admin_endpoint_refuses_members() {
                 Some(r) if r.ends_with("/SuspensionInput") => json!({ "suspended": true, "reason": "x" }),
                 Some(r) if r.ends_with("/ReportDecision") => json!({ "status": "resolved" }),
                 Some(r) if r.ends_with("/TaxonomyInput") => json!({ "name": "x", "is_active": true }),
+                Some(r) if r.ends_with("/FeaturedInput") => json!({ "project_id": id, "featured": true }),
+                Some(r) if r.ends_with("/NewPost") => json!({ "title": "A title" }),
+                Some(r) if r.ends_with("/PostInput") => json!({ "title": "A title", "excerpt": "x", "body_md": "x", "published": true }),
                 Some(_) => json!({}),
                 None => Value::Null,
             };
             let method = method.to_uppercase();
-            app.call(&method, &url, Some(member), body.clone()).await.expect(403, "forbidden");
+            if operation["requestBody"]["content"].get("multipart/form-data").is_some() {
+                app.upload(&method, &url, member, b"x").await.expect(403, "forbidden");
+            } else {
+                app.call(&method, &url, Some(member), body.clone()).await.expect(403, "forbidden");
+            }
             app.call(&method, &url, None, body).await.expect(401, "unauthenticated");
             checked += 1;
         }
@@ -212,6 +219,8 @@ async fn row_level_security_holds_without_the_api() {
         "select * from vote_events",
         "select * from auth.users",
         "delete from audit_logs",
+        "insert into posts (title, author_id) select 'Hijacked', id from profiles limit 1",
+        "insert into featured_projects (project_id) select id from projects limit 1",
         "select app.bootstrap_admin('a@example.test')",
         "insert into weekly_leaderboards (week_start, starts_at, ends_at) values ('2020-01-06', now(), now())",
     ] {
@@ -225,6 +234,7 @@ async fn row_level_security_holds_without_the_api() {
             "select * from public.profiles",
             "select * from public.private_user_details",
             "select * from public.projects",
+            "select * from public.posts",
             "select app.uid()",
         ] {
             let mut tx = app.admin.begin().await.unwrap();

@@ -2,6 +2,8 @@ import { API_URL, PROXY_SECRET } from '$app/env/private';
 import { error, fail, type RequestEvent } from '@sveltejs/kit';
 import type { ErrorBody, PageMeta } from '#lib/types.ts';
 
+export { query } from '#lib/public.ts';
+
 export type Failure = { ok: false; status: number; error: ErrorBody };
 export type Result<T> = { ok: true; data: T; meta: PageMeta } | Failure;
 
@@ -74,11 +76,4 @@ export function refuse(failure: Failure, keep: Record<string, unknown> = {}) {
 export function text(form: FormData, name: string): string | null {
 	const value = form.get(name);
 	return typeof value === 'string' && value.trim() ? value.trim() : null;
-}
-
-/** Builds `/path?a=b`, leaving out empty values. */
-export function query(path: string, params: Record<string, string | number | null | undefined>) {
-	const search = new URLSearchParams();
-	for (const [key, value] of Object.entries(params)) if (value) search.set(key, String(value));
-	return search.size ? `${path}?${search}` : path;
 }

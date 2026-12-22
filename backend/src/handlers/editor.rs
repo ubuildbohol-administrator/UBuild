@@ -31,7 +31,7 @@ pub async fn load_editor(tx: &mut Tx, id: Uuid, viewer: Uuid) -> Result<ProjectE
         *tx,
         ProjectEditor,
         "select jsonb_build_object('id', p.id, 'slug', p.slug, 'state', p.state, 'published', p.published_version_id is not null, 'is_owner', p.owner_id = $2, 'can_edit', app.can_edit(p.id), 'owner', app.person(p.owner_id),
-           'version', to_jsonb(v) || jsonb_build_object(
+           'version', to_jsonb(v) || jsonb_build_object('logo', right(v.logo_path, 36),
               'images', coalesce((select jsonb_agg(to_jsonb(i) order by i.position) from project_images i where i.version_id = v.id), '[]'),
               'tags', coalesce((select jsonb_agg(jsonb_build_object('name', t.name, 'slug', t.slug) order by t.name) from project_tags pt join tags t on t.id = pt.tag_id where pt.version_id = v.id), '[]')),
            'members', coalesce((select jsonb_agg(jsonb_build_object('id', m.id, 'person', app.person(m.user_id), 'role_title', m.role_title, 'status', m.status, 'can_edit', m.can_edit)
@@ -231,11 +231,47 @@ pub async fn store_image(state: &AppState, folder: String, bytes: Bytes) -> Resu
 }
 
 /// Marks files for the cleanup job when the database refused the row that would have owned them.
-async fn discard(state: &AppState, path: &str) {
+pub async fn discard(state: &AppState, path: &str) {
     let paths: Vec<String> = images::VARIANTS.iter().map(|(name, ..)| format!("{path}/{name}.webp")).collect();
     if let Err(error) = supabase::remove(state, &paths).await {
         tracing::warn!(path, code = %error.code, "orphaned image files left in storage");
     }
+}
+
+/// Uploads a new logo to the draft, or removes it.
+async fn set_logo(state: &AppState, user: Uuid, id: Uuid, path: Option<&str>) -> Result<()> {
+    let mut tx = state.db.begin(Some(user)).await?;
+    let version: Uuid = sqlx::query_scalar("select app.open_draft($1)").bind(id).fetch_one(&mut *tx).await?;
+    exec!(tx, "update project_versions set logo_path = $2 where id = $1", version, path)?;
+    tx.commit().await?;
+    Ok(())
+}
+
+#[utoipa::path(put, path = "/v1/projects/{id}/logo", tag = "editor", security(("bearer" = [])), params(("id" = Uuid, Path)),
+    request_body(content_type = "multipart/form-data"), responses((status = 200, body = Data<Created>, description = "The logo's new address"), (status = 404, body = ErrorResponse), (status = 422, body = ErrorResponse)))]
+pub async fn put_logo(State(state): State<AppState>, viewer: Viewer, Path(id): Path<Uuid>, form: Multipart) -> Result<Response> {
+    let user = viewer.active()?;
+    // Check permission before doing any work on the file.
+    let mut tx = state.db.begin(Some(user)).await?;
+    exec!(tx, "select app.open_draft($1)", id)?;
+    tx.commit().await?;
+    let (path, ..) = store_image(&state, "logos".into(), read_file(form).await?).await?;
+    if let Err(error) = set_logo(&state, user, id, Some(&path)).await {
+        discard(&state, &path).await;
+        return Err(error);
+    }
+    Ok(ok(Created { id: stored_id(&path)? }))
+}
+
+#[utoipa::path(delete, path = "/v1/projects/{id}/logo", tag = "editor", security(("bearer" = [])), params(("id" = Uuid, Path)), responses((status = 204), (status = 404, body = ErrorResponse)))]
+pub async fn delete_logo(State(state): State<AppState>, viewer: Viewer, Path(id): Path<Uuid>) -> Result<Response> {
+    set_logo(&state, viewer.active()?, id, None).await?;
+    Ok(done())
+}
+
+/// The last part of a storage path made by `store_image`, which is the picture's public id.
+pub fn stored_id(path: &str) -> Result<Uuid> {
+    path.rsplit('/').next().unwrap_or_default().parse().map_err(AppError::internal)
 }
 
 #[utoipa::path(post, path = "/v1/projects/{id}/images", tag = "editor", security(("bearer" = [])), params(("id" = Uuid, Path)),

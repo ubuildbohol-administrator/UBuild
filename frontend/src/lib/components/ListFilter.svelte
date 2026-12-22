@@ -18,7 +18,7 @@
 <div class="flex flex-wrap items-center justify-between gap-3">
 	{#if options.length}
 		<nav class="flex flex-wrap gap-1.5" aria-label="Filter">
-			{#each options as [value, label] (value)}<a href={href(value)} aria-current={current === value ? 'page' : undefined} class="bg-card aria-[current]:border-primary aria-[current]:text-primary rounded-sm border px-2.5 py-1 text-sm font-semibold">{label}</a>{/each}
+			{#each options as [value, label] (value)}<a href={href(value)} aria-current={current === value ? 'page' : undefined} class="bg-card aria-[current]:bg-primary aria-[current]:text-primary-foreground shadow-lift flex h-9 items-center rounded-full px-4 text-sm font-semibold">{label}</a>{/each}
 		</nav>
 	{/if}
 	{#if search}

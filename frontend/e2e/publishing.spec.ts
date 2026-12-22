@@ -45,8 +45,14 @@ test('Dan writes a draft with links, video, tags and pictures', async ({ browser
 	await page.getByLabel('Source code').fill('https://github.com/example/dryer');
 	await page.getByRole('button', { name: 'Save and continue' }).click();
 
-	await expect(page.getByRole('heading', { name: 'Images' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Logo and images' })).toBeVisible();
 	const files = await Promise.all(['#1f3fae', '#17693e'].map(async (color, i) => ({ name: `shot-${i}.png`, mimeType: 'image/png', buffer: Buffer.from(await picture(page, color), 'base64') })));
+	const logo = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().endsWith('/logo'));
+	await page.getByLabel('Choose a logo').setInputFiles(files[0]!);
+	expect((await logo).ok()).toBe(true);
+	await expect(page.getByRole('button', { name: 'Change logo' })).toBeVisible();
+	// A private draft's logo loads through this site, which knows who is asking.
+	await expect.poll(() => page.locator('img[src*="/media/logos/"]').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 	const picker = page.getByLabel('Choose images');
 	await picker.setInputFiles([...files, { name: 'fake.png', mimeType: 'image/png', buffer: Buffer.from('<svg onload=alert(1)>') }]);
 	await expect(page.getByLabel('Description for blind visitors')).toHaveCount(2, { timeout: 20_000 });

@@ -24,7 +24,7 @@ use utoipa::{
 use utoipa_axum::{router::OpenApiRouter, routes};
 
 use crate::{
-    handlers::{account, admin, community, editor, me, media, public},
+    handlers::{account, admin, blog, community, editor, me, media, public},
     middleware::rate_limit,
     services::images,
     state::AppState,
@@ -47,6 +47,8 @@ fn api() -> OpenApiRouter<AppState> {
     let uploads = OpenApiRouter::new()
         .routes(routes!(editor::add_image, editor::arrange_images))
         .routes(routes!(editor::replace_image))
+        .routes(routes!(editor::put_logo, editor::delete_logo))
+        .routes(routes!(blog::put_cover, blog::delete_cover))
         .routes(routes!(media::put_avatar, media::delete_avatar))
         .layer(DefaultBodyLimit::max(images::MAX_BYTES + 64 * 1024));
     OpenApiRouter::with_openapi(ApiDoc::openapi())
@@ -54,6 +56,10 @@ fn api() -> OpenApiRouter<AppState> {
         .routes(routes!(public::ready))
         .routes(routes!(public::meta))
         .routes(routes!(public::home))
+        .routes(routes!(public::spotlight))
+        .routes(routes!(public::people))
+        .routes(routes!(blog::posts))
+        .routes(routes!(blog::post))
         .routes(routes!(public::discover, editor::create))
         .routes(routes!(public::project))
         .routes(routes!(public::record_view))
@@ -93,6 +99,8 @@ fn api() -> OpenApiRouter<AppState> {
         .routes(routes!(community::my_review, community::review, community::delete_review))
         .routes(routes!(community::report))
         .routes(routes!(media::image))
+        .routes(routes!(media::logo))
+        .routes(routes!(media::post_cover))
         .routes(routes!(media::avatar))
         .routes(routes!(admin::overview))
         .routes(routes!(admin::users))
@@ -104,6 +112,8 @@ fn api() -> OpenApiRouter<AppState> {
         .routes(routes!(admin::projects))
         .routes(routes!(admin::review_project))
         .routes(routes!(admin::feature))
+        .routes(routes!(blog::all, blog::create))
+        .routes(routes!(blog::edit, blog::save, blog::delete))
         .routes(routes!(admin::content))
         .routes(routes!(admin::remove_content))
         .routes(routes!(admin::reports))

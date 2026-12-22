@@ -10,6 +10,7 @@
 	let { data } = $props();
 	const home = $derived(data.home);
 	const stats = $derived([
+		[home.stats.projects, 'Projects published'],
 		[home.stats.creators, 'Verified creators'],
 		[home.stats.departments, 'Departments building'],
 		[home.stats.votes, 'Votes cast']
@@ -25,12 +26,12 @@
 	<div>
 		<h1 class="max-w-xl text-4xl font-extrabold sm:text-5xl lg:text-6xl lg:leading-[1.05]">Discover what UB students are building.</h1>
 		<p class="text-muted-foreground mt-5 max-w-lg text-lg">Explore innovations, engineering projects, and creative works built by the University of Bohol community.</p>
-		<div class="mt-8 flex flex-wrap gap-3">
+		<div class="mt-8 flex flex-wrap gap-2 sm:gap-3">
 			<Button href="/discover" size="lg">Explore Projects</Button>
 			<Button href="/submit" size="lg" variant="ghost" class="bg-card">Submit a Project</Button>
 		</div>
 	</div>
-	<BlockU departments={home.departments} projects={home.stats.projects} />
+	<BlockU departments={home.departments} projects={home.stats.projects} leader={home.weekly[0]} />
 </section>
 
 <div class="wrap space-y-16">
@@ -49,7 +50,7 @@
 		<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
 			{#if home.featured}
 				<section aria-labelledby="featured">
-					<h2 id="featured" class="mb-4">Featured project</h2>
+					<h2 id="featured" class="mb-4">In the Spotlight</h2>
 					<!-- The card fills its parent, so it needs one of its own below the heading. -->
 					<div><ProjectCard project={home.featured} /></div>
 				</section>

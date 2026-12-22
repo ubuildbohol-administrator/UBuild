@@ -6,5 +6,5 @@
 </script>
 
 <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-	{#each projects as project, i (project.id)}<li><ProjectCard {project} {level} priority={priority && i === 0} /></li>{/each}
+	{#each projects as project, i (project.id)}<li class="sharpen min-w-0"><ProjectCard {project} {level} priority={priority && i === 0} /></li>{/each}
 </ul>

@@ -5,7 +5,7 @@
 </script>
 
 <div class="wrap py-10 sm:py-14">
-	<div class="panel mx-auto p-6 sm:p-9 {wide ? 'max-w-2xl' : 'max-w-md'}">
+	<div class="panel mx-auto p-6 sm:p-10 {wide ? 'max-w-2xl' : 'max-w-md'}">
 		<h1 class="text-2xl">{title}</h1>
 		{#if text}<p class="text-muted-foreground mt-1.5">{text}</p>{/if}
 		{#if message}<p class="bg-muted text-destructive mt-4 rounded-md px-4 py-3 text-sm font-medium" role="alert">{message}</p>{/if}

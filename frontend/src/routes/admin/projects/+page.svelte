@@ -17,7 +17,7 @@
 	<section aria-labelledby="queue">
 		<h2 id="queue" class="mb-3">Waiting for review</h2>
 		{#if data.queue.length}
-			<ul class="panel divide-y">
+			<ul class="panel divide-y overflow-hidden">
 				{#each data.queue as item (item.project_id)}
 					<li class="hover:bg-muted/50 relative px-4 py-3">
 						<a class="font-semibold after:absolute after:inset-0" href="/admin/projects/{item.project_id}">{item.title}</a>{#if item.is_update}<span class="text-muted-foreground ml-2 text-sm">Update of a published project</span>{/if}
@@ -40,12 +40,12 @@
 							<tr>
 								<td>{#if project.state === 'published'}<a class="font-semibold hover:underline" href="/projects/{project.slug}">{project.title}</a>{:else}<span class="font-semibold">{project.title}</span>{/if}</td>
 								<td>{project.owner.name}</td>
-								<td><StateBadge state={project.state} label={project.featured ? 'Featured' : (PROJECT_STATE[project.state] ?? '')} /></td>
+								<td><StateBadge state={project.state} label={project.featured ? 'In Spotlight' : (PROJECT_STATE[project.state] ?? '')} /></td>
 								<td class="num">{count(project.votes)}</td>
 								<td>
 									<div class="flex gap-1">
 										{#if data.me.role === 'administrator' && project.state === 'published'}
-											<form method="POST" action="?/feature" use:enhance={submit({ success: project.featured ? 'No longer featured.' : 'Now on the homepage.' })}><input type="hidden" name="project" value={project.featured ? '' : project.id} /><Button type="submit" variant="outline" size="sm">{project.featured ? 'Stop featuring' : 'Feature'}</Button></form>
+											<form method="POST" action="?/feature" use:enhance={submit({ success: project.featured ? 'Removed from Spotlight.' : 'Added to Spotlight.' })}><input type="hidden" name="project" value={project.id} /><input type="hidden" name="featured" value={project.featured ? '' : 'yes'} /><Button type="submit" variant="outline" size="sm">{project.featured ? 'Remove from Spotlight' : 'Add to Spotlight'}</Button></form>
 										{/if}
 										<form method="POST" action="?/archive" use:enhance={submit({ success: project.state === 'archived' ? 'Project restored.' : 'Project archived.' })}>
 											<input type="hidden" name="project" value={project.id} /><input type="hidden" name="archived" value={project.state === 'archived' ? '' : 'yes'} />

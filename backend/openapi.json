@@ -278,6 +278,7 @@
         "tags": [
           "admin"
         ],
+        "summary": "Puts a project in the spotlight or takes it out. The newest pick is also on the home page.",
         "operationId": "feature",
         "requestBody": {
           "content": {
@@ -351,6 +352,373 @@
             }
           },
           "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/posts": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Every post, drafts first.",
+        "operationId": "all",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_PostCard"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPost"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Created"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/posts/{id}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "edit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_PostEditor"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Saves the text. `published` puts the post online or takes it back.",
+        "operationId": "save",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/posts/{id}/cover": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "put_cover",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The cover's new address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Created"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "delete_cover",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {
             "content": {
               "application/json": {
                 "schema": {
@@ -2300,6 +2668,86 @@
         }
       }
     },
+    "/v1/media/logos/{id}": {
+      "get": {
+        "tags": [
+          "media"
+        ],
+        "summary": "Logos follow the same rule as images: public once published, before that for the team and reviewers.",
+        "operationId": "logo",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/webp": {}
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/media/posts/{id}/{variant}": {
+      "get": {
+        "tags": [
+          "media"
+        ],
+        "operationId": "post_cover",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "variant",
+            "in": "path",
+            "description": "full, card or thumb",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/webp": {}
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/members/{id}": {
       "put": {
         "tags": [
@@ -2402,6 +2850,199 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Data_Meta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/people": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "Finds people by name. Leaves out private profiles and anyone not verified, and never lists everybody.",
+        "operationId": "people",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_FoundPerson"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/posts": {
+      "get": {
+        "tags": [
+          "blog"
+        ],
+        "operationId": "posts",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_PostCard"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/posts/{slug}": {
+      "get": {
+        "tags": [
+          "blog"
+        ],
+        "operationId": "post",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Post"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -3233,6 +3874,99 @@
         ]
       }
     },
+    "/v1/projects/{id}/logo": {
+      "put": {
+        "tags": [
+          "editor"
+        ],
+        "operationId": "put_logo",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The logo's new address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Created"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "editor"
+        ],
+        "operationId": "delete_logo",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/projects/{id}/members": {
       "post": {
         "tags": [
@@ -3865,6 +4599,26 @@
             "bearer": []
           }
         ]
+      }
+    },
+    "/v1/spotlight": {
+      "get": {
+        "tags": [
+          "discover"
+        ],
+        "summary": "Hand-picked projects, newest pick first. A project leaves when its owner is no longer verified.",
+        "operationId": "spotlight",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Vec_ProjectCard"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/tags": {
@@ -5242,6 +5996,59 @@
           }
         }
       },
+      "Data_Post": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PostCard"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "body_html"
+                ],
+                "properties": {
+                  "body_html": {
+                    "type": "string",
+                    "description": "Sanitised HTML rendered from the author's Markdown."
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "Data_PostEditor": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PostCard"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "body_md"
+                ],
+                "properties": {
+                  "body_md": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
       "Data_Preview": {
         "type": "object",
         "required": [
@@ -5717,6 +6524,106 @@
           }
         }
       },
+      "Data_Vec_ProjectCard": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "slug",
+                "title",
+                "short_description",
+                "department",
+                "category",
+                "dev_status",
+                "project_type",
+                "creator",
+                "team_size",
+                "votes",
+                "review_count",
+                "published_at"
+              ],
+              "properties": {
+                "category": {
+                  "$ref": "#/components/schemas/Category"
+                },
+                "cover": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Cover"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "creator": {
+                  "$ref": "#/components/schemas/Person"
+                },
+                "department": {
+                  "$ref": "#/components/schemas/Department"
+                },
+                "dev_status": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "logo": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "Address of the logo below /v1/media/logos; a new picture gets a new one."
+                },
+                "project_type": {
+                  "type": "string"
+                },
+                "published_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "rating": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "format": "double"
+                },
+                "review_count": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "short_description": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "team_size": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "votes": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          }
+        }
+      },
       "Data_Vec_QueueItem": {
         "type": "object",
         "required": [
@@ -6169,6 +7076,13 @@
               "$ref": "#/components/schemas/Image"
             }
           },
+          "logo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
           "other_url": {
             "type": [
               "string",
@@ -6271,16 +7185,54 @@
       },
       "FeaturedInput": {
         "type": "object",
+        "required": [
+          "project_id",
+          "featured"
+        ],
         "properties": {
+          "featured": {
+            "type": "boolean"
+          },
           "project_id": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": "string",
             "format": "uuid"
           }
         },
         "additionalProperties": false
+      },
+      "FoundPerson": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Person"
+          },
+          {
+            "type": "object",
+            "required": [
+              "bio",
+              "joined_at",
+              "projects",
+              "votes"
+            ],
+            "properties": {
+              "bio": {
+                "type": "string"
+              },
+              "joined_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "projects": {
+                "type": "integer",
+                "format": "int64"
+              },
+              "votes": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          }
+        ],
+        "description": "Someone found by name. Only verified people with a public profile are listed."
       },
       "Home": {
         "type": "object",
@@ -6894,6 +7846,18 @@
         },
         "additionalProperties": false
       },
+      "NewPost": {
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "NewProject": {
         "type": "object",
         "required": [
@@ -7357,6 +8321,55 @@
           }
         }
       },
+      "Page_FoundPerson": {
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Person"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "bio",
+                    "joined_at",
+                    "projects",
+                    "votes"
+                  ],
+                  "properties": {
+                    "bio": {
+                      "type": "string"
+                    },
+                    "joined_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "projects": {
+                      "type": "integer",
+                      "format": "int64"
+                    },
+                    "votes": {
+                      "type": "integer",
+                      "format": "int64"
+                    }
+                  }
+                }
+              ],
+              "description": "Someone found by name. Only verified people with a public profile are listed."
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        }
+      },
       "Page_Notification": {
         "type": "object",
         "required": [
@@ -7445,6 +8458,81 @@
           }
         }
       },
+      "Page_PostCard": {
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "slug",
+                "title",
+                "excerpt",
+                "minutes",
+                "updated_at"
+              ],
+              "properties": {
+                "author": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Person"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "cover": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "excerpt": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "minutes": {
+                  "type": "integer",
+                  "format": "int32",
+                  "description": "Reading time."
+                },
+                "published_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time",
+                  "description": "Null while the post is a draft."
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        }
+      },
       "Page_ProjectCard": {
         "type": "object",
         "required": [
@@ -7497,6 +8585,14 @@
                 "id": {
                   "type": "string",
                   "format": "uuid"
+                },
+                "logo": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "Address of the logo below /v1/media/logos; a new picture gets a new one."
                 },
                 "project_type": {
                   "type": "string"
@@ -7793,6 +8889,127 @@
           }
         }
       },
+      "Post": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PostCard"
+          },
+          {
+            "type": "object",
+            "required": [
+              "body_html"
+            ],
+            "properties": {
+              "body_html": {
+                "type": "string",
+                "description": "Sanitised HTML rendered from the author's Markdown."
+              }
+            }
+          }
+        ]
+      },
+      "PostCard": {
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "excerpt",
+          "minutes",
+          "updated_at"
+        ],
+        "properties": {
+          "author": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Person"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cover": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "excerpt": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minutes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Reading time."
+          },
+          "published_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Null while the post is a draft."
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PostEditor": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PostCard"
+          },
+          {
+            "type": "object",
+            "required": [
+              "body_md"
+            ],
+            "properties": {
+              "body_md": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "PostInput": {
+        "type": "object",
+        "required": [
+          "title",
+          "excerpt",
+          "body_md",
+          "published"
+        ],
+        "properties": {
+          "body_md": {
+            "type": "string"
+          },
+          "excerpt": {
+            "type": "string"
+          },
+          "published": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "Preview": {
         "type": "object",
         "required": [
@@ -7956,6 +9173,14 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "logo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Address of the logo below /v1/media/logos; a new picture gets a new one."
           },
           "project_type": {
             "type": "string"

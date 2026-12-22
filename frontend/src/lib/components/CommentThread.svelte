@@ -9,6 +9,7 @@
 	import CommentForm from './CommentForm.svelte';
 	import DepartmentBadge from './DepartmentBadge.svelte';
 	import EmptyState from './EmptyState.svelte';
+	import PersonName from './PersonName.svelte';
 	import ReportDialog from './ReportDialog.svelte';
 	import SkeletonLoader from './SkeletonLoader.svelte';
 	import { Button } from './ui/button/index.ts';
@@ -105,7 +106,7 @@
 				{:else}
 					<header class="flex flex-wrap items-center gap-x-2 text-sm">
 						{#if comment.author}
-							<a href="/u/{comment.author.handle}" class="font-semibold hover:underline">{comment.author.name}</a>
+							<PersonName person={comment.author} class="font-semibold" />
 							<DepartmentBadge department={comment.author.department} />
 						{:else}<span class="font-semibold">Former member</span>{/if}
 						<time datetime={comment.created_at} title={dateTime(comment.created_at)} class="text-muted-foreground">{ago(comment.created_at)}</time>

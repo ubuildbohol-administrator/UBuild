@@ -4,10 +4,13 @@ import { as, open } from './helpers.ts';
 
 const PROJECT = '/projects/tide-gauge-for-coastal-barangays';
 
-test('home shows real numbers, the featured project and departments', async ({ page }) => {
+test('home shows real numbers, the project in the Spotlight and departments', async ({ page }) => {
 	await open(page, '/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Discover what UB students are building.');
-	await expect(page.getByRole('region', { name: 'Featured project' }).getByRole('link', { name: 'Tide Gauge for Coastal Barangays' })).toBeVisible();
+	await expect(page.getByRole('region', { name: 'In the Spotlight' }).getByRole('article')).toBeVisible();
+	// The U and the list below it must agree on who leads.
+	const first = await page.getByRole('region', { name: 'Leading this week' }).getByRole('link').nth(1).innerText();
+	await expect(page.getByRole('link', { name: /Top 1 this week/ })).toContainText(first);
 	await page.getByRole('link', { name: /Computer Engineering/ }).last().click();
 	await expect(page).toHaveURL(/\/discover\?department=/);
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Computer Engineering');
@@ -22,6 +25,38 @@ test('search waits for typing to stop, and filters live in the address', async (
 	await expect(page.getByText('No projects match')).toBeVisible();
 	await page.goBack();
 	await expect(page.getByRole('main').getByRole('article')).toHaveCount(1);
+});
+
+test('people are found by name and lead to their profile', async ({ page }) => {
+	await open(page, '/people');
+	await page.getByLabel('Search people').pressSequentially('ana sam', { delay: 20 });
+	await expect(page).toHaveURL('/people?q=ana%20sam');
+	const card = page.getByRole('article').filter({ hasText: 'Ana Sample' });
+	await expect(card.getByRole('img', { name: 'Verified' })).toBeVisible();
+	await card.getByRole('link').click();
+	await expect(page.getByRole('heading', { level: 1 })).toContainText('Ana Sample');
+	await expect(page.getByRole('heading', { name: 'Projects by Ana Sample' })).toBeVisible();
+	// Someone who is still waiting for verification is not listed.
+	await open(page, '/people?q=pia');
+	await expect(page.getByText('No one found')).toBeVisible();
+});
+
+test('hovering a name shows a small profile, and Escape closes it', async ({ page }) => {
+	await open(page, PROJECT);
+	await page.getByRole('complementary').getByRole('link', { name: 'Ana Sample' }).hover();
+	const card = page.locator('[popover]:popover-open');
+	await expect(card).toContainText('affiliation verified');
+	await page.keyboard.press('Escape');
+	await expect(card).toHaveCount(0);
+});
+
+test('the Spotlight and the blog are open to everyone', async ({ page }) => {
+	await open(page, '/spotlight');
+	await expect(page.getByRole('link', { name: 'Tide Gauge for Coastal Barangays' })).toBeVisible();
+	await open(page, '/blog');
+	await expect(page.getByText('Writing notes the next team can use')).toHaveCount(0);
+	await page.getByRole('link', { name: 'Start small and ship it' }).click();
+	await expect(page.getByRole('heading', { name: 'Pick one problem' })).toBeVisible();
 });
 
 test('pages work without scripts', async ({ browser }) => {
@@ -80,7 +115,7 @@ test('the theme choice survives a reload without a flash', async ({ page, reques
 for (const scheme of ['light', 'dark'] as const) {
 	test(`no accessibility violations on public pages (${scheme})`, async ({ page }) => {
 		await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
-		for (const path of ['/', '/discover', PROJECT, '/leaderboard', '/leaderboard/archive', '/departments', '/tags', '/sign-in', '/register', '/forgot-password', '/rules', '/privacy']) {
+		for (const path of ['/', '/spotlight', '/people?q=sample', '/blog', '/blog/start-small-and-ship-it', '/discover', PROJECT, '/leaderboard', '/leaderboard/archive', '/departments', '/tags', '/sign-in', '/register', '/forgot-password', '/rules', '/privacy']) {
 			await open(page, path);
 			const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
 			expect(violations.map((v) => `${path} ${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
@@ -92,7 +127,7 @@ test.describe('administrator pages', () => {
 	test.use({ storageState: as('admin') });
 	test('no accessibility violations on signed-in pages', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
-		for (const path of ['/dashboard', '/dashboard/projects', '/dashboard/notifications', '/settings', '/settings/identity', '/settings/account', '/admin', '/admin/users', '/admin/projects', '/admin/content', '/admin/reports', '/admin/taxonomy/departments', '/admin/audit']) {
+		for (const path of ['/dashboard', '/dashboard/projects', '/dashboard/notifications', '/settings', '/settings/identity', '/settings/account', '/admin', '/admin/users', '/admin/projects', '/admin/blog', '/admin/content', '/admin/reports', '/admin/taxonomy/departments', '/admin/audit']) {
 			await open(page, path);
 			const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
 			expect(violations.map((v) => `${path} ${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);

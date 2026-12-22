@@ -2,6 +2,7 @@
 
 A showcase of what students and alumni of the University of Bohol build. Members publish projects, moderators review them,
 and the community votes, comments and reviews. A leaderboard runs from Monday to Monday, Philippine time.
+Administrators pick projects for the Spotlight and write the blog.
 
 | Part | Built with | Folder |
 | --- | --- | --- |

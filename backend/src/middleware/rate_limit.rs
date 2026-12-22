@@ -86,7 +86,7 @@ pub async fn limit(
     let l = &state.limiter;
     let allowed = match path {
         "/v1/register" => l.allow(&l.ten_minutes, format!("register:{ip}"), 30).await,
-        p if write && (p.ends_with("/images") || p.ends_with("/file") || p.ends_with("/avatar")) => {
+        p if write && (["/images", "/file", "/avatar", "/logo", "/cover"].iter().any(|end| p.ends_with(end))) => {
             l.allow(&l.ten_minutes, format!("upload:{client}"), 60).await
         }
         p if write && p.ends_with("/vote") => l.allow(&l.minute, format!("vote:{client}"), 60).await,

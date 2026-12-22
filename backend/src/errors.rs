@@ -71,6 +71,7 @@ fn message_for(code: &str) -> &'static str {
         "reply_too_deep" => "You can only reply to top-level comments.",
         "slow_down" => "You are posting too quickly. Wait a moment and try again.",
         "review_removed" => "A moderator removed this review, so it cannot be changed.",
+        "post_not_found" => "That post does not exist or is not published.",
         "target_not_found" => "That content is no longer available.",
         "report_not_found" => "That report has already been handled.",
         "student_id_missing" => "This account has no student ID to verify.",

@@ -9,6 +9,7 @@ export function fromPreview({ editor, description_html }: Preview, meta: Meta) {
 	others.delete(department.id);
 	return {
 		title: v.title,
+		logo: v.logo,
 		short_description: v.short_description,
 		description_html,
 		department,

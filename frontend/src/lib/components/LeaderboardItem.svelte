@@ -2,6 +2,7 @@
 	import { count } from '#lib/format.ts';
 	import type { RankedProject } from '#lib/types.ts';
 	import DepartmentBadge from './DepartmentBadge.svelte';
+	import PersonName from './PersonName.svelte';
 	import ProjectTile from './ProjectTile.svelte';
 	import Rank from './Rank.svelte';
 
@@ -9,15 +10,15 @@
 	const project = $derived(entry.project);
 </script>
 
-<li class="group hover:bg-muted/50 relative flex items-center gap-3 px-3 py-4 transition-colors sm:gap-4 sm:px-5">
+<li class="sharpen group hover:bg-muted/50 relative flex items-center gap-3 px-3 py-4 transition-colors sm:gap-4 sm:px-5">
 	<Rank rank={entry.rank} />
-	<ProjectTile {project} class="hidden size-14 sm:flex" />
+	<ProjectTile {project} class="size-12 sm:size-14" />
 	<div class="min-w-0 flex-1">
 		<a href="/projects/{project.slug}" class="block truncate text-base font-semibold after:absolute after:inset-0 group-hover:underline">{project.title}</a>
 		<p class="text-muted-foreground truncate text-sm">{project.short_description}</p>
-		<p class="text-muted-foreground mt-1 flex items-center gap-2 text-sm">
+		<p class="text-muted-foreground relative z-10 mt-1 flex w-fit max-w-full items-center gap-2 text-sm">
 			<DepartmentBadge department={project.department} />
-			<span class="truncate">{project.creator.name}</span>
+			<PersonName person={project.creator} />
 		</p>
 	</div>
 	<p class="num shrink-0 text-right leading-tight">

@@ -93,6 +93,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        /** Puts a project in the spotlight or takes it out. The newest pick is also on the home page. */
         put: operations["feature"];
         post?: never;
         delete?: never;
@@ -129,6 +130,56 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every post, drafts first. */
+        get: operations["all"];
+        put?: never;
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/posts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["edit"];
+        /** Saves the text. `published` puts the post online or takes it back. */
+        put: operations["save"];
+        post?: never;
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/posts/{id}/cover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["put_cover"];
+        post?: never;
+        delete: operations["delete_cover"];
         options?: never;
         head?: never;
         patch?: never;
@@ -669,6 +720,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/media/logos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Logos follow the same rule as images: public once published, before that for the team and reviewers. */
+        get: operations["logo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/media/posts/{id}/{variant}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["post_cover"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/members/{id}": {
         parameters: {
             query?: never;
@@ -694,6 +778,55 @@ export interface paths {
             cookie?: never;
         };
         get: operations["meta"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Finds people by name. Leaves out private profiles and anyone not verified, and never lists everybody. */
+        get: operations["people"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["posts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/posts/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["post"];
         put?: never;
         post?: never;
         delete?: never;
@@ -844,6 +977,22 @@ export interface paths {
         put: operations["replace_image"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{id}/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["put_logo"];
+        post?: never;
+        delete: operations["delete_logo"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1011,6 +1160,23 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/spotlight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hand-picked projects, newest pick first. A project leaves when its owner is no longer verified. */
+        get: operations["spotlight"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1381,6 +1547,17 @@ export interface components {
                 rating: number;
             };
         };
+        Data_Post: {
+            data: components["schemas"]["PostCard"] & {
+                /** @description Sanitised HTML rendered from the author's Markdown. */
+                body_html: string;
+            };
+        };
+        Data_PostEditor: {
+            data: components["schemas"]["PostCard"] & {
+                body_md: string;
+            };
+        };
         Data_Preview: {
             data: {
                 description_html: string;
@@ -1497,6 +1674,36 @@ export interface components {
                 verified: boolean;
             }[];
         };
+        Data_Vec_ProjectCard: {
+            data: {
+                category: components["schemas"]["Category"];
+                cover?: components["schemas"]["Cover"] | null;
+                creator: components["schemas"]["Person"];
+                department: components["schemas"]["Department"];
+                dev_status: string;
+                /** Format: uuid */
+                id: string;
+                /**
+                 * Format: uuid
+                 * @description Address of the logo below /v1/media/logos; a new picture gets a new one.
+                 */
+                logo?: string | null;
+                project_type: string;
+                /** Format: date-time */
+                published_at: string;
+                /** Format: double */
+                rating?: number | null;
+                /** Format: int64 */
+                review_count: number;
+                short_description: string;
+                slug: string;
+                /** Format: int64 */
+                team_size: number;
+                title: string;
+                /** Format: int64 */
+                votes: number;
+            }[];
+        };
         Data_Vec_QueueItem: {
             data: {
                 is_update: boolean;
@@ -1610,6 +1817,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             images: components["schemas"]["Image"][];
+            /** Format: uuid */
+            logo?: string | null;
             other_url?: string | null;
             /** Format: uuid */
             primary_department_id: string;
@@ -1640,8 +1849,19 @@ export interface components {
             error: components["schemas"]["ErrorBody"];
         };
         FeaturedInput: {
+            featured: boolean;
             /** Format: uuid */
-            project_id?: string | null;
+            project_id: string;
+        };
+        /** @description Someone found by name. Only verified people with a public profile are listed. */
+        FoundPerson: components["schemas"]["Person"] & {
+            bio: string;
+            /** Format: date-time */
+            joined_at: string;
+            /** Format: int64 */
+            projects: number;
+            /** Format: int64 */
+            votes: number;
         };
         Home: {
             departments: components["schemas"]["DepartmentCount"][];
@@ -1802,6 +2022,9 @@ export interface components {
             /** Format: uuid */
             parent_id?: string | null;
         };
+        NewPost: {
+            title: string;
+        };
         NewProject: {
             title: string;
         };
@@ -1920,6 +2143,18 @@ export interface components {
             }[];
             meta: components["schemas"]["PageMeta"];
         };
+        Page_FoundPerson: {
+            data: (components["schemas"]["Person"] & {
+                bio: string;
+                /** Format: date-time */
+                joined_at: string;
+                /** Format: int64 */
+                projects: number;
+                /** Format: int64 */
+                votes: number;
+            })[];
+            meta: components["schemas"]["PageMeta"];
+        };
         Page_Notification: {
             data: {
                 actor?: components["schemas"]["Person"] | null;
@@ -1940,6 +2175,31 @@ export interface components {
             }[];
             meta: components["schemas"]["PageMeta"];
         };
+        Page_PostCard: {
+            data: {
+                author?: components["schemas"]["Person"] | null;
+                /** Format: uuid */
+                cover?: string | null;
+                excerpt: string;
+                /** Format: uuid */
+                id: string;
+                /**
+                 * Format: int32
+                 * @description Reading time.
+                 */
+                minutes: number;
+                /**
+                 * Format: date-time
+                 * @description Null while the post is a draft.
+                 */
+                published_at?: string | null;
+                slug: string;
+                title: string;
+                /** Format: date-time */
+                updated_at: string;
+            }[];
+            meta: components["schemas"]["PageMeta"];
+        };
         Page_ProjectCard: {
             data: {
                 category: components["schemas"]["Category"];
@@ -1949,6 +2209,11 @@ export interface components {
                 dev_status: string;
                 /** Format: uuid */
                 id: string;
+                /**
+                 * Format: uuid
+                 * @description Address of the logo below /v1/media/logos; a new picture gets a new one.
+                 */
+                logo?: string | null;
                 project_type: string;
                 /** Format: date-time */
                 published_at: string;
@@ -2029,6 +2294,41 @@ export interface components {
             name: string;
             verified: boolean;
         };
+        Post: components["schemas"]["PostCard"] & {
+            /** @description Sanitised HTML rendered from the author's Markdown. */
+            body_html: string;
+        };
+        PostCard: {
+            author?: components["schemas"]["Person"] | null;
+            /** Format: uuid */
+            cover?: string | null;
+            excerpt: string;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int32
+             * @description Reading time.
+             */
+            minutes: number;
+            /**
+             * Format: date-time
+             * @description Null while the post is a draft.
+             */
+            published_at?: string | null;
+            slug: string;
+            title: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        PostEditor: components["schemas"]["PostCard"] & {
+            body_md: string;
+        };
+        PostInput: {
+            body_md: string;
+            excerpt: string;
+            published: boolean;
+            title: string;
+        };
         Preview: {
             description_html: string;
             editor: components["schemas"]["ProjectEditor"];
@@ -2062,6 +2362,11 @@ export interface components {
             dev_status: string;
             /** Format: uuid */
             id: string;
+            /**
+             * Format: uuid
+             * @description Address of the logo below /v1/media/logos; a new picture gets a new one.
+             */
+            logo?: string | null;
             project_type: string;
             /** Format: date-time */
             published_at: string;
@@ -2504,6 +2809,242 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    all: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                sort?: string | null;
+                status?: string | null;
+                kind?: string | null;
+                page?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_PostCard"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPost"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Created"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    edit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_PostEditor"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostInput"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_cover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": unknown;
+            };
+        };
+        responses: {
+            /** @description The cover's new address */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Created"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_cover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3683,6 +4224,66 @@ export interface operations {
             };
         };
     };
+    logo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/webp": unknown;
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    post_cover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                /** @description full, card or thumb */
+                variant: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/webp": unknown;
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     update_member: {
         parameters: {
             query?: never;
@@ -3764,6 +4365,85 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Data_Meta"];
+                };
+            };
+        };
+    };
+    people: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                sort?: string | null;
+                status?: string | null;
+                kind?: string | null;
+                page?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_FoundPerson"];
+                };
+            };
+        };
+    };
+    posts: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                sort?: string | null;
+                status?: string | null;
+                kind?: string | null;
+                page?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_PostCard"];
+                };
+            };
+        };
+    };
+    post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Post"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -4260,6 +4940,75 @@ export interface operations {
             };
         };
     };
+    put_logo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": unknown;
+            };
+        };
+        responses: {
+            /** @description The logo's new address */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Created"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_logo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     invite: {
         parameters: {
             query?: never;
@@ -4682,6 +5431,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    spotlight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Vec_ProjectCard"];
                 };
             };
         };

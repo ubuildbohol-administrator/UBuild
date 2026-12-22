@@ -1,9 +1,9 @@
 import { PUBLIC_API_URL, PUBLIC_SUPABASE_PUBLISHABLE_KEY, PUBLIC_SUPABASE_URL } from '$app/env/public';
-import { SUPABASE_URL } from '$app/env/private';
+import { API_URL, SUPABASE_URL } from '$app/env/private';
 import { error } from '@sveltejs/kit';
-import type { Handle } from '@sveltejs/kit/hooks';
+import type { Handle, HandleFetch } from '@sveltejs/kit/hooks';
 import { createServerClient } from '@supabase/ssr';
-import { call } from '#lib/server/api.ts';
+import { call, identity } from '#lib/server/api.ts';
 import type { Me } from '#lib/types.ts';
 
 const AUTH_COOKIE = 'ubuild-auth';
@@ -66,4 +66,13 @@ export const handle: Handle = async ({ event, resolve }) => {
 	headers.set('permissions-policy', 'camera=(), microphone=(), geolocation=(), payment=()');
 	if (secure) headers.set('strict-transport-security', 'max-age=63072000; includeSubDomains');
 	return response;
+};
+
+/** While a page is built here, its public data comes over the server's own route to the API, counted against the visitor. */
+export const handleFetch: HandleFetch = async ({ event, request, fetch }) => {
+	if (!request.url.startsWith(`${PUBLIC_API_URL}/v1/`)) return fetch(request);
+	const response = await fetch(API_URL + request.url.slice(PUBLIC_API_URL.length), { headers: identity(event, null), signal: AbortSignal.timeout(15_000) });
+	const headers = new Headers({ 'access-control-allow-origin': event.url.origin });
+	for (const name of ['content-type', 'cache-control']) if (response.headers.has(name)) headers.set(name, response.headers.get(name)!);
+	return new Response(response.body, { status: response.status, headers });
 };

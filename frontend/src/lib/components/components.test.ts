@@ -89,16 +89,16 @@ it('RatingStars says so when nobody rated yet', () => {
 	screen.getByText('No ratings yet');
 });
 
-it('ProjectCard is one link and works without a cover, rating or team', () => {
+it('ProjectCard leads to the project and its creator, and works without a logo, cover, rating or team', () => {
 	const department: Department = { id: 'd', name: 'Computer Engineering', abbr: 'CPE', slug: 'cpe', color: '#1f3fae', icon: 'cpu' };
 	const project = {
-		id: 'p', slug: 'demo', title: 'Demo', short_description: 'Short', department, category: { name: 'IoT', slug: 'iot' }, cover: null, rating: null, review_count: 0, votes: 1, team_size: 1,
+		id: 'p', slug: 'demo', title: 'Demo', short_description: 'Short', department, category: { name: 'IoT', slug: 'iot' }, logo: null, cover: null, rating: null, review_count: 0, votes: 1, team_size: 1,
 		dev_status: 'concept', project_type: 'individual', published_at: '2026-12-22T00:00:00Z',
 		creator: { id: 'u', handle: 'ana', name: 'Ana Sample', department, affiliation: 'student', verified: true, avatar: null }
 	} satisfies Card;
 	render(ProjectCard, { project });
-	expect(screen.getAllByRole('link')).toHaveLength(1);
-	expect(screen.getByRole('link').getAttribute('href')).toBe('/projects/demo');
+	expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/projects/demo', '/u/ana']);
+	screen.getByRole('img', { name: 'Verified' });
 	screen.getByText('vote');
 	screen.getByText('Computer Engineering');
 });

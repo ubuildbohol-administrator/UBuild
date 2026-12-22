@@ -159,10 +159,11 @@ pub async fn projects(State(state): State<AppState>, viewer: Viewer, Query(q): Q
     Ok(page(items, total, n, 25))
 }
 
+/// Puts a project in the spotlight or takes it out. The newest pick is also on the home page.
 #[utoipa::path(put, path = "/v1/admin/featured", tag = "admin", security(("bearer" = [])), request_body = FeaturedInput, responses((status = 204), (status = 404, body = ErrorResponse)))]
 pub async fn feature(State(state): State<AppState>, viewer: Viewer, Body(input): Body<FeaturedInput>) -> Result<Response> {
     let mut tx = state.db.begin(Some(viewer.admin()?)).await?;
-    exec!(tx, "select app.set_featured($1)", input.project_id)?;
+    exec!(tx, "select app.set_featured($1, $2)", input.project_id, input.featured)?;
     tx.commit().await?;
     state.cache.clear();
     Ok(done())

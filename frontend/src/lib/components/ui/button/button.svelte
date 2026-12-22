@@ -4,25 +4,23 @@
 	import { type VariantProps, tv } from "tailwind-variants";
 
 	export const buttonVariants = tv({
-		base: "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-semibold whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+		base: "inline-flex shrink-0 items-center justify-center gap-2 rounded-full text-center text-sm leading-none font-semibold whitespace-nowrap transition-[background-color,color,border-color,scale] duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 		variants: {
 			variant: {
 				default: "bg-primary text-primary-foreground hover:bg-primary/90",
 				destructive:
 					"bg-destructive hover:bg-destructive/90 text-background",
 				outline:
-					"bg-card hover:bg-accent border-input border",
-				secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+					"bg-card hover:bg-accent border shadow-xs",
 				ghost: "hover:bg-accent hover:text-accent-foreground",
 				link: "text-primary underline-offset-4 hover:underline",
 			},
 			size: {
-				default: "h-10 px-4 py-2 has-[>svg]:px-3.5",
-				sm: "h-8 gap-1.5 px-3 has-[>svg]:px-2.5",
-				lg: "h-12 px-6 text-base has-[>svg]:px-5",
-				icon: "size-9",
-				"icon-sm": "size-8",
-				"icon-lg": "size-10",
+				default: "h-10 px-5 has-[>svg]:pl-4 pointer-coarse:h-11",
+				sm: "h-8 gap-1.5 px-3.5 pointer-coarse:h-10",
+				lg: "h-12 px-5 text-base sm:px-7",
+				icon: "size-10",
+				"icon-sm": "size-8 pointer-coarse:size-10",
 			},
 		},
 		defaultVariants: {

@@ -6,7 +6,9 @@
 	import Avatar from './Avatar.svelte';
 	import DepartmentBadge from './DepartmentBadge.svelte';
 	import DepartmentIcon from './DepartmentIcon.svelte';
+	import PersonName from './PersonName.svelte';
 	import ProjectImage from './ProjectImage.svelte';
+	import ProjectTile from './ProjectTile.svelte';
 
 	let { project, level = 'h3', priority = false }: { project: ProjectCard; level?: 'h2' | 'h3'; priority?: boolean } = $props();
 </script>
@@ -19,7 +21,7 @@
 				alt=""
 				{priority}
 				sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
-				class="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+				class="size-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
 			/>
 		{:else}
 			<div class="tint flex size-full items-center justify-center" style:--dept={project.department.color}>
@@ -28,20 +30,23 @@
 		{/if}
 	</div>
 	<div class="flex flex-1 flex-col gap-2 p-3 pt-4">
-		<div class="flex items-center gap-2 text-xs">
-			<DepartmentBadge department={project.department} />
-			<span class="text-muted-foreground truncate">{project.category.name}</span>
+		<div class="flex items-center gap-3">
+			{#if project.logo}<ProjectTile {project} class="size-12" />{/if}
+			<div class="min-w-0 flex-1">
+				<svelte:element this={level} class="text-lg leading-snug font-semibold">
+					<!-- The link covers the card, so all of it opens the project. Only the creator's name sits above it. -->
+					<a href="/projects/{project.slug}" class="after:absolute after:inset-0 group-hover:underline">{project.title}</a>
+				</svelte:element>
+				<p class="text-muted-foreground truncate text-sm">{project.category.name}</p>
+			</div>
 		</div>
-		<svelte:element this={level} class="text-lg leading-snug font-semibold">
-			<!-- The link covers the card, so the whole card is one target with one name. -->
-			<a href="/projects/{project.slug}" class="after:absolute after:inset-0 group-hover:underline">{project.title}</a>
-		</svelte:element>
 		<p class="text-muted-foreground line-clamp-2 text-sm">{project.short_description}</p>
 		<div class="mt-auto flex items-center gap-3 pt-2 text-sm">
 			<span class="flex min-w-0 flex-1 items-center gap-2">
-				<Avatar person={project.creator} class="size-6 text-[0.625rem]" />
-				<span class="truncate">{project.creator.name}{#if project.team_size > 1}<span class="text-muted-foreground ml-1">+{project.team_size - 1}<span class="sr-only"> more</span></span>{/if}</span>
+				<Avatar person={project.creator} class="size-7 text-[0.625rem]" />
+				<PersonName person={project.creator} class="relative z-10" />{#if project.team_size > 1}<span class="text-muted-foreground">+{project.team_size - 1}<span class="sr-only"> more</span></span>{/if}
 			</span>
+			<DepartmentBadge department={project.department} />
 			{#if project.rating}
 				<span class="num inline-flex items-center gap-1" title="{project.rating.toFixed(1)} from {plural(project.review_count, 'review')}">
 					<Star class="fill-gold text-gold size-3.5" aria-hidden="true" /><span class="sr-only">Rated</span>{project.rating.toFixed(1)}

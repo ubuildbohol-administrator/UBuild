@@ -44,19 +44,19 @@
 <form bind:this={form} action="/discover" class="space-y-3" role="search" onsubmit={(event) => { event.preventDefault(); apply(); }}>
 	<div class="flex gap-2">
 		<div class="relative flex-1">
-			<Search class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden="true" />
-			<input type="search" name="q" value={get('q')} oninput={type} maxlength="100" aria-label="Search projects" placeholder="Search by title, tag, person or description" class="field-input !pl-9" />
+			<Search class="text-muted-foreground pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2" aria-hidden="true" />
+			<input type="search" name="q" value={get('q')} oninput={type} maxlength="100" aria-label="Search projects" placeholder="Search by title, tag, person or description" class="field-input field-soft !min-h-12 !pl-12" />
 		</div>
 		<noscript><button class="field-input">Search</button></noscript>
 	</div>
 	<div class="grid grid-cols-2 gap-2 md:grid-cols-5">
 		{#each selects as select (select.name)}
-			<select name={select.name} aria-label={select.label} value={get(select.name)} onchange={() => apply()} class="field-input truncate">
+			<select name={select.name} aria-label={select.label} value={get(select.name)} onchange={() => apply()} class="field-input field-soft truncate">
 				<option value="">{select.all}</option>
 				{#each select.options as [value, label] (value)}<option {value}>{label}</option>{/each}
 			</select>
 		{/each}
-		<select name="sort" aria-label="Sort by" value={get('sort')} onchange={() => apply()} class="field-input col-span-2 truncate md:col-span-1">
+		<select name="sort" aria-label="Sort by" value={get('sort')} onchange={() => apply()} class="field-input field-soft col-span-2 truncate md:col-span-1">
 			{#each sorts as [value, label] (value)}<option {value}>{label}</option>{/each}
 		</select>
 	</div>

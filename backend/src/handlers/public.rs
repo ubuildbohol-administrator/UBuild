@@ -74,7 +74,7 @@ pub async fn home(State(state): State<AppState>, headers: HeaderMap) -> Result<R
         let featured = json_opt!(
             tx,
             ProjectCard,
-            "select app.project_card(f.project_id) from featured_projects f join projects p on p.id = f.project_id and p.state = 'published' where f.ended_at is null"
+            "select app.project_card(f.project_id) from featured_projects f join projects p on p.id = f.project_id and p.state = 'published' where f.ended_at is null order by f.created_at desc limit 1"
         )?;
         let week = LeaderboardQuery { period: None, department: None, category: None, status: None, page: None };
         let (weekly, _) = ranked(&mut tx, &week, 5, 0).await?;
@@ -87,6 +87,22 @@ pub async fn home(State(state): State<AppState>, headers: HeaderMap) -> Result<R
         Ok(Data { data: Home { stats, featured, weekly, recent, departments } })
     };
     state.cache.json("home".into(), &headers, load).await
+}
+
+/// Hand-picked projects, newest pick first. A project leaves when its owner is no longer verified.
+#[utoipa::path(get, path = "/v1/spotlight", tag = "discover", responses((status = 200, body = Data<Vec<ProjectCard>>)))]
+pub async fn spotlight(State(state): State<AppState>, headers: HeaderMap) -> Result<Response> {
+    let load = async {
+        let mut tx = state.db.begin(None).await?;
+        let data = json_all!(
+            tx,
+            ProjectCard,
+            "select app.project_card(p.id) from featured_projects f join projects p on p.id = f.project_id and p.state = 'published'
+             join profiles u on u.id = p.owner_id and u.verification_status = 'verified' where f.ended_at is null order by f.created_at desc limit 60"
+        )?;
+        Ok(Data { data })
+    };
+    state.cache.json("spotlight".into(), &headers, load).await
 }
 
 #[utoipa::path(get, path = "/v1/projects", tag = "discover", params(DiscoverQuery), responses((status = 200, body = Page<ProjectCard>)))]
@@ -258,6 +274,34 @@ pub async fn profile(State(state): State<AppState>, headers: HeaderMap, Path(han
         Ok(Data { data: profile.ok_or_else(|| AppError::rule(StatusCode::NOT_FOUND, "user_not_found"))? })
     };
     state.cache.json(format!("user:{handle}"), &headers, load).await
+}
+
+/// Finds people by name. Leaves out private profiles and anyone not verified, and never lists everybody.
+#[utoipa::path(get, path = "/v1/people", tag = "profiles", params(ListQuery), responses((status = 200, body = Page<FoundPerson>)))]
+pub async fn people(State(state): State<AppState>, headers: HeaderMap, Query(q): Query<ListQuery>) -> Result<Response> {
+    let page = page_no(q.page);
+    let q = q.q.unwrap_or_default().trim().to_lowercase().chars().take(60).collect::<String>();
+    let load = async {
+        if q.chars().count() < 2 {
+            return Ok(page_of(Vec::<FoundPerson>::new(), 0, page, PER_PAGE));
+        }
+        let mut tx = state.db.begin(None).await?;
+        let rows = sqlx::query_as(
+            "select app.person(u.id) || jsonb_build_object('bio', u.bio, 'joined_at', u.created_at, 'projects', made.projects, 'votes', made.votes), count(*) over ()
+             from profiles u cross join lateral (select count(*) as projects, coalesce(sum(p.vote_count), 0)::bigint as votes from project_members m
+                join projects p on p.id = m.project_id and p.state = 'published' where m.user_id = u.id and m.status = 'accepted') made
+             where u.is_public and u.verification_status = 'verified' and u.suspended_at is null and (position($1 in lower(u.full_name)) > 0 or position($1 in u.handle) > 0)
+             order by made.projects desc, u.full_name, u.id limit $2 offset $3",
+        )
+        .bind(&q)
+        .bind(PER_PAGE)
+        .bind((page - 1) * PER_PAGE)
+        .fetch_all(&mut *tx)
+        .await?;
+        let (people, total) = split_total::<FoundPerson>(rows);
+        Ok(page_of(people, total, page, PER_PAGE))
+    };
+    state.cache.json(format!("people:{page}:{q}"), &headers, load).await
 }
 
 /// Finds registered people to invite. Verified members only, so names cannot be harvested anonymously.

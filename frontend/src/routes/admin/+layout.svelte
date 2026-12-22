@@ -10,6 +10,7 @@
 		{ href: '/admin/reports', label: 'Reports' },
 		...(admin
 			? [
+					{ href: '/admin/blog', label: 'Blog' },
 					{ href: '/admin/users', label: 'Users' },
 					{ href: '/admin/taxonomy/departments', label: 'Departments' },
 					{ href: '/admin/taxonomy/categories', label: 'Categories' },

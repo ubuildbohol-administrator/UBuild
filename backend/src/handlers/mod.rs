@@ -14,6 +14,7 @@ use crate::{
 
 pub mod account;
 pub mod admin;
+pub mod blog;
 pub mod community;
 pub mod editor;
 pub mod me;

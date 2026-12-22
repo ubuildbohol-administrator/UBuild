@@ -3,12 +3,14 @@
 ```
 Browser ──cookie──▶ SvelteKit server ──Bearer token──▶ Rust API ──role ubuild_api──▶ PostgreSQL (row level security)
    │                    └── Supabase Auth                  └── Supabase Storage (private bucket)
-   ├── uploads and public images ────────────────────────▶ Rust API
+   ├── uploads, public pages, images ─────────────────────▶ Rust API
    └── "something new arrived" ◀── Supabase Realtime (private channel per person)
 ```
 
 - **The website renders on the server** and works without scripts for reading, signing in and registering. Browser code calls
   `/api/...` on the same site; that proxy adds the token from the `httpOnly` cookie, so page scripts cannot read the refresh token.
+- **Public pages skip the website after the first one** (`lib/public.ts`). The first page is rendered on the server; later clicks ask the API
+  directly, without any token. Anything personal still goes through `/api`. If the API's address is unreachable, `/api` is the fallback.
 - **Uploads skip the website**, because Vercel limits request bodies. The page asks `/session/token` for the short-lived access token and sends
   the file straight to the API.
 - **The API** holds validation, authorisation, image processing, Markdown rendering, caching and scheduled jobs.
@@ -21,6 +23,12 @@ A project points to its published version. Editing a published project creates a
 until a moderator approves the new one. Team changes do not need review.
 
 States: draft → pending review → published or rejected (with a reason, then resubmitted) → archived.
+
+## Spotlight, blog and people
+
+- The Spotlight only takes published projects whose owner is verified; the database refuses others and hides a pick if that changes.
+- Blog posts are written by administrators, as Markdown. Row level security lets everyone else read published posts only.
+- People search lists verified people with a public profile, needs two letters, and never returns the whole list.
 
 ## Images
 

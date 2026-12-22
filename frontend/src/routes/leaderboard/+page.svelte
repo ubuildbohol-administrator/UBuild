@@ -48,15 +48,15 @@
 	</div>
 
 	<div class="flex flex-wrap items-center gap-3">
-		<nav class="bg-card flex rounded-lg p-1" aria-label="Period">
+		<nav class="bg-card shadow-lift flex w-full rounded-full p-1 sm:w-auto" aria-label="Period">
 			{#each PERIODS as [value, label] (value)}
-				<a href={withParam('period', value === 'week' ? '' : value!)} aria-current={data.board.period === value ? 'page' : undefined} class="aria-[current]:bg-primary aria-[current]:text-primary-foreground rounded-md px-4 py-2 text-sm font-semibold">{label}</a>
+				<a href={withParam('period', value === 'week' ? '' : value!)} aria-current={data.board.period === value ? 'page' : undefined} class="aria-[current]:bg-primary aria-[current]:text-primary-foreground flex h-9 flex-1 items-center justify-center rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors">{label}</a>
 			{/each}
 		</nav>
-		<form class="grid flex-1 gap-2 sm:grid-cols-3" action="/leaderboard">
+		<form class="grid basis-full gap-2 sm:grid-cols-3 lg:flex-1 lg:basis-0" action="/leaderboard">
 			<input type="hidden" name="period" value={get('period')} />
 			{#each selects as select (select.name)}
-				<select name={select.name} aria-label={select.label} class="field-input" value={get(select.name)} onchange={(e) => goto(withParam(select.name, e.currentTarget.value), { reset: false })}>
+				<select name={select.name} aria-label={select.label} class="field-input field-soft" value={get(select.name)} onchange={(e) => goto(withParam(select.name, e.currentTarget.value), { reset: false })}>
 					<option value="">{select.all}</option>
 					{#each select.options as [value, label] (value)}<option {value}>{label}</option>{/each}
 				</select>

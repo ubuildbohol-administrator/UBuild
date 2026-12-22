@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../app.css';
+	import { PUBLIC_API_URL } from '$app/env/public';
 	import { navigating, page } from '$app/state';
 	import Logo from '#lib/components/Logo.svelte';
 	import SiteHeader from '#lib/components/SiteHeader.svelte';
@@ -20,7 +21,7 @@
 </script>
 
 <a href="#main" class="bg-primary text-primary-foreground sr-only z-[70] rounded-md px-4 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
-{#if navigating.to}<div class="bg-primary fixed inset-x-0 top-0 z-[60] h-0.5 origin-left animate-pulse" role="progressbar" aria-label="Loading page"></div>{/if}
+{#if navigating.to}<div class="progress bg-primary fixed inset-x-0 top-0 z-[60] h-0.5 origin-left" role="progressbar" aria-label="Loading page"></div>{/if}
 
 <div class="flex min-h-dvh flex-col">
 	<SiteHeader me={data.me} Account={data.Account} />
@@ -37,6 +38,7 @@
 				<p class="text-muted-foreground mt-1">Student innovation at the University of Bohol.</p>
 			</div>
 			<nav class="flex flex-wrap gap-x-5 gap-y-2" aria-label="Footer">
+				<a class="hover:underline" href="/departments">Departments</a>
 				<a class="hover:underline" href="/rules">Voting rules</a>
 				<a class="hover:underline" href="/leaderboard/archive">Past winners</a>
 				<a class="hover:underline" href="/tags">Tags</a>
@@ -48,5 +50,22 @@
 </div>
 <Toasts />
 <svelte:head>
+	<!-- Opens the connection early, so the first click does not wait for it. -->
+	<link rel="preconnect" href={PUBLIC_API_URL} crossorigin="anonymous" />
 	{#if page.status >= 400}<meta name="robots" content="noindex" />{/if}
 </svelte:head>
+
+<style>
+	/* Runs ahead quickly, then slows down until the page is there. */
+	.progress {
+		animation: progress 6s cubic-bezier(0.05, 0.9, 0.2, 1) forwards;
+	}
+	@keyframes progress {
+		from {
+			transform: scaleX(0);
+		}
+		to {
+			transform: scaleX(0.95);
+		}
+	}
+</style>

@@ -46,10 +46,28 @@ model! {
     }
     Cover { id: Uuid, width: i32, height: i32, alt: Option<String> }
     ProjectCard {
-        id: Uuid, slug: String, title: String, short_description: String, cover: Option<Cover>, department: Department, category: Category,
+        id: Uuid, slug: String, title: String, short_description: String, cover: Option<Cover>,
+        /// Address of the logo below /v1/media/logos; a new picture gets a new one.
+        logo: Option<Uuid>,
+        department: Department, category: Category,
         dev_status: String, project_type: String, creator: Person, team_size: i64, votes: i64, review_count: i64, rating: Option<f64>, published_at: DateTime<Utc>,
     }
     RankedProject { rank: i32, period_votes: i32, project: ProjectCard }
+    /// Someone found by name. Only verified people with a public profile are listed.
+    FoundPerson { #[serde(flatten)] person: Person, bio: String, joined_at: DateTime<Utc>, projects: i64, votes: i64 }
+    PostCard {
+        id: Uuid, slug: String, title: String, excerpt: String, cover: Option<Uuid>, author: Option<Person>,
+        /// Reading time.
+        minutes: i32,
+        /// Null while the post is a draft.
+        published_at: Option<DateTime<Utc>>, updated_at: DateTime<Utc>,
+    }
+    Post {
+        #[serde(flatten)] card: PostCard,
+        /// Sanitised HTML rendered from the author's Markdown.
+        body_html: String,
+    }
+    PostEditor { #[serde(flatten)] card: PostCard, body_md: String }
     Stats { projects: i64, creators: i64, departments: i64, votes: i64 }
     Home { stats: Stats, featured: Option<ProjectCard>, weekly: Vec<RankedProject>, recent: Vec<ProjectCard>, departments: Vec<DepartmentCount> }
     Image { id: Uuid, width: i32, height: i32, caption: Option<String>, alt_text: Option<String>, is_cover: bool }
@@ -123,7 +141,7 @@ model! {
         id: Uuid, version_no: i32, state: String, title: String, short_description: String, description_md: String, primary_department_id: Uuid, category_id: Option<Uuid>,
         dev_status: Option<String>, project_type: String, started_on: Option<NaiveDate>, completed_on: Option<NaiveDate>, academic_year: Option<String>, website_url: Option<String>,
         github_url: Option<String>, docs_url: Option<String>, download_url: Option<String>, other_url: Option<String>, youtube_id: Option<String>, rejection_reason: Option<String>,
-        images: Vec<Image>, tags: Vec<Tag>,
+        logo: Option<Uuid>, images: Vec<Image>, tags: Vec<Tag>,
     }
     ProjectEditor { id: Uuid, slug: String, state: String, published: bool, is_owner: bool, can_edit: bool, owner: Person, version: DraftVersion, members: Vec<Member> }
     Preview { editor: ProjectEditor, description_html: String }
@@ -194,7 +212,9 @@ input! {
     Verdict { approve: bool, note: Option<String>, #[serde(default)] release_student_id: bool }
     RoleInput { role: String }
     SuspensionInput { suspended: bool, reason: Option<String> }
-    FeaturedInput { project_id: Option<Uuid> }
+    FeaturedInput { project_id: Uuid, featured: bool }
+    NewPost { title: String }
+    PostInput { title: String, excerpt: String, body_md: String, published: bool }
     RemovalInput { reason: Option<String> }
     ReportDecision { status: String, note: Option<String> }
     TaxonomyInput { name: String, abbr: Option<String>, color: Option<String>, icon: Option<String>, is_active: bool, sort_order: Option<i32> }

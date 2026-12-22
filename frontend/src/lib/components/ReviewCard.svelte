@@ -3,6 +3,7 @@
 	import type { Review } from '#lib/types.ts';
 	import Avatar from './Avatar.svelte';
 	import DepartmentBadge from './DepartmentBadge.svelte';
+	import PersonName from './PersonName.svelte';
 	import RatingStars from './RatingStars.svelte';
 	import { Button } from './ui/button/index.ts';
 
@@ -13,7 +14,7 @@
 	<Avatar person={review.reviewer} class="size-9 text-xs" />
 	<div class="min-w-0 flex-1">
 		<header class="flex flex-wrap items-center gap-x-2 text-sm">
-			<a href="/u/{review.reviewer.handle}" class="font-semibold hover:underline">{review.reviewer.name}</a>
+			<PersonName person={review.reviewer} class="font-semibold" />
 			<DepartmentBadge department={review.reviewer.department} />
 			<time datetime={review.created_at} title={dateTime(review.created_at)} class="text-muted-foreground">{ago(review.created_at)}</time>
 			{#if review.edited}<span class="text-muted-foreground">(edited)</span>{/if}

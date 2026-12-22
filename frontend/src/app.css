@@ -8,13 +8,10 @@
 	--background: light-dark(#f1f3f8, #0c111d);
 	--foreground: light-dark(#131a2c, #e7ebf4);
 	--card: light-dark(#ffffff, #161e31);
-	--card-foreground: var(--foreground);
 	--popover: var(--card);
 	--popover-foreground: var(--foreground);
 	--muted: light-dark(#e9edf5, #222c44);
 	--muted-foreground: light-dark(#525c73, #a0abc2);
-	--secondary: var(--muted);
-	--secondary-foreground: var(--foreground);
 	--accent: var(--muted);
 	--accent-foreground: var(--foreground);
 	--primary: light-dark(#1f3fae, #9db2ff);
@@ -22,6 +19,8 @@
 	--destructive: light-dark(#b3261e, #ff9a92);
 	--success: light-dark(#17693e, #7ed9a6);
 	--warning: light-dark(#8a5a00, #f2c14e);
+	/* The check mark next to people whose affiliation was confirmed. */
+	--verified: light-dark(#1668e3, #4f93ff);
 	--gold: #f2b632;
 	--gold-foreground: #131a2c;
 	/* The blocks of the U on the home page: brand blue in both themes, so white text always reads. */
@@ -29,7 +28,8 @@
 	--border: light-dark(#e3e7f0, #28334d);
 	--input: light-dark(#7d879d, #5d6b89);
 	--ring: var(--primary);
-	--radius: 14px;
+	--radius: 16px;
+	--lift: 0 1px 2px light-dark(rgb(19 26 44 / 0.05), rgb(0 0 0 / 0.3)), 0 12px 32px -16px light-dark(rgb(19 26 44 / 0.16), rgb(0 0 0 / 0.5));
 }
 [data-theme='light'] {
 	color-scheme: light;
@@ -43,13 +43,10 @@
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
 	--color-card: var(--card);
-	--color-card-foreground: var(--card-foreground);
 	--color-popover: var(--popover);
 	--color-popover-foreground: var(--popover-foreground);
 	--color-muted: var(--muted);
 	--color-muted-foreground: var(--muted-foreground);
-	--color-secondary: var(--secondary);
-	--color-secondary-foreground: var(--secondary-foreground);
 	--color-accent: var(--accent);
 	--color-accent-foreground: var(--accent-foreground);
 	--color-primary: var(--primary);
@@ -57,16 +54,18 @@
 	--color-destructive: var(--destructive);
 	--color-success: var(--success);
 	--color-warning: var(--warning);
+	--color-verified: var(--verified);
 	--color-gold: var(--gold);
 	--color-gold-foreground: var(--gold-foreground);
 	--color-block: var(--block);
 	--color-border: var(--border);
 	--color-input: var(--input);
 	--color-ring: var(--ring);
-	--radius-sm: 6px;
-	--radius-md: 10px;
+	--radius-sm: 8px;
+	--radius-md: 12px;
 	--radius-lg: var(--radius);
-	--radius-xl: 20px;
+	--radius-xl: 24px;
+	--shadow-lift: var(--lift);
 }
 
 @layer base {
@@ -76,6 +75,22 @@
 	html {
 		scroll-padding-top: 5rem;
 		scrollbar-gutter: stable;
+		-webkit-tap-highlight-color: transparent;
+	}
+	/* Everything is sized in rem, so on very large screens the whole page grows together. */
+	@media (min-width: 1920px) {
+		html {
+			font-size: 112.5%;
+		}
+	}
+	@media (min-width: 2560px) {
+		html {
+			font-size: 137.5%;
+		}
+	}
+	/* One thin, even line for every icon. */
+	.lucide {
+		stroke-width: 1.75;
 	}
 	body {
 		background: var(--background);
@@ -141,20 +156,79 @@
 	.panel {
 		background: var(--card);
 		border-radius: var(--radius-xl);
+		box-shadow: var(--lift);
 	}
 	/* A panel inside a panel steps back instead of stacking a second white box. */
 	.panel .panel {
 		background: color-mix(in oklab, var(--muted) 55%, var(--card));
 		border-radius: var(--radius);
+		box-shadow: none;
+	}
+	/* A picture shaped like an app icon. The hairline keeps white logos visible on white. */
+	.app-icon {
+		position: relative;
+		overflow: hidden;
+		border-radius: 24%;
+	}
+	.app-icon::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		box-shadow: inset 0 0 0 1px light-dark(rgb(19 26 44 / 0.1), rgb(255 255 255 / 0.12));
+	}
+	@supports (corner-shape: squircle) {
+		.app-icon,
+		.app-icon::after {
+			border-radius: 44%;
+			corner-shape: squircle;
+		}
+	}
+	/* Enters from the bottom of the screen blurred and is sharp once it has moved up a little. */
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) {
+			.sharpen {
+				animation: sharpen linear both;
+				animation-timeline: view();
+				animation-range: cover 0 cover 13rem;
+			}
+			/* Reading by keyboard never lands on something blurred. */
+			.sharpen:focus-within {
+				animation: none;
+			}
+		}
+	}
+	@keyframes sharpen {
+		from {
+			opacity: 0.2;
+			filter: blur(14px);
+			transform: translateY(1.75rem) scale(0.985);
+		}
 	}
 	.field-input {
 		width: 100%;
-		min-height: 2.5rem;
-		padding: 0.5rem 0.75rem;
+		min-height: 2.75rem;
+		padding: 0.5rem 0.875rem;
 		background: var(--card);
 		border: 1px solid var(--input);
 		border-radius: var(--radius-md);
 		color: var(--foreground);
+		transition: border-color 0.15s, box-shadow 0.15s;
+	}
+	/* For search boxes and filters, which say what they are without an outline. */
+	.field-soft {
+		border-color: transparent;
+		box-shadow: var(--lift);
+	}
+	select.field-input {
+		appearance: none;
+		padding-right: 2.25rem;
+		background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237d879d' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 0.75rem center;
+	}
+	.field-input:focus-visible {
+		border-color: var(--ring);
+		outline: 3px solid color-mix(in oklab, var(--ring) 28%, transparent);
+		outline-offset: 0;
 	}
 	.field-input[aria-invalid='true'] {
 		border-color: var(--destructive);
@@ -175,10 +249,6 @@
 	.text-dept {
 		color: light-dark(var(--dept), color-mix(in oklab, var(--dept) 45%, white));
 	}
-	/* Department colours are chosen for light paper; lighten them on dark. */
-	.text-dept {
-		color: light-dark(var(--dept), color-mix(in oklab, var(--dept) 45%, white));
-	}
 	/* What stands for a project or department without a picture: its icon on a tint of its colour. */
 	.tint {
 		background: color-mix(in oklab, var(--dept) 13%, var(--card));
@@ -192,6 +262,7 @@
 	.blocks > * {
 		background: var(--card);
 		border-radius: var(--radius);
+		box-shadow: var(--lift);
 		padding: 0.875rem 1.125rem;
 	}
 	.prose {

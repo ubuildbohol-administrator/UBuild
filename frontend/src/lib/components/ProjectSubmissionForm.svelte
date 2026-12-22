@@ -8,6 +8,8 @@
 	import { youtubeId } from '#lib/youtube.ts';
 	import Field from './Field.svelte';
 	import ImageManager from './ImageManager.svelte';
+	import PictureEditor from './PictureEditor.svelte';
+	import ProjectTile from './ProjectTile.svelte';
 	import TagInput from './TagInput.svelte';
 	import YouTubeEmbed from './YouTubeEmbed.svelte';
 	import { Button } from './ui/button/index.ts';
@@ -39,6 +41,9 @@
 	const draft = $state(fromVersion(editor.version));
 	// svelte-ignore state_referenced_locally
 	let images = $state.raw(editor.version.images);
+	// svelte-ignore state_referenced_locally
+	let logo = $state(editor.version.logo);
+	const department = $derived(meta.departments.find((d) => d.id === draft.primary_department_id) ?? editor.owner.department);
 	let saved = $state(JSON.stringify($state.snapshot(draft)));
 	const dirty = $derived(JSON.stringify(draft) !== saved);
 	let errors = $state<Record<string, string>>({});
@@ -49,7 +54,7 @@
 	const STEPS = [
 		{ title: 'Basics', fields: ['title', 'short_description', 'description_md', 'primary_department_id', 'category_id', 'dev_status', 'project_type'] },
 		{ title: 'Details and links', fields: ['started_on', 'completed_on', 'academic_year', 'website_url', 'github_url', 'docs_url', 'download_url', 'other_url', 'youtube_url', 'tags'] },
-		{ title: 'Images', fields: [] },
+		{ title: 'Logo and images', fields: [] },
 		{ title: 'Check and submit', fields: [] }
 	];
 	const LINKS = [
@@ -160,11 +165,15 @@
 			<Field id="youtube_url" label="YouTube video" optional hint="A link to a video, a Short or a youtu.be address." error={errors.youtube_url ?? (draft.youtube_url.trim() && !video ? 'This is not a YouTube video link.' : undefined)}>{#snippet children(c)}<input {...c} type="url" inputmode="url" bind:value={draft.youtube_url} placeholder="https://youtu.be/…" class="field-input" />{/snippet}</Field>
 			{#if video}<div class="max-w-md">{#key video}<YouTubeEmbed id={video} title={draft.title} />{/key}</div>{/if}
 		{:else if step === 2}
+			<PictureEditor path="/projects/{editor.id}/logo" what="logo" present={!!logo} hint="A square picture, at least 400 pixels wide. We round the corners for you." onchange={(id) => (logo = id)}>
+				<ProjectTile project={{ logo, department }} draft class="size-24" />
+			</PictureEditor>
 			<ImageManager projectId={editor.id} bind:images />
 		{:else}
 			{#if missing.length}<p class="border-warning bg-muted rounded-sm border-l-4 px-3 py-2">Still needed: {missing.join(', ')}.</p>
 			{:else}<p>Everything we need is here. A moderator checks each project before it goes public, usually for completeness and appropriate content.</p>{/if}
 			<ul class="list-disc space-y-1 pl-5">
+				<li>{logo ? 'A logo' : 'No logo. Your department icon is shown instead.'}</li>
 				<li>{images.length ? `${images.length} of 5 images` : 'No images. Projects with pictures are easier to understand.'}</li>
 				<li>{draft.tags.length ? `Tags: ${draft.tags.join(', ')}` : 'No tags. Tags help people find your project.'}</li>
 			</ul>
