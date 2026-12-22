@@ -200,7 +200,7 @@ pub async fn reviews(
     let rows: Vec<(Db<Review>, i64)> = sqlx::query_as(
         "select jsonb_build_object('id', r.id, 'reviewer', app.person(r.reviewer_id), 'rating', r.rating, 'body', r.body, 'created_at', r.created_at, 'edited', r.updated_at > r.created_at + interval '1 minute',
            'mine', r.reviewer_id is not distinct from $2), count(*) over ()
-         from reviews r where r.project_id = $1 and r.hidden_at is null order by r.created_at desc, r.id limit 10 offset $3",
+         from reviews r where r.project_id = $1 and r.hidden_at is null and r.body <> '' order by r.created_at desc, r.id limit 10 offset $3",
     )
     .bind(id)
     .bind(user)
@@ -236,7 +236,10 @@ pub async fn review(
     let body = validation::text(&input.body);
     let mut c = Checker::default();
     c.check((1..=5).contains(&input.rating), "rating", "Choose one to five stars.");
-    c.length(&body, 10, 3000, "body");
+    // Stars alone are enough. Whoever writes something writes a sentence.
+    if !body.is_empty() {
+        c.length(&body, 10, 3000, "body");
+    }
     c.finish()?;
     let mut tx = state.db.begin(Some(user)).await?;
     exec!(

@@ -246,7 +246,7 @@ pub struct DiscoverQuery {
 
 #[derive(Deserialize, IntoParams)]
 pub struct LeaderboardQuery {
-    /// week (default), month or all.
+    /// week (default), month, all, or rated: the best stars of all time.
     pub period: Option<String>,
     pub department: Option<String>,
     pub category: Option<String>,

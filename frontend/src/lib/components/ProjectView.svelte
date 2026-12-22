@@ -3,6 +3,7 @@
 	import type { Snippet } from 'svelte';
 	import { date, DEV_STATUS } from '#lib/format.ts';
 	import type { ProjectDetail } from '#lib/types.ts';
+	import { pictures } from '#lib/pictures.ts';
 	import CreatorCard from './CreatorCard.svelte';
 	import DepartmentBadge from './DepartmentBadge.svelte';
 	import ExpandableDescription from './ExpandableDescription.svelte';
@@ -54,7 +55,7 @@
 				{#if project.logo}<ProjectTile {project} {draft} class="size-20 sm:size-28" />{/if}
 				<div class="min-w-0"><h1 class="text-3xl sm:text-4xl">{project.title}</h1><p class="text-muted-foreground mt-2 text-lg">{project.short_description}</p></div>
 			</div>
-			{#if project.review_count}<a href="#reviews" class="mt-2 inline-block text-sm"><RatingStars rating={project.rating} count={project.review_count} /></a>{/if}
+			{#if project.review_count}<a href="#reviews" class="mt-3 inline-block text-sm"><RatingStars rating={project.rating} count={project.review_count} /></a>{/if}
 			{#if vote}<div class="mt-5 lg:hidden">{@render vote()}</div>{/if}
 		</header>
 		{#if project.links.youtube_id}<YouTubeEmbed id={project.links.youtube_id} title={project.title} />{/if}
@@ -62,7 +63,7 @@
 			<section aria-labelledby="about" class="sharpen panel p-5 sm:p-7"><h2 id="about" class="mb-3">About</h2><ExpandableDescription html={project.description_html} /></section>
 		{/if}
 		{#if project.images.length}
-			<section aria-labelledby="screenshots" class="sharpen panel p-5 sm:p-7"><h2 id="screenshots" class="mb-4">Screenshots</h2><ImageGallery images={project.images} title={project.title} {draft} /></section>
+			<section aria-labelledby="screenshots" class="sharpen panel p-5 sm:p-7"><h2 id="screenshots" class="mb-4">{pictures(project.category?.slug).heading}</h2><ImageGallery images={project.images} title={project.title} {draft} /></section>
 		{/if}
 		<!-- On phones the facts come before the discussion. -->
 		<div class="lg:hidden">{@render facts()}</div>

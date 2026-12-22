@@ -3739,7 +3739,7 @@ export interface operations {
     leaderboard: {
         parameters: {
             query?: {
-                /** @description week (default), month or all. */
+                /** @description week (default), month, all, or rated: the best stars of all time. */
                 period?: string | null;
                 department?: string | null;
                 category?: string | null;

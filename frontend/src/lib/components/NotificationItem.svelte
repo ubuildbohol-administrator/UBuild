@@ -18,7 +18,7 @@
 			case 'reply':
 				return [`${who} replied to your comment on ${title}.`, `${project ?? '/dashboard/notifications'}#comments`];
 			case 'review':
-				return [`${who} reviewed ${title}.`, `${project ?? '/dashboard/projects'}#reviews`];
+				return [`${who} rated ${title}.`, `${project ?? '/dashboard/projects'}#reviews`];
 			case 'invitation':
 				return [`${who} invited you to join ${title}.`, '/dashboard/invitations'];
 			case 'invitation_accepted':

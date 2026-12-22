@@ -17,10 +17,12 @@
 			<li>With equal votes, the project that reached its total first ranks higher, then the one published first.</li>
 			<li>When a week closes, its results are saved and do not change afterwards. You can find them under <a href="/leaderboard/archive">past winners</a>.</li>
 		</ul>
-		<h2>Reviews</h2>
+		<h2>Stars and reviews</h2>
 		<ul>
-			<li>Every verified member can leave one review per project, with one to five stars, and edit or delete it later.</li>
-			<li>Ratings are separate from votes and do not affect the leaderboard.</li>
+			<li>Every verified member can give a project one to five stars, once, and change or remove them later. Writing a review is optional.</li>
+			<li>You cannot rate a project you own or are part of.</li>
+			<li>Stars and votes are separate. Votes decide the weekly, monthly and all time rankings. Stars decide Top rated.</li>
+			<li>Top rated looks at the average and at how many people rated. Every project is counted as if it began with five 3-star ratings, so many good ratings rank above one perfect score.</li>
 		</ul>
 		<h2>Fair play</h2>
 		<p>Using several accounts, trading votes or paying for them leads to suspension. If you notice something odd, use the report button on the project.</p>

@@ -45,7 +45,7 @@ test('Dan writes a draft with links, video, tags and pictures', async ({ browser
 	await page.getByLabel('Source code').fill('https://github.com/example/dryer');
 	await page.getByRole('button', { name: 'Save and continue' }).click();
 
-	await expect(page.getByRole('heading', { name: 'Logo and images' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Pictures' })).toBeVisible();
 	const files = await Promise.all(['#1f3fae', '#17693e'].map(async (color, i) => ({ name: `shot-${i}.png`, mimeType: 'image/png', buffer: Buffer.from(await picture(page, color), 'base64') })));
 	const logo = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().endsWith('/logo'));
 	await page.getByLabel('Choose a logo').setInputFiles(files[0]!);

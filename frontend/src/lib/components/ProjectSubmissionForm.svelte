@@ -2,6 +2,7 @@
 	import Check from '@lucide/svelte/icons/check';
 	import { beforeNavigate, goto, refreshAll } from '$app/navigation';
 	import { ApiError, messageOf, request } from '#lib/client.ts';
+	import { pictures } from '#lib/pictures.ts';
 	import { DEV_STATUS } from '#lib/format.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import type { DraftInput, Me, Meta, ProjectEditor } from '#lib/types.ts';
@@ -55,7 +56,7 @@
 	const STEPS = [
 		{ title: 'Basics', fields: ['title', 'short_description', 'description_md', 'primary_department_id', 'category_id', 'dev_status', 'project_type'] },
 		{ title: 'Details and links', fields: ['started_on', 'completed_on', 'academic_year', 'website_url', 'github_url', 'docs_url', 'download_url', 'other_url', 'youtube_url', 'tags'] },
-		{ title: 'Logo and images', fields: [] },
+		{ title: 'Pictures', fields: [] },
 		{ title: 'Check and submit', fields: [] }
 	];
 	const LINKS = [
@@ -65,6 +66,7 @@
 		['download_url', 'Download'],
 		['other_url', 'Another link']
 	] as const;
+	const ask = $derived(pictures(meta.categories.find((c) => c.id === draft.category_id)?.slug));
 	const video = $derived(youtubeId(draft.youtube_url));
 	const missing = $derived(
 		[
@@ -166,15 +168,27 @@
 			<Field id="youtube_url" label="YouTube video" optional hint="A link to a video, a Short or a youtu.be address." error={errors.youtube_url ?? (draft.youtube_url.trim() && !video ? 'This is not a YouTube video link.' : undefined)}>{#snippet children(c)}<input {...c} type="url" inputmode="url" bind:value={draft.youtube_url} placeholder="https://youtu.be/…" class="field-input" />{/snippet}</Field>
 			{#if video}<div class="max-w-md">{#key video}<YouTubeEmbed id={video} title={draft.title} />{/key}</div>{/if}
 		{:else if step === 2}
-			<PictureEditor path="/projects/{editor.id}/logo" what="logo" present={!!logo} hint="A square picture, at least 400 pixels wide. We round the corners for you." onchange={(id) => (logo = id)}>
-				<ProjectTile project={{ logo, department }} draft class="size-24" />
-			</PictureEditor>
-			<ImageManager projectId={editor.id} bind:images />
+			{#snippet logoEditor()}
+				<PictureEditor path="/projects/{editor.id}/logo" what="logo" present={!!logo} hint="A square picture, at least 400 pixels wide. We round the corners for you." onchange={(id) => (logo = id)}>
+					<ProjectTile project={{ logo, department }} draft class="size-24" />
+				</PictureEditor>
+			{/snippet}
+			{#if ask.logoFirst}<section class="space-y-3"><h3 class="text-base">Logo <span class="text-muted-foreground font-normal">(optional)</span></h3>{@render logoEditor()}</section>{/if}
+			<section class="space-y-3">
+				<div><h3 class="text-base">{ask.heading}</h3><p class="text-muted-foreground text-sm">{ask.photos}{ask.logoFirst ? '' : ' The cover image stands for your project everywhere on UBuild.'}</p></div>
+				<ImageManager projectId={editor.id} bind:images />
+			</section>
+			{#if !ask.logoFirst}
+				<details open={!!logo}>
+					<summary class="text-primary w-fit cursor-pointer text-sm font-semibold">Add a logo (optional)</summary>
+					<div class="space-y-3 pt-4"><p class="text-muted-foreground text-sm">Only if your project has its own brand. It then replaces the photo in lists.</p>{@render logoEditor()}</div>
+				</details>
+			{/if}
 		{:else}
 			{#if missing.length}<Note tone="warning">Still needed: {missing.join(', ')}.</Note>
 			{:else}<p>Everything we need is here. A moderator checks each project before it goes public, usually for completeness and appropriate content.</p>{/if}
 			<ul class="list-disc space-y-1 pl-5">
-				<li>{logo ? 'A logo' : 'No logo. Your department icon is shown instead.'}</li>
+				{#if logo || ask.logoFirst}<li>{logo ? 'A logo' : images.length ? 'No logo. Your cover image is shown instead.' : 'No logo. Your department icon is shown instead.'}</li>{/if}
 				<li>{images.length ? `${images.length} of 5 images` : 'No images. Projects with pictures are easier to understand.'}</li>
 				<li>{draft.tags.length ? `Tags: ${draft.tags.join(', ')}` : 'No tags. Tags help people find your project.'}</li>
 			</ul>

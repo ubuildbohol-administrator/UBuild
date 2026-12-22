@@ -48,8 +48,8 @@
 			</span>
 			<DepartmentBadge department={project.department} />
 			{#if project.rating}
-				<span class="num inline-flex items-center gap-1" title="{project.rating.toFixed(1)} from {plural(project.review_count, 'review')}">
-					<Star class="fill-gold text-gold size-3.5" aria-hidden="true" /><span class="sr-only">Rated</span>{project.rating.toFixed(1)}
+				<span class="num inline-flex items-center gap-1" title="{project.rating.toFixed(1)} from {plural(project.review_count, 'rating')}">
+					<Star class="fill-gold text-gold size-3.5" aria-hidden="true" /><span class="sr-only">Rated</span>{project.rating.toFixed(1)}<span class="text-muted-foreground"><span aria-hidden="true">({count(project.review_count)})</span><span class="sr-only">from {plural(project.review_count, 'rating')}</span></span>
 				</span>
 			{/if}
 			<span class="num inline-flex items-center gap-0.5 font-semibold">

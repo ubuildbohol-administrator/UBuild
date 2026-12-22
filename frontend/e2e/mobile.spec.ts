@@ -7,7 +7,7 @@ const PROJECT = '/projects/tide-gauge-for-coastal-barangays';
 const stretch = () => document.querySelectorAll('.truncate').forEach((e) => { if (!e.children.length) e.textContent = 'A long title or name '.repeat(5); });
 
 test('nothing scrolls sideways', async ({ page }) => {
-	for (const path of ['/', '/discover', PROJECT, '/leaderboard', '/leaderboard/archive', '/departments', '/tags', '/spotlight', '/people?q=sample', '/blog', '/blog/start-small-and-ship-it', '/sign-in', '/register', '/rules', '/privacy', '/u/nobody']) {
+	for (const path of ['/', '/discover', PROJECT, '/leaderboard', '/leaderboard?period=rated', '/leaderboard/archive', '/departments', '/tags', '/spotlight', '/people?q=sample', '/blog', '/blog/start-small-and-ship-it', '/sign-in', '/register', '/rules', '/privacy', '/u/nobody']) {
 		await open(page, path);
 		await page.evaluate(stretch);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0);

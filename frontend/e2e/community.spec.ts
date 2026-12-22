@@ -63,14 +63,36 @@ test.describe('a verified member', () => {
 		await expect(page.getByText(`Answering myself ${RUN}`)).toBeVisible();
 	});
 
-	test('reviews once and can change it', async ({ page }) => {
+	test('gives stars with one tap, adds a review and can change both', async ({ page }) => {
 		await open(page, '/projects/jeepney-route-finder');
-		await page.getByRole('button', { name: /Write a review|Edit your review/ }).click();
-		await page.getByText('4 stars, Very good').click({ force: true });
+		const section = page.getByRole('region', { name: 'Reviews' });
+		const stars = (label: string) => section.getByRole('button', { name: label });
+		// Starting without a rating, whatever an earlier run left behind.
+		await expect(stars('5 stars, Excellent')).toBeVisible();
+		if (await section.getByRole('button', { name: 'Remove' }).count()) {
+			page.once('dialog', (dialog) => dialog.accept());
+			await section.getByRole('button', { name: 'Remove' }).click();
+			await expect(section.getByRole('heading', { name: 'Rate this project' })).toBeVisible();
+		}
+		await stars('5 stars, Excellent').click();
+		await expect(page.getByText('Your rating was saved.')).toBeVisible();
+		await expect(section.getByRole('heading', { name: 'Your rating' })).toBeVisible();
+		await page.reload();
+		await expect(stars('5 stars, Excellent')).toHaveAttribute('aria-pressed', 'true');
+		await page.waitForFunction(() => document.documentElement.dataset.ready === 'yes');
+
+		await section.getByRole('button', { name: 'Write a review' }).click();
 		await page.getByLabel('Your review').fill(`Found my route in seconds. ${RUN}`);
-		await page.getByRole('button', { name: /Publish review|Save review/ }).click();
-		await expect(page.getByText(`Found my route in seconds. ${RUN}`)).toHaveCount(1);
-		await expect(page.getByRole('button', { name: 'Edit your review' })).toBeVisible();
+		// Changing the stars while writing keeps the text.
+		await stars('4 stars, Very good').click();
+		await section.getByRole('button', { name: 'Publish review' }).click();
+		await expect(section.getByText(`Found my route in seconds. ${RUN}`)).toHaveCount(1);
+		await expect(stars('4 stars, Very good')).toHaveAttribute('aria-pressed', 'true');
+		await expect(section.getByRole('button', { name: 'Edit your review' })).toBeVisible();
+
+		await open(page, '/leaderboard?period=rated');
+		await expect(page.getByRole('link', { name: 'Top rated' })).toHaveAttribute('aria-current', 'page');
+		await expect(page.getByRole('main').getByText(/\d+ ratings?$/).first()).toBeVisible();
 	});
 
 	test('cannot open the administration or other drafts', async ({ page }) => {

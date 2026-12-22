@@ -1773,7 +1773,7 @@
           {
             "name": "period",
             "in": "query",
-            "description": "week (default), month or all.",
+            "description": "week (default), month, all, or rated: the best stars of all time.",
             "required": false,
             "schema": {
               "type": [

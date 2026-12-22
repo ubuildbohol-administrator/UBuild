@@ -283,6 +283,12 @@ async fn one_review_each_with_correct_averages() {
     join_all((0..5).map(|_| app.put(&path, a, review(5)))).await.iter().for_each(|r| r.done());
     app.put(&path, a, review(2)).await.done();
     app.put(&path, b, review(5)).await.done();
+    // Stars without words count, but there is nothing to list.
+    let c = app.verified("CS").await;
+    app.put(&path, c, json!({ "rating": 4, "body": "" })).await.done();
+    let listed = app.get(&format!("/v1/projects/{id}/reviews"), None).await;
+    assert_eq!(listed.data().as_array().unwrap().len(), 2);
+    app.delete(&path, c).await.done();
     let project = app.get(&format!("/v1/projects/{slug}"), None).await.data();
     assert_eq!(
         (&project["rating"], &project["review_count"], &project["rating_distribution"]),
@@ -304,6 +310,33 @@ async fn one_review_each_with_correct_averages() {
     app.delete(&path, b).await.done();
     let project = app.get(&format!("/v1/projects/{slug}"), None).await.data();
     assert_eq!((&project["rating"], &project["review_count"]), (&Value::Null, &json!(0)));
+}
+
+#[tokio::test]
+async fn many_good_ratings_rank_above_one_perfect_one() {
+    let app = app().await;
+    let owner = app.verified("CS").await;
+    let (one, _) = app.published(owner).await;
+    let (many, _) = app.published(owner).await;
+    let (unrated, _) = app.published(owner).await;
+    let mut people = Vec::new();
+    for _ in 0..6 {
+        people.push(app.verified("CS").await);
+    }
+    app.put(&format!("/v1/projects/{one}/review"), people[0], json!({ "rating": 5, "body": "" })).await.done();
+    for (i, person) in people.iter().enumerate() {
+        app.put(&format!("/v1/projects/{many}/review"), *person, json!({ "rating": if i == 0 { 4 } else { 5 }, "body": "" })).await.done();
+    }
+    let ranked: Vec<Uuid> = sqlx::query_scalar(
+        "select project_id from app.leaderboard('rated', null, null, null, 100000, 0) where project_id = any($1) order by rank",
+    )
+    .bind(vec![one, many, unrated])
+    .fetch_all(&app.admin)
+    .await
+    .unwrap();
+    assert_eq!(ranked, [many, one]);
+    let board = app.get("/v1/leaderboard?period=rated", None).await.data();
+    assert_eq!((&board["period"], &board["starts_at"], &board["ends_at"]), (&json!("rated"), &Value::Null, &Value::Null));
 }
 
 #[tokio::test]

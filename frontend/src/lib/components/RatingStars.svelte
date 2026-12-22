@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Star from '@lucide/svelte/icons/star';
+	import { plural } from '#lib/format.ts';
 
 	let { rating, count, size = 'size-4' }: { rating: number | null | undefined; count?: number; size?: string } = $props();
 </script>
@@ -13,7 +14,7 @@
 			</span>
 		</span>
 		<span class="num font-semibold">{rating.toFixed(1)}</span>
-		{#if count !== undefined}<span class="text-muted-foreground num">({count})</span>{/if}
+		{#if count !== undefined}<span class="text-muted-foreground num">{plural(count, 'rating')}</span>{/if}
 	</span>
 {:else}
 	<span class="text-muted-foreground">No ratings yet</span>

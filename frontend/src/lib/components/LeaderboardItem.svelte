@@ -1,12 +1,13 @@
 <script lang="ts">
-	import { count } from '#lib/format.ts';
+	import Star from '@lucide/svelte/icons/star';
+	import { count, plural } from '#lib/format.ts';
 	import type { RankedProject } from '#lib/types.ts';
 	import DepartmentBadge from './DepartmentBadge.svelte';
 	import PersonName from './PersonName.svelte';
 	import ProjectTile from './ProjectTile.svelte';
 	import Rank from './Rank.svelte';
 
-	let { entry }: { entry: RankedProject } = $props();
+	let { entry, rated = false }: { entry: RankedProject; rated?: boolean } = $props();
 	const project = $derived(entry.project);
 </script>
 
@@ -22,7 +23,12 @@
 		</p>
 	</div>
 	<p class="num shrink-0 text-right leading-tight">
+		{#if rated}
+			<strong class="flex items-center justify-end gap-1 text-lg"><Star class="fill-gold text-gold size-4.5" aria-hidden="true" /><span class="sr-only">Rated</span>{project.rating?.toFixed(1)}</strong>
+			<span class="text-muted-foreground text-xs">{plural(project.review_count, 'rating')}</span>
+		{:else}
 		<strong class="block text-lg">{count(entry.period_votes)}</strong>
 		<span class="text-muted-foreground text-xs">{entry.period_votes === 1 ? 'vote' : 'votes'}{#if project.votes !== entry.period_votes}<br />{count(project.votes)} in total{/if}</span>
+		{/if}
 	</p>
 </li>

@@ -177,7 +177,7 @@ pub async fn content(State(state): State<AppState>, viewer: Viewer, Query(q): Qu
     let rows: Vec<(Db<ContentItem>, i64)> = sqlx::query_as(
         "select jsonb_build_object('id', c.id, 'kind', c.kind, 'body', c.body, 'rating', c.rating, 'author', app.person(c.author_id), 'project_title', v.title, 'project_slug', p.slug, 'created_at', c.created_at), count(*) over ()
          from (select id, 'comment' as kind, body, null::int as rating, author_id, project_id, created_at from comments where deleted_at is null
-               union all select id, 'review', body, rating, reviewer_id, project_id, created_at from reviews where hidden_at is null) c
+               union all select id, 'review', body, rating, reviewer_id, project_id, created_at from reviews where hidden_at is null and body <> '') c
          join projects p on p.id = c.project_id join project_versions v on v.id = p.published_version_id
          where ($1::text is null or c.kind = $1) order by c.created_at desc, c.id limit 25 offset $2",
     )

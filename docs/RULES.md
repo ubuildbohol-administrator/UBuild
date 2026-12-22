@@ -14,6 +14,12 @@ The public version is the `/rules` page. The rules live in PostgreSQL (`app.set_
 - Every change is appended to `vote_events`. The API role cannot read or change that table.
 - The vote, its event and the project's counter change in one transaction, under a lock on the project's row.
 
+## Ratings
+
+- One rating per verified account per project, one to five stars. A written review is optional and belongs to the same row.
+- "Top rated" (`period = 'rated'`) orders by `app.star_score`: the average as if every project started with five 3-star ratings.
+  Votes and stars never affect each other.
+
 ## Weeks and rankings
 
 - A week runs from Monday 00:00 to the next Monday 00:00 in Asia/Manila. Months follow the same time zone.

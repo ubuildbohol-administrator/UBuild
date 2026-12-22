@@ -177,8 +177,8 @@ pub async fn project(State(state): State<AppState>, headers: HeaderMap, Path(slu
 #[utoipa::path(get, path = "/v1/leaderboard", tag = "leaderboard", params(LeaderboardQuery), responses((status = 200, body = Data<Leaderboard>)))]
 pub async fn leaderboard(State(state): State<AppState>, headers: HeaderMap, Query(q): Query<LeaderboardQuery>) -> Result<Response> {
     let period = q.period.as_deref().unwrap_or("week").to_owned();
-    if !matches!(period.as_str(), "week" | "month" | "all") {
-        return Err(AppError::new(StatusCode::BAD_REQUEST, "invalid_query", "Choose week, month or all."));
+    if !matches!(period.as_str(), "week" | "month" | "all" | "rated") {
+        return Err(AppError::new(StatusCode::BAD_REQUEST, "invalid_query", "Choose week, month, all or rated."));
     }
     let page = page_no(q.page);
     let key = format!("leaderboard:{:?}", (&period, &q.department, &q.category, &q.status, page));
@@ -186,7 +186,7 @@ pub async fn leaderboard(State(state): State<AppState>, headers: HeaderMap, Quer
         let mut tx = state.db.begin(None).await?;
         let (entries, total) = ranked(&mut tx, &q, 25, ((page - 1) * 25) as i32).await?;
         let (starts_at, ends_at) = sqlx::query_as(
-            "select case when $1 <> 'all' then app.period_start($1) end,
+            "select case when $1 in ('week', 'month') then app.period_start($1) end,
                case $1 when 'week' then app.period_start('week', app.period_start('week') + interval '8 days')
                  when 'month' then app.period_start('month', app.period_start('month') + interval '32 days') end",
         )
