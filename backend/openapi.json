@@ -1447,6 +1447,53 @@
         ]
       }
     },
+    "/v1/admin/users/{id}/founder": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "The only badge that is given by hand. Administrators may give it to themselves.",
+        "operationId": "set_founder",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FounderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/admin/users/{id}/role": {
       "put": {
         "tags": [
@@ -4977,6 +5024,7 @@
           "verification_status",
           "suspended",
           "role",
+          "founder",
           "created_at"
         ],
         "properties": {
@@ -4999,6 +5047,9 @@
           },
           "first_name": {
             "type": "string"
+          },
+          "founder": {
+            "type": "boolean"
           },
           "middle_name": {
             "type": [
@@ -5541,6 +5592,7 @@
               "verification_status",
               "suspended",
               "role",
+              "founder",
               "created_at"
             ],
             "properties": {
@@ -5563,6 +5615,9 @@
               },
               "first_name": {
                 "type": "string"
+              },
+              "founder": {
+                "type": "boolean"
               },
               "middle_name": {
                 "type": [
@@ -6035,6 +6090,7 @@
           "data": {
             "type": "object",
             "required": [
+              "handle",
               "bio",
               "is_public",
               "show_achievements"
@@ -6048,6 +6104,9 @@
                   "string",
                   "null"
                 ]
+              },
+              "handle": {
+                "type": "string"
               },
               "is_public": {
                 "type": "boolean"
@@ -6195,6 +6254,7 @@
                   "is_public",
                   "bio",
                   "joined_at",
+                  "badges",
                   "owned",
                   "collaborations",
                   "achievements"
@@ -6205,6 +6265,13 @@
                     "items": {
                       "$ref": "#/components/schemas/Achievement"
                     }
+                  },
+                  "badges": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "founder, weekly_winner, top_contributor, top_fan, creator, early_member; the most important first."
                   },
                   "bio": {
                     "type": "string"
@@ -7360,10 +7427,17 @@
             "required": [
               "bio",
               "joined_at",
+              "badges",
               "projects",
               "votes"
             ],
             "properties": {
+              "badges": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
               "bio": {
                 "type": "string"
               },
@@ -7383,6 +7457,18 @@
           }
         ],
         "description": "Someone found by name. Only verified people with a public profile are listed."
+      },
+      "FounderInput": {
+        "type": "object",
+        "required": [
+          "founder"
+        ],
+        "properties": {
+          "founder": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
       },
       "Home": {
         "type": "object",
@@ -7865,6 +7951,7 @@
       "MyProfile": {
         "type": "object",
         "required": [
+          "handle",
           "bio",
           "is_public",
           "show_achievements"
@@ -7878,6 +7965,9 @@
               "string",
               "null"
             ]
+          },
+          "handle": {
+            "type": "string"
           },
           "is_public": {
             "type": "boolean"
@@ -8494,10 +8584,17 @@
                   "required": [
                     "bio",
                     "joined_at",
+                    "badges",
                     "projects",
                     "votes"
                   ],
                   "properties": {
+                    "badges": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "bio": {
                       "type": "string"
                     },
@@ -9190,6 +9287,7 @@
               "is_public",
               "bio",
               "joined_at",
+              "badges",
               "owned",
               "collaborations",
               "achievements"
@@ -9200,6 +9298,13 @@
                 "items": {
                   "$ref": "#/components/schemas/Achievement"
                 }
+              },
+              "badges": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "founder, weekly_winner, top_contributor, top_fan, creator, early_member; the most important first."
               },
               "bio": {
                 "type": "string"
@@ -9258,6 +9363,12 @@
             "type": "string"
           },
           "github_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "handle": {
             "type": [
               "string",
               "null"

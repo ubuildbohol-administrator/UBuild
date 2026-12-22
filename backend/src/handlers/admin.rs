@@ -88,6 +88,21 @@ pub async fn set_role(
     Ok(done())
 }
 
+/// The only badge that is given by hand. Administrators may give it to themselves.
+#[utoipa::path(put, path = "/v1/admin/users/{id}/founder", tag = "admin", security(("bearer" = [])), params(("id" = Uuid, Path)), request_body = FounderInput, responses((status = 204), (status = 403, body = ErrorResponse)))]
+pub async fn set_founder(
+    State(state): State<AppState>,
+    viewer: Viewer,
+    Path(id): Path<Uuid>,
+    Body(input): Body<FounderInput>,
+) -> Result<Response> {
+    let mut tx = state.db.begin(Some(viewer.admin()?)).await?;
+    exec!(tx, "select app.set_founder($1, $2)", id, input.founder)?;
+    tx.commit().await?;
+    state.cache.clear();
+    Ok(done())
+}
+
 #[utoipa::path(put, path = "/v1/admin/users/{id}/suspension", tag = "admin", security(("bearer" = [])), params(("id" = Uuid, Path)), request_body = SuspensionInput, responses((status = 204), (status = 403, body = ErrorResponse), (status = 422, body = ErrorResponse)))]
 pub async fn suspend(
     State(state): State<AppState>,

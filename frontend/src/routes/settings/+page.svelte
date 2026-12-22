@@ -24,6 +24,9 @@
 	<div><h1>Public profile</h1><p class="text-muted-foreground mt-1">Shown at <a class="link" href="/u/{data.me.person.handle}">your profile page</a>.</p></div>
 	<PictureEditor path="/me/avatar" what="picture" present={!!data.me.person.avatar} onchange={() => refreshAll()}><Avatar person={data.me.person} class="size-20 text-xl" /></PictureEditor>
 	<form method="POST" class="space-y-5" use:enhance={submit({ busy: (b) => (busy = b), success: 'Profile saved.' })}>
+		<Field id="handle" label="Username" hint="3 to 30 letters, numbers and hyphens. If you change it, links to your old profile address stop working." error={errors.handle}>{#snippet children(c)}
+			<div class="relative"><span class="text-muted-foreground pointer-events-none absolute inset-y-0 left-3 flex items-center" aria-hidden="true">@</span><input {...c} name="handle" required maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false" class="field-input pl-8!" defaultValue={values.handle} /></div>
+		{/snippet}</Field>
 		<Field id="bio" label="About you" optional error={errors.bio}>{#snippet children(c)}<textarea {...c} name="bio" rows="4" maxlength="600" class="field-input" defaultValue={values.bio}></textarea>{/snippet}</Field>
 		{#each LINKS as [name, label, placeholder] (name)}
 			<Field id={name} {label} optional error={errors[name]}>{#snippet children(c)}<input {...c} {name} type="url" {placeholder} class="field-input" defaultValue={values[name] ?? ''} />{/snippet}</Field>

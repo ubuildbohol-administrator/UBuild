@@ -259,7 +259,7 @@ pub async fn profile(State(state): State<AppState>, headers: HeaderMap, Path(han
         let profile = json_opt!(
             tx,
             Profile,
-            "select app.person(u.id) || jsonb_build_object('is_public', u.is_public, 'joined_at', u.created_at, 'bio', case when u.is_public then u.bio else '' end,
+            "select app.person(u.id) || jsonb_build_object('is_public', u.is_public, 'joined_at', u.created_at, 'badges', coalesce(app.badges(u.id), '{}'), 'bio', case when u.is_public then u.bio else '' end,
                'github_url', case when u.is_public then u.github_url end, 'linkedin_url', case when u.is_public then u.linkedin_url end,
                'portfolio_url', case when u.is_public then u.portfolio_url end,
                'owned', coalesce((select jsonb_agg(app.project_card(p.id) order by p.published_at desc) from projects p where p.owner_id = u.id and p.state = 'published' and u.is_public), '[]'),
@@ -287,7 +287,7 @@ pub async fn people(State(state): State<AppState>, headers: HeaderMap, Query(q):
         }
         let mut tx = state.db.begin(None).await?;
         let rows = sqlx::query_as(
-            "select app.person(u.id) || jsonb_build_object('bio', u.bio, 'joined_at', u.created_at, 'projects', made.projects, 'votes', made.votes), count(*) over ()
+            "select app.person(u.id) || jsonb_build_object('bio', u.bio, 'joined_at', u.created_at, 'badges', coalesce(app.badges(u.id), '{}'), 'projects', made.projects, 'votes', made.votes), count(*) over ()
              from profiles u cross join lateral (select count(*) as projects, coalesce(sum(p.vote_count), 0)::bigint as votes from project_members m
                 join projects p on p.id = m.project_id and p.state = 'published' where m.user_id = u.id and m.status = 'accepted') made
              where u.is_public and u.verification_status = 'verified' and u.suspended_at is null and (position($1 in lower(u.full_name)) > 0 or position($1 in u.handle) > 0)

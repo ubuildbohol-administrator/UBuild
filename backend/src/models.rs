@@ -54,7 +54,7 @@ model! {
     }
     RankedProject { rank: i32, period_votes: i32, project: ProjectCard }
     /// Someone found by name. Only verified people with a public profile are listed.
-    FoundPerson { #[serde(flatten)] person: Person, bio: String, joined_at: DateTime<Utc>, projects: i64, votes: i64 }
+    FoundPerson { #[serde(flatten)] person: Person, bio: String, joined_at: DateTime<Utc>, badges: Vec<String>, projects: i64, votes: i64 }
     PostCard {
         id: Uuid, slug: String, title: String, excerpt: String, cover: Option<Uuid>, author: Option<Person>,
         /// Reading time.
@@ -110,6 +110,8 @@ model! {
         /// False when the person keeps their profile private; the remaining fields are then empty.
         is_public: bool,
         bio: String, github_url: Option<String>, linkedin_url: Option<String>, portfolio_url: Option<String>, joined_at: DateTime<Utc>,
+        /// founder, weekly_winner, top_contributor, top_fan, creator, early_member; the most important first.
+        badges: Vec<String>,
         owned: Vec<ProjectCard>, collaborations: Vec<ProjectCard>, achievements: Vec<Achievement>,
     }
 
@@ -122,7 +124,7 @@ model! {
         current: bool,
     }
     Me { person: Person, role: String, verification_status: String, verification_note: Option<String>, suspended: bool, two_step: bool, unread: i64, invitations: i64, deletion_requested: bool }
-    MyProfile { bio: String, github_url: Option<String>, linkedin_url: Option<String>, portfolio_url: Option<String>, is_public: bool, show_achievements: bool }
+    MyProfile { handle: String, bio: String, github_url: Option<String>, linkedin_url: Option<String>, portfolio_url: Option<String>, is_public: bool, show_achievements: bool }
     Identity {
         first_name: String, middle_name: Option<String>, surname: String, birthdate: NaiveDate, phone: String, student_id: Option<String>,
         affiliation: String, department_id: Uuid,
@@ -158,7 +160,7 @@ model! {
     AdminUser { person: Person, verification_status: String, role: String, suspended: bool, deletion_requested: bool, created_at: DateTime<Utc> }
     AdminIdentity {
         person: Person, first_name: String, middle_name: Option<String>, surname: String, birthdate: NaiveDate, phone: String, student_id: Option<String>, email: Option<String>,
-        email_confirmed: bool, verification_status: String, verification_note: Option<String>, suspended: bool, suspension_reason: Option<String>, role: String, created_at: DateTime<Utc>,
+        email_confirmed: bool, verification_status: String, verification_note: Option<String>, suspended: bool, suspension_reason: Option<String>, role: String, founder: bool, created_at: DateTime<Utc>,
     }
     QueueItem { project_id: Uuid, title: String, short_description: String, version_no: i32, is_update: bool, owner: Person, submitted_at: DateTime<Utc> }
     AdminProject { id: Uuid, slug: String, title: String, state: String, owner: Person, votes: i32, featured: bool, updated_at: DateTime<Utc> }
@@ -196,7 +198,7 @@ input! {
         consent: bool,
     }
     IdentityInput { first_name: String, middle_name: Option<String>, surname: String, birthdate: NaiveDate, phone: String, student_id: String, affiliation: String, department_id: Uuid }
-    ProfileInput { bio: String, github_url: Option<String>, linkedin_url: Option<String>, portfolio_url: Option<String>, is_public: bool, show_achievements: bool }
+    ProfileInput { handle: Option<String>, bio: String, github_url: Option<String>, linkedin_url: Option<String>, portfolio_url: Option<String>, is_public: bool, show_achievements: bool }
     NewProject { title: String }
     DraftInput {
         title: String, short_description: String, description_md: String, primary_department_id: Uuid, category_id: Option<Uuid>, dev_status: Option<String>, project_type: String,
@@ -220,6 +222,7 @@ input! {
     DeletionInput { reason: Option<String> }
     Verdict { approve: bool, note: Option<String>, #[serde(default)] release_student_id: bool }
     RoleInput { role: String }
+    FounderInput { founder: bool }
     SuspensionInput { suspended: bool, reason: Option<String> }
     FeaturedInput { project_id: Uuid, featured: bool }
     NewPost { title: String }

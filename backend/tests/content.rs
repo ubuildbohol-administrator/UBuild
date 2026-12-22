@@ -144,3 +144,59 @@ async fn people_are_found_by_name_unless_private_unverified_or_suspended() {
         assert_eq!(app.get(&format!("/v1/people?q={nothing}"), None).await.json()["meta"]["total"], 0);
     }
 }
+
+#[tokio::test]
+async fn usernames_can_be_changed_but_not_shared_or_faked() {
+    let app = app().await;
+    let (me, other) = (app.verified("CPE").await, app.verified("CPE").await);
+    let taken = app.get("/v1/me/profile", other).await.data()["handle"].clone();
+    let old = app.get("/v1/me/profile", me).await.data()["handle"].as_str().unwrap().to_owned();
+    let new = format!("zed-{}", &Uuid::new_v4().simple().to_string()[..10]);
+    let profile = |handle: Value| json!({ "handle": handle, "bio": "", "is_public": true, "show_achievements": true });
+    app.put("/v1/me/profile", me, profile(json!(format!(" @{} ", new.to_uppercase())))).await.done();
+    assert_eq!(app.get(&format!("/v1/users/{new}"), None).await.data()["id"], json!(me));
+    app.get(&format!("/v1/users/{old}"), None).await.expect(404, "user_not_found");
+    for bad in [taken, json!("ab"), json!("two--hyphens"), json!("juan dela cruz"), json!("ub-admin"), json!("theubuildteam")] {
+        let reply = app.put("/v1/me/profile", me, profile(bad)).await;
+        assert!(reply.json()["error"]["fields"]["handle"].is_string(), "{}", reply.json());
+    }
+    // Saving the rest of the profile, with the same username or none, keeps it.
+    app.put("/v1/me/profile", me, profile(json!(new))).await.done();
+    app.put("/v1/me/profile", me, profile(Value::Null)).await.done();
+    assert_eq!(app.get("/v1/me/profile", me).await.data()["handle"], json!(new));
+}
+
+#[tokio::test]
+async fn badges_come_from_activity_and_only_administrators_name_a_founder() {
+    let app = app().await;
+    let (person, admin) = (app.verified("CPE").await, app.staff("administrator").await);
+    app.published(person).await;
+    let handle = app.get("/v1/me/profile", person).await.data()["handle"].as_str().unwrap().to_owned();
+    let path = format!("/v1/admin/users/{person}/founder");
+    app.put(&path, person, json!({ "founder": true })).await.expect(403, "forbidden");
+    app.put(&path, admin, json!({ "founder": true })).await.done();
+    let badges = app.get(&format!("/v1/users/{handle}"), None).await.data()["badges"].clone();
+    assert_eq!((&badges[0], badges.as_array().unwrap().contains(&json!("creator"))), (&json!("founder"), true));
+
+    // The rankings compare everybody, so try them in a transaction that is thrown away.
+    let mut tx = app.admin.begin().await.unwrap();
+    let busy = app.verified("CPE").await;
+    let mut has: Vec<Vec<String>> = Vec::new();
+    for change in [
+        "select $1::uuid",
+        "insert into comments (project_id, author_id, body) select id, $1, 'Nice' from projects where state = 'published'",
+        "insert into project_members (project_id, user_id, role_title, status) select id, $1, 'Helper', 'accepted' from projects where state = 'published'",
+        "update profiles set is_public = false where id = $1",
+    ] {
+        sqlx::query("set local session_replication_role = replica").execute(&mut *tx).await.unwrap();
+        sqlx::query(change).bind(busy).execute(&mut *tx).await.unwrap();
+        has.push(sqlx::query_scalar("select coalesce(app.badges($1), '{}')").bind(busy).fetch_one(&mut *tx).await.unwrap());
+    }
+    tx.rollback().await.unwrap();
+    let got = |step: usize, badge: &str| has[step].iter().any(|b| b == badge);
+    assert!(!got(0, "creator") && !got(0, "top_fan") && !got(0, "top_contributor"));
+    assert!(got(1, "top_fan") && !got(1, "creator"));
+    // Commenting on projects of one's own does not make a fan.
+    assert!(got(2, "top_contributor") && got(2, "creator") && !got(2, "top_fan"));
+    assert!(has[3].is_empty());
+}

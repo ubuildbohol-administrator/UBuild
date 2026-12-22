@@ -38,6 +38,13 @@
 	{#if user.verification_note}<p><strong>Note on verification:</strong> {user.verification_note}</p>{/if}
 	{#if user.suspension_reason}<p><strong>Reason for suspension:</strong> {user.suspension_reason}</p>{/if}
 
+	<section aria-labelledby="founder-title" class="space-y-3">
+		<div><h2 id="founder-title">Founder badge</h2><p class="text-muted-foreground mt-1 text-sm">For the people who started UBuild. It shows on their public profile. All other badges are earned automatically.</p></div>
+		<form method="POST" action="?/founder" use:enhance={submit({ success: user.founder ? 'Founder badge removed.' : 'Founder badge given.' })}>
+			{#if !user.founder}<input type="hidden" name="founder" value="yes" />{/if}
+			<Button type="submit" variant="outline" size="sm">{user.founder ? 'Remove Founder badge' : 'Give Founder badge'}</Button>
+		</form>
+	</section>
 	{#if !self}
 		<section aria-labelledby="affiliation-title" class="space-y-3">
 			<h2 id="affiliation-title">Affiliation</h2>

@@ -159,6 +159,7 @@ async fn every_admin_endpoint_refuses_members() {
             let body = match operation["requestBody"]["content"]["application/json"]["schema"]["$ref"].as_str() {
                 Some(r) if r.ends_with("/Verdict") => json!({ "approve": true }),
                 Some(r) if r.ends_with("/RoleInput") => json!({ "role": "administrator" }),
+                Some(r) if r.ends_with("/FounderInput") => json!({ "founder": true }),
                 Some(r) if r.ends_with("/SuspensionInput") => json!({ "suspended": true, "reason": "x" }),
                 Some(r) if r.ends_with("/ReportDecision") => json!({ "status": "resolved" }),
                 Some(r) if r.ends_with("/TaxonomyInput") => json!({ "name": "x", "is_active": true }),

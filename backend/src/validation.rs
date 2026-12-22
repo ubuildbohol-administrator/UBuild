@@ -55,6 +55,23 @@ pub fn optional(value: Option<String>) -> Option<String> {
     value.map(|v| line(&v)).filter(|v| !v.is_empty())
 }
 
+/// 3 to 30 lowercase letters and digits with single hyphens between them. A pasted `@` and capitals are forgiven.
+pub fn username(value: &str) -> Result<String, &'static str> {
+    // Names that would let someone pass as the people who run the site.
+    const RESERVED: [&str; 8] = ["admin", "administrator", "moderator", "mod", "official", "staff", "support", "system"];
+    let value = value.trim().trim_start_matches('@').to_lowercase();
+    if !(3..=30).contains(&value.chars().count()) {
+        return Err("Use 3 to 30 characters.");
+    }
+    if !value.split('-').all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())) {
+        return Err("Use letters, numbers and single hyphens, like juan-dela-cruz.");
+    }
+    if value.contains("ubuild") || value.split('-').any(|p| RESERVED.contains(&p)) {
+        return Err("This username is reserved. Try another one.");
+    }
+    Ok(value)
+}
+
 /// Nine digits, with or without hyphens, normalised to `22-2124-474`.
 pub fn student_id(value: &str) -> Result<String, &'static str> {
     const MESSAGE: &str = "Enter the nine digits of your student ID, like 22-2124-474.";

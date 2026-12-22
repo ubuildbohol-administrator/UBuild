@@ -7,6 +7,7 @@ export const actions: Actions = {
 	default: async (event) => {
 		const form = await event.request.formData();
 		const profile = {
+			handle: text(form, 'handle'),
 			bio: text(form, 'bio') ?? '',
 			github_url: text(form, 'github_url'),
 			linkedin_url: text(form, 'linkedin_url'),

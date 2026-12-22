@@ -128,6 +128,7 @@ impl From<sqlx::Error> for AppError {
             ("23505", Some(c)) if c.contains("student_id") => {
                 Self::field("student_id", "This student ID cannot be used. Contact the UBuild team if it is yours.")
             }
+            ("23505", Some(c)) if c.contains("handle") => Self::field("handle", "This username is taken. Try another one."),
             ("23505", _) => Self::new(StatusCode::CONFLICT, "conflict", "That already exists."),
             ("23503" | "23514" | "22001", constraint) => {
                 tracing::warn!(?constraint, "database constraint rejected input");

@@ -21,6 +21,11 @@ The public version is the `/rules` page. The rules live in PostgreSQL (`app.set_
   Votes and stars never affect each other.
 - Suspending an account takes its stars and reviews out, like its votes. Reinstating it brings them back.
 
+## Badges
+
+- Worked out by `app.badges` from public activity, except Founder, which an administrator gives (`app.set_founder`, audited).
+- Private, unverified and suspended accounts show none and take no place in the rankings.
+
 ## Weeks and rankings
 
 - A week runs from Monday 00:00 to the next Monday 00:00 in Asia/Manila. Months follow the same time zone.

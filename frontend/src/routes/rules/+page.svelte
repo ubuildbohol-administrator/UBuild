@@ -1,3 +1,7 @@
+<script lang="ts">
+	import { BADGES } from '#lib/components/Badges.svelte';
+</script>
+
 <svelte:head><title>Voting and leaderboard rules | UBuild</title><meta name="description" content="How votes, weekly rankings and reviews work on UBuild." /></svelte:head>
 <div class="wrap py-8">
 	<div class="prose max-w-2xl">
@@ -24,6 +28,11 @@
 			<li>Stars and reviews from suspended accounts do not count.</li>
 			<li>Stars and votes are separate. Votes decide the weekly, monthly and all time rankings. Stars decide Top rated.</li>
 			<li>Top rated looks at the average and at how many people rated. Every project is counted as if it began with five 3-star ratings, so many good ratings rank above one perfect score.</li>
+		</ul>
+		<h2 id="badges">Badges</h2>
+		<ul>
+			{#each Object.entries(BADGES) as [key, { label, about }] (key)}<li><strong>{label}.</strong> {about}</li>{/each}
+			<li>Badges update by themselves and show only on public profiles of verified members. Votes stay private, so they never earn a badge.</li>
 		</ul>
 		<h2>Fair play</h2>
 		<p>Using several accounts, trading votes or paying for them leads to suspension. If you notice something odd, use the report button on the project.</p>

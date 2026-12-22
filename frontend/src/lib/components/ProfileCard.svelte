@@ -5,6 +5,8 @@
 	import { AFFILIATION, count, date } from '#lib/format.ts';
 	import type { FoundPerson } from '#lib/types.ts';
 	import Avatar from './Avatar.svelte';
+	import Badges from './Badges.svelte';
+	import DepartmentIcon from './DepartmentIcon.svelte';
 	import Verified from './Verified.svelte';
 
 	/** A person laid out like an ID card: the top of the profile page, and a search result when `link` is set. */
@@ -20,10 +22,12 @@
 				{#if link}<a href="/u/{person.handle}" class="truncate group-hover:underline after:absolute after:inset-0">{person.name}</a>{:else}<span class="min-w-0">{person.name}</span>{/if}
 				{#if person.verified}<Verified class={link ? 'size-5' : 'size-7'} />{/if}
 			</svelte:element>
-			<p class="text-muted-foreground mt-1 truncate">@{person.handle}, {AFFILIATION[person.affiliation]?.toLowerCase()}</p>
+			<p class="text-muted-foreground mt-1 truncate">@{person.handle}</p>
+			{#if person.badges?.length}<div class="mt-3"><Badges badges={person.badges} max={link ? 3 : undefined} /></div>{/if}
 			{#if person.bio}<p class="mt-3 max-w-2xl whitespace-pre-line {link ? 'line-clamp-2' : ''}">{person.bio}</p>{/if}
 			<ul class="text-muted-foreground mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
-				<li class="flex items-center gap-1.5"><GraduationCap class="size-4 shrink-0" aria-hidden="true" />{person.department.name}</li>
+				<li class="flex items-center gap-1.5"><GraduationCap class="size-4 shrink-0" aria-hidden="true" />{AFFILIATION[person.affiliation]}</li>
+				<li class="flex items-center gap-1.5"><DepartmentIcon name={person.department.icon} class="size-4 shrink-0" />{person.department.name}</li>
 				<li class="flex items-center gap-1.5"><CalendarDays class="size-4 shrink-0" aria-hidden="true" />Joined {date(person.joined_at)}</li>
 			</ul>
 			{#if person.projects !== undefined}
@@ -53,7 +57,7 @@
 	}
 	@media (min-width: 40rem) {
 		.id-card {
-			padding-right: 23%;
+			padding-right: 27%;
 		}
 		.id-card::before {
 			width: 40%;

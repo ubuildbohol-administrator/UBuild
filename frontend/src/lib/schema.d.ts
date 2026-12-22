@@ -333,6 +333,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/users/{id}/founder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** The only badge that is given by hand. Administrators may give it to themselves. */
+        put: operations["set_founder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/users/{id}/role": {
         parameters: {
             query?: never;
@@ -1307,6 +1324,7 @@ export interface components {
             email?: string | null;
             email_confirmed: boolean;
             first_name: string;
+            founder: boolean;
             middle_name?: string | null;
             person: components["schemas"]["Person"];
             phone: string;
@@ -1462,6 +1480,7 @@ export interface components {
                 email?: string | null;
                 email_confirmed: boolean;
                 first_name: string;
+                founder: boolean;
                 middle_name?: string | null;
                 person: components["schemas"]["Person"];
                 phone: string;
@@ -1588,6 +1607,7 @@ export interface components {
             data: {
                 bio: string;
                 github_url?: string | null;
+                handle: string;
                 is_public: boolean;
                 linkedin_url?: string | null;
                 portfolio_url?: string | null;
@@ -1621,6 +1641,8 @@ export interface components {
         Data_Profile: {
             data: components["schemas"]["Person"] & {
                 achievements: components["schemas"]["Achievement"][];
+                /** @description founder, weekly_winner, top_contributor, top_fan, creator, early_member; the most important first. */
+                badges: string[];
                 bio: string;
                 collaborations: components["schemas"]["ProjectCard"][];
                 github_url?: string | null;
@@ -1921,6 +1943,7 @@ export interface components {
         };
         /** @description Someone found by name. Only verified people with a public profile are listed. */
         FoundPerson: components["schemas"]["Person"] & {
+            badges: string[];
             bio: string;
             /** Format: date-time */
             joined_at: string;
@@ -1928,6 +1951,9 @@ export interface components {
             projects: number;
             /** Format: int64 */
             votes: number;
+        };
+        FounderInput: {
+            founder: boolean;
         };
         Home: {
             departments: components["schemas"]["DepartmentCount"][];
@@ -2055,6 +2081,7 @@ export interface components {
         MyProfile: {
             bio: string;
             github_url?: string | null;
+            handle: string;
             is_public: boolean;
             linkedin_url?: string | null;
             portfolio_url?: string | null;
@@ -2212,6 +2239,7 @@ export interface components {
         };
         Page_FoundPerson: {
             data: (components["schemas"]["Person"] & {
+                badges: string[];
                 bio: string;
                 /** Format: date-time */
                 joined_at: string;
@@ -2402,6 +2430,8 @@ export interface components {
         };
         Profile: components["schemas"]["Person"] & {
             achievements: components["schemas"]["Achievement"][];
+            /** @description founder, weekly_winner, top_contributor, top_fan, creator, early_member; the most important first. */
+            badges: string[];
             bio: string;
             collaborations: components["schemas"]["ProjectCard"][];
             github_url?: string | null;
@@ -2416,6 +2446,7 @@ export interface components {
         ProfileInput: {
             bio: string;
             github_url?: string | null;
+            handle?: string | null;
             is_public: boolean;
             linkedin_url?: string | null;
             portfolio_url?: string | null;
@@ -3495,6 +3526,37 @@ export interface operations {
                 content?: never;
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    set_founder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FounderInput"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

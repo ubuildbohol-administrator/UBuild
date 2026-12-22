@@ -19,6 +19,7 @@ export const actions: Actions = {
 		return act(event, 'POST', `${path(event)}/verification`, { approve: false, note: text(form, 'note'), release_student_id: form.has('release_student_id') });
 	},
 	role: async (event) => act(event, 'PUT', `${path(event)}/role`, { role: text(await event.request.formData(), 'role') ?? '' }),
+	founder: async (event) => act(event, 'PUT', `${path(event)}/founder`, { founder: (await event.request.formData()).has('founder') }),
 	suspend: async (event) => act(event, 'PUT', `${path(event)}/suspension`, { suspended: true, reason: text(await event.request.formData(), 'reason') }),
 	reinstate: (event) => act(event, 'PUT', `${path(event)}/suspension`, { suspended: false, reason: null }),
 	delete: async (event) => {

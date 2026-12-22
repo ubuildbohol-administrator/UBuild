@@ -110,6 +110,7 @@ fn api() -> OpenApiRouter<AppState> {
         .routes(routes!(admin::user, admin::delete_user))
         .routes(routes!(admin::verify))
         .routes(routes!(admin::set_role))
+        .routes(routes!(admin::set_founder))
         .routes(routes!(admin::suspend))
         .routes(routes!(admin::queue))
         .routes(routes!(admin::projects))

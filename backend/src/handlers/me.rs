@@ -52,7 +52,11 @@ pub async fn get_profile(State(state): State<AppState>, viewer: Viewer) -> Resul
 #[utoipa::path(put, path = "/v1/me/profile", tag = "me", security(("bearer" = [])), request_body = ProfileInput, responses((status = 204), (status = 422, body = ErrorResponse)))]
 pub async fn put_profile(State(state): State<AppState>, viewer: Viewer, Body(input): Body<ProfileInput>) -> Result<Response> {
     let id = viewer.active()?;
+    let mut tx = state.db.begin(Some(id)).await?;
+    let current: String = sqlx::query_scalar("select handle from profiles where id = $1").bind(id).fetch_one(&mut *tx).await?;
     let mut c = Checker::default();
+    // Usernames made at sign-up may be longer than people can choose, so an unchanged one is left alone.
+    let handle = input.handle.filter(|h| *h != current).and_then(|h| c.parse(validation::username(&h), "handle"));
     let bio = validation::text(&input.bio);
     c.length(&bio, 0, 600, "bio");
     let github = validation::optional(input.github_url)
@@ -61,17 +65,17 @@ pub async fn put_profile(State(state): State<AppState>, viewer: Viewer, Body(inp
         .and_then(|v| c.parse(validation::link_on(&v, "linkedin.com", "Enter a link to your LinkedIn profile."), "linkedin_url"));
     let portfolio = validation::optional(input.portfolio_url).and_then(|v| c.parse(validation::link(&v), "portfolio_url"));
     c.finish()?;
-    let mut tx = state.db.begin(Some(id)).await?;
     exec!(
         tx,
-        "update profiles set bio = $2, github_url = $3, linkedin_url = $4, portfolio_url = $5, is_public = $6, show_achievements = $7 where id = $1",
+        "update profiles set bio = $2, github_url = $3, linkedin_url = $4, portfolio_url = $5, is_public = $6, show_achievements = $7, handle = coalesce($8, handle) where id = $1",
         id,
         bio,
         github,
         linkedin,
         portfolio,
         input.is_public,
-        input.show_achievements
+        input.show_achievements,
+        handle
     )?;
     tx.commit().await?;
     state.cache.clear();

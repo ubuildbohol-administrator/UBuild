@@ -264,3 +264,36 @@ test.describe('administration', () => {
 		await expect(page.getByRole('row', { name: new RegExp(`Test ${RUN}`) }).getByText('Hidden')).toBeVisible();
 	});
 });
+
+test('a username can be changed, but not to a reserved one', async ({ browser }) => {
+	const page = await (await browser.newContext({ storageState: as('dan') })).newPage();
+	const mine = `dan-${RUN}`;
+	await open(page, '/settings');
+	await page.getByLabel('Username').fill('ub-admin');
+	await page.getByRole('button', { name: 'Save profile' }).click();
+	await expect(page.getByText('This username is reserved. Try another one.')).toBeVisible();
+	await page.getByLabel('Username').fill(mine);
+	await page.getByRole('button', { name: 'Save profile' }).click();
+	await expect(page.getByText('Profile saved.')).toBeVisible();
+	await page.getByRole('link', { name: 'your profile page' }).click();
+	await expect(page).toHaveURL(`/u/${mine}`);
+	const card = page.getByRole('article').first();
+	await expect(card.getByText(`@${mine}`, { exact: true })).toBeVisible();
+	await expect(card.getByRole('listitem').filter({ hasText: /^(Student|Alumni)$/ })).toBeVisible();
+	await page.context().close();
+});
+
+test('an administrator gives and takes back the Founder badge', async ({ browser }) => {
+	const page = await (await browser.newContext({ storageState: as('admin') })).newPage();
+	await open(page, '/admin/users?q=Cara+Sample');
+	await page.getByRole('main').getByRole('link', { name: 'Cara Sample' }).first().click();
+	await page.getByRole('button', { name: 'Give Founder badge' }).click();
+	await expect(page.getByRole('button', { name: 'Remove Founder badge' })).toBeVisible();
+	const visitor = await (await browser.newContext()).newPage();
+	await open(visitor, '/people?q=cara+sample');
+	await expect(visitor.getByRole('list', { name: 'Badges' }).first().getByText('Founder')).toBeVisible();
+	await page.getByRole('button', { name: 'Remove Founder badge' }).click();
+	await expect(page.getByRole('button', { name: 'Give Founder badge' })).toBeVisible();
+	await page.context().close();
+	await visitor.context().close();
+});
