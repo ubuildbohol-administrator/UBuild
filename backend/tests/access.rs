@@ -335,3 +335,17 @@ async fn errors_limits_and_headers() {
     }
     assert_eq!(limited, 12, "120 writes a minute per person; two were used above");
 }
+
+#[tokio::test]
+async fn visitor_address_comes_only_from_the_configured_header() {
+    let app = common::app().await;
+    let peer = std::net::IpAddr::from([10, 0, 0, 1]);
+    let ip = |name: &'static str, value: &'static str| {
+        let headers = [(header::HeaderName::from_static(name), header::HeaderValue::from_static(value))].into_iter().collect();
+        ubuild_api::middleware::rate_limit::client_ip(&app.state, &headers, peer).to_string()
+    };
+    assert_eq!(ip("x-real-ip", "203.0.113.7"), "203.0.113.7");
+    assert_eq!(ip("x-real-ip", "nonsense"), "10.0.0.1");
+    assert_eq!(ip("x-forwarded-for", "203.0.113.7"), "10.0.0.1");
+    assert_eq!(ip("x-ubuild-client-ip", "203.0.113.7"), "10.0.0.1", "needs the shared secret");
+}

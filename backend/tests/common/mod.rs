@@ -71,7 +71,7 @@ pub async fn app() -> App {
         allowed_origins: vec!["http://localhost:5173".into()],
         proxy_secret: "p".repeat(32),
         view_hash_secret: "v".repeat(32),
-        trust_forwarded_for: false,
+        client_ip_header: Some("x-real-ip".into()),
     };
     let db = Db::connect(&config.database_url, 8).await.expect("connect as ubuild_api");
     let admin = PgPoolOptions::new().max_connections(2).connect(&var("TEST_OWNER_URL")).await.expect("connect as owner");

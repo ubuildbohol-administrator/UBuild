@@ -1,9 +1,11 @@
-<span class="inline-flex items-center gap-2 text-lg font-bold tracking-tight">
-	<svg viewBox="0 0 32 32" class="size-7" aria-hidden="true">
-		<rect width="32" height="32" rx="5" fill="var(--primary)" />
-		<path d="M8 7v11a6 6 0 0 0 6 6h2" fill="none" stroke="var(--primary-foreground)" stroke-width="4" />
-		<rect x="20" y="20" width="6" height="6" fill="var(--gold)" />
-		<rect x="20" y="12" width="6" height="6" fill="var(--primary-foreground)" />
-	</svg>
-	UBuild
-</span>
+<svg viewBox="139 116 1742 479" class="h-8 w-auto" role="img" aria-label="UBuild">
+	<g fill="var(--primary)">
+		<path d="M139 116h127v97H139zM139 224h127v97H139zM418 224h127v97H418zM139 332h127v67a76 76 0 0 0 7 31H139zM545 332H418v67a76 76 0 0 1-7 31h134zM139 440h139a76 76 0 0 0 128 0h139a155 155 0 0 1-155 155h-96a155 155 0 0 1-155-155z" />
+		<path d="M641 216h85v179a47.5 47.5 0 0 0 95 0V216h86v175a133 133 0 0 1-266 0z" />
+		<path fill-rule="evenodd" d="M934 216h141c55 0 92 31 92 77 0 27-14 50-36 61 30 12 49 40 49 76 0 52-38 87-95 87H934zM1012 279v48h47a24 24 0 0 0 0-48zM1012 391v58h48a29 29 0 0 0 0-58z" />
+		<path d="M1195 306h75v117a30 30 0 0 0 60 0V306h75v113a105 105 0 0 1-210 0zM1431 306h76v211h-76zM1537 211h77v306h-77zM1796 208h85v309h-82l-3-22z" />
+		<circle cx="1469" cy="244" r="41" />
+		<path fill-rule="evenodd" d="M1632 411a103 111 0 0 1 206 0 103 111 0 0 1-206 0zM1710 411a43 45 0 0 0 86 0 43 45 0 0 0-86 0z" />
+	</g>
+	<path fill="var(--gold)" d="M418 116h127v97H418z" />
+</svg>

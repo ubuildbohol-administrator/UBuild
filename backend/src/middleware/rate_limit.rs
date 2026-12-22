@@ -44,16 +44,14 @@ impl RateLimiter {
 }
 
 /// The visitor's address. A forwarded address counts only when the SvelteKit server proves itself
-/// with the shared secret, or when the platform proxy is explicitly trusted.
+/// with the shared secret, or when it is in the header the platform proxy is known to set.
 pub fn client_ip(state: &AppState, headers: &HeaderMap, peer: IpAddr) -> IpAddr {
     let text = |name: &str| headers.get(name).and_then(|v| v.to_str().ok());
     let trusted_bff = text("x-ubuild-proxy-secret").is_some_and(|s| constant_time_eq(s, &state.config.proxy_secret));
     if trusted_bff && let Some(ip) = text("x-ubuild-client-ip").and_then(|v| v.parse().ok()) {
         return ip;
     }
-    if state.config.trust_forwarded_for
-        && let Some(ip) = text("x-forwarded-for").and_then(|v| v.rsplit(',').next()?.trim().parse().ok())
-    {
+    if let Some(ip) = state.config.client_ip_header.as_deref().and_then(text).and_then(|v| v.trim().parse().ok()) {
         return ip;
     }
     peer

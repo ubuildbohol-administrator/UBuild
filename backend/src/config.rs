@@ -17,8 +17,8 @@ pub struct Config {
     pub proxy_secret: String,
     /// Keys the hash used for view de-duplication.
     pub view_hash_secret: String,
-    /// Trust the last X-Forwarded-For hop. Enable only behind a platform proxy.
-    pub trust_forwarded_for: bool,
+    /// Header in which the platform's proxy puts the visitor's address. The proxy must overwrite copies sent by visitors.
+    pub client_ip_header: Option<String>,
 }
 
 fn required(key: &str) -> Result<String, String> {
@@ -47,7 +47,7 @@ impl Config {
             allowed_origins: required("ALLOWED_ORIGINS")?.split(',').map(|o| o.trim().to_owned()).collect(),
             proxy_secret: required("PROXY_SECRET")?,
             view_hash_secret: required("VIEW_HASH_SECRET")?,
-            trust_forwarded_for: or("TRUST_FORWARDED_FOR", false)?,
+            client_ip_header: env::var("CLIENT_IP_HEADER").ok().filter(|v| !v.is_empty()),
         };
         if config.proxy_secret.len() < 32 || config.view_hash_secret.len() < 32 {
             return Err("PROXY_SECRET and VIEW_HASH_SECRET must be at least 32 characters".into());

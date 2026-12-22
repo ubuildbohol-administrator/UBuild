@@ -33,7 +33,8 @@ Build `backend/Dockerfile`, health check path `/health/ready`. Variables are exp
   ([docs](https://supabase.com/docs/guides/database/connecting-to-postgres)), port 5432, with `?sslmode=require`.
 - `DB_MAX_CONNECTIONS` times the number of instances must stay below the pooler's limit.
 - `ALLOWED_ORIGINS`: the website's address, without a slash at the end. Uploads fail when this is wrong.
-- `TRUST_FORWARDED_FOR=true` only if the host's proxy appends the visitor's address to `X-Forwarded-For`. Check that first: the last entry is used.
+- `CLIENT_IP_HEADER`: the header in which the host's proxy puts the visitor's address, `x-real-ip` on
+  [Railway](https://station.railway.com/questions/which-header-should-i-rely-on-for-real-c-d78a6f96). Leave it empty if the host does not overwrite copies sent by visitors.
 - `PORT` is respected; [Railway](https://docs.railway.com/deployments/healthchecks) sets it for you.
 
 Run one instance to begin with. More are safe (the jobs take a database lock), but rate limits then count per instance and the cache of one can
