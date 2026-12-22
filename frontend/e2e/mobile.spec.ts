@@ -26,6 +26,19 @@ test('the upvote button is near the top of a project', async ({ page }) => {
 });
 test.describe('signed in', () => {
 	test.use({ storageState: as('admin') });
+	test('the You tab leads to every page of yours and back', async ({ page }) => {
+		await open(page, '/');
+		await page.getByRole('navigation', { name: 'Tabs' }).getByRole('link', { name: 'You' }).click();
+		for (const [row, address] of [['My projects', '/dashboard/projects'], ['Account and security', '/settings/account']] as const) {
+			await page.getByRole('link', { name: row }).click();
+			await expect(page).toHaveURL(address);
+			await page.getByRole('link', { name: 'You', exact: true }).first().click();
+			await expect(page).toHaveURL('/dashboard');
+		}
+		await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+		await page.getByRole('link', { name: 'See your public profile' }).click();
+		await expect(page).toHaveURL(/\/u\//);
+	});
 	test('dashboard and administration fit the screen', async ({ page }) => {
 		for (const path of ['/dashboard', '/dashboard/projects', '/settings', '/settings/account', '/admin', '/admin/users', '/admin/projects', '/admin/blog', '/admin/audit']) {
 			await page.goto(path);

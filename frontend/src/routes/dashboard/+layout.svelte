@@ -21,4 +21,4 @@
 </script>
 
 <svelte:head><meta name="robots" content="noindex" /></svelte:head>
-<SideNav title="Dashboard" {links}>{@render children()}</SideNav>
+<SideNav title="Dashboard" {links} tab>{@render children()}</SideNav>

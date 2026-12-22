@@ -13,4 +13,4 @@
 </script>
 
 <svelte:head><meta name="robots" content="noindex" /></svelte:head>
-<SideNav title="Settings" {links} back>{@render children()}</SideNav>
+<SideNav title="Settings" {links} back tab>{@render children()}</SideNav>

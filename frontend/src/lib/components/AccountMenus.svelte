@@ -27,7 +27,7 @@
 <Menu.Root>
 	<Menu.Trigger>
 		{#snippet child({ props })}
-			<button type="button" class="rounded-full" {...props}><Avatar person={me.person} class="size-9 text-xs" /><span class="sr-only">Your account</span></button>
+			<button type="button" class="rounded-full max-lg:hidden" {...props}><Avatar person={me.person} class="size-9 text-xs" /><span class="sr-only">Your account</span></button>
 		{/snippet}
 	</Menu.Trigger>
 	<Menu.Content align="end" collisionPadding={12} class="w-[min(21rem,calc(100vw-2rem))] rounded-xl p-2 shadow-xl">

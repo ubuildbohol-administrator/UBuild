@@ -3,6 +3,7 @@
 	import MyProjectRow from '#lib/components/MyProjectRow.svelte';
 	import NotificationItem from '#lib/components/NotificationItem.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import YouMenu from '#lib/components/YouMenu.svelte';
 	import { count } from '#lib/format.ts';
 
 	let { data } = $props();
@@ -18,7 +19,8 @@
 </script>
 
 <svelte:head><title>Dashboard | UBuild</title></svelte:head>
-<div class="space-y-8">
+<div class="lg:hidden"><h1 class="sr-only">You</h1><YouMenu me={data.me} projects={data.projects.length} /></div>
+<div class="space-y-8 max-lg:hidden">
 	<div class="flex flex-wrap items-center justify-between gap-3"><h1>Hello, {data.me.person.name.split(' ')[0]}</h1>{#if data.projects.length}<Button href="/submit">Submit a project</Button>{/if}</div>
 	{#if live.length}
 		<dl class="blocks grid-cols-2 sm:grid-cols-5">

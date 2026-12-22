@@ -53,7 +53,7 @@
 				<Button href="/dashboard" variant="ghost" class="aria-[current]:bg-card aria-[current]:shadow-lift hidden lg:inline-flex lg:max-xl:size-10 lg:max-xl:px-0" aria-current={current('/dashboard') && 'page'}><LayoutDashboard aria-hidden="true" /><span class="lg:max-xl:sr-only">Dashboard</span></Button>
 				<Account {me} {email} />
 			{:else}
-				<Button href="/sign-in" variant="ghost">Sign in</Button>
+				<Button href="/sign-in" variant="ghost" class="max-lg:hidden">Sign in</Button>
 				<Button href="/register" variant="ghost" class="bg-card hidden sm:inline-flex lg:hidden xl:inline-flex">Register</Button>
 			{/if}
 			<!-- A native disclosure, so the menu also works before scripts load. -->
@@ -64,7 +64,7 @@
 				<div class="bg-card absolute inset-x-3 top-full space-y-3 rounded-xl p-4 shadow-xl">
 					<div class="md:hidden">{@render search('search-mobile')}</div>
 					<nav class="grid" aria-label="Mobile">
-						{#each [...LINKS, ['/departments', 'Departments'], ['/submit', 'Submit a project'], ...(me ? [['/dashboard', 'Dashboard'], ['/settings', 'Settings']] : [['/register', 'Register']])] as [href, label] (href)}
+						{#each [...LINKS, ['/departments', 'Departments'], ...(me ? [] : [['/register', 'Register']])] as [href, label] (href)}
 							<a {href} aria-current={current(href!) && 'page'} class="hover:bg-muted aria-[current]:text-primary rounded-md px-3 py-2.5 font-semibold">{label}</a>
 						{/each}
 					</nav>

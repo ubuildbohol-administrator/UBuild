@@ -158,6 +158,12 @@ test('slow work shows that something is happening', async ({ page }) => {
 	await page.route('**/sign-in*', slowly);
 	await page.getByLabel('Email').fill('nobody@ubuild.test');
 	await page.getByLabel('Password').fill('not-the-password-1');
+	const show = page.getByRole('button', { name: 'Show password' });
+	await show.click();
+	await expect(page.getByLabel('Password')).toHaveAttribute('type', 'text');
+	await expect(page.getByLabel('Password')).toHaveValue('not-the-password-1');
+	await show.click();
+	await expect(page.getByLabel('Password')).toHaveAttribute('type', 'password');
 	await page.getByRole('button', { name: 'Sign in' }).click();
 	await expect(page.getByRole('button', { name: 'Signing in…' })).toHaveAttribute('aria-busy', 'true');
 	await expect(page.getByRole('alert')).toBeVisible();

@@ -13,6 +13,8 @@
 	let { data, children } = $props();
 	// Lets automated tests (and nothing else) know that scripts have taken over the page.
 	$effect(() => void (document.documentElement.dataset.ready = 'yes'));
+	/** Pages about the visitor. On phones they end like an app's screens do, without the site's footer; the You tab has its links. */
+	const own = $derived(/^\/(dashboard|settings|admin|submit|sign-in|register|forgot-password|reset-password)/.test(page.url.pathname));
 	const notice = $derived.by(() => {
 		const me = data.me;
 		if (!me) return null;
@@ -34,7 +36,7 @@
 		</div>
 	{/if}
 	<main id="main" class="relative flex-1" tabindex="-1"><SlowPage>{@render children()}</SlowPage></main>
-	<footer class="mt-20">
+	<footer class="mt-20 {own ? 'max-lg:hidden' : ''}">
 		<div class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-5 py-10 text-sm">
 			<div>
 				<Logo />

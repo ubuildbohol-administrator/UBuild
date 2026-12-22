@@ -1,12 +1,13 @@
 <script lang="ts">
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import { navigating, page } from '$app/state';
 	import type { Snippet } from 'svelte';
 	import SlowPage from './SlowPage.svelte';
 
-	/** Section navigation: a column on desktop, a scrolling row on phones. `title` names it for screen readers. */
-	type Props = { title: string; links: { href: string; label: string; icon: typeof ArrowLeft; count?: number }[]; back?: boolean; children: Snippet };
-	let { title, links, back = false, children }: Props = $props();
+	/** Section navigation: a column on desktop. On phones a scrolling row or, with `tab`, only the way back: the You tab already lists these pages. `title` names it for screen readers. */
+	type Props = { title: string; links: { href: string; label: string; icon: typeof ArrowLeft; count?: number }[]; back?: boolean; tab?: boolean; children: Snippet };
+	let { title, links, back = false, tab = false, children }: Props = $props();
 	// The longest matching address wins, so /admin does not light up on /admin/users.
 	const path = $derived((navigating.to?.url ?? page.url).pathname);
 	let nav: HTMLElement;
@@ -19,7 +20,8 @@
 </script>
 
 <div class="wrap grid gap-x-10 gap-y-6 py-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:py-8">
-	<div class="space-y-3 lg:sticky lg:top-22 lg:self-start">
+	{#if tab && path !== '/dashboard'}<a href="/dashboard" class="text-primary -mb-2 -ml-1.5 flex h-10 items-center gap-0.5 justify-self-start pr-3 text-base font-semibold lg:hidden"><ChevronLeft class="size-6" aria-hidden="true" />You</a>{/if}
+	<div class="space-y-3 lg:sticky lg:top-22 lg:self-start {tab ? 'max-lg:hidden' : ''}">
 		{#if back}<a href="/dashboard" class="bg-primary/10 text-primary hover:bg-primary/15 inline-flex h-10 items-center gap-2 rounded-full pr-5 pl-4 text-sm font-semibold transition-colors"><ArrowLeft class="size-4" aria-hidden="true" />Back to dashboard</a>{/if}
 		<nav bind:this={nav} aria-label={title} class="-mx-4 overflow-x-auto px-4 py-1 lg:mx-0 lg:overflow-visible lg:p-0">
 			<ul class="flex gap-1 lg:flex-col">

@@ -3,6 +3,7 @@
 	import { submit } from '#lib/form.ts';
 	import AuthCard from '#lib/components/AuthCard.svelte';
 	import Field from '#lib/components/Field.svelte';
+	import PasswordInput from '#lib/components/PasswordInput.svelte';
 	import IdentityFields from '#lib/components/IdentityFields.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import type { FormResult } from '#lib/form.ts';
@@ -17,13 +18,13 @@
 {#if form?.success}
 	<AuthCard title="Almost done" text={form.message}><Button href="/sign-in">Go to sign in</Button></AuthCard>
 {:else}
-	<AuthCard wide title="Create your account" text="For students and alumni of the University of Bohol. We check every affiliation before an account can publish or vote." message={form?.message}>
+	<AuthCard title="Create your account" text="For students and alumni of the University of Bohol. We check every affiliation before an account can publish or vote." message={form?.message}>
 		<form method="POST" class="space-y-6" use:enhance={submit({ busy: (b) => (busy = b), quiet: true })}>
 			<IdentityFields values={form?.values ?? {}} {errors} departments={data.departments} />
 			<div class="grid gap-4 border-t pt-6 sm:grid-cols-2">
 				<Field id="email" label="Email" error={errors.email} class="sm:col-span-2">{#snippet children(c)}<input {...c} name="email" type="email" autocomplete="email" required class="field-input" defaultValue={form?.values?.email ?? ''} />{/snippet}</Field>
-				<Field id="password" label="Password" hint="At least 10 characters, with letters and numbers." error={errors.password}>{#snippet children(c)}<input {...c} name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="72" class="field-input" />{/snippet}</Field>
-				<Field id="confirm" label="Repeat password" error={errors.confirm}>{#snippet children(c)}<input {...c} name="confirm" type="password" autocomplete="new-password" required class="field-input" />{/snippet}</Field>
+				<Field id="password" label="Password" hint="At least 10 characters, with letters and numbers." error={errors.password}>{#snippet children(c)}<PasswordInput {...c} name="password" autocomplete="new-password" required minlength={10} maxlength={72} />{/snippet}</Field>
+				<Field id="confirm" label="Repeat password" error={errors.confirm}>{#snippet children(c)}<PasswordInput {...c} name="confirm" autocomplete="new-password" required />{/snippet}</Field>
 			</div>
 			<div>
 				<label class="flex items-start gap-2.5 text-sm">

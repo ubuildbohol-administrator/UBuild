@@ -9,6 +9,7 @@
 	import CodeField from '#lib/components/CodeField.svelte';
 	import ConfirmForm from '#lib/components/ConfirmForm.svelte';
 	import Field from '#lib/components/Field.svelte';
+	import PasswordInput from '#lib/components/PasswordInput.svelte';
 	import NewPasswordFields from '#lib/components/NewPasswordFields.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { device } from '#lib/device.ts';
@@ -36,7 +37,7 @@
 	</div>
 {/snippet}
 {#snippet current()}
-	<Field id="current" label="Current password" error={errors.current}>{#snippet children(c)}<input {...c} name="current" type="password" autocomplete="current-password" required class="field-input" />{/snippet}</Field>
+	<Field id="current" label="Current password" error={errors.current}>{#snippet children(c)}<PasswordInput {...c} name="current" autocomplete="current-password" required />{/snippet}</Field>
 {/snippet}
 
 <svelte:head><title>Account and security | UBuild</title></svelte:head>
