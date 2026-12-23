@@ -42,6 +42,11 @@ async fn a_project_goes_from_draft_to_published_and_back_through_review() {
     // Fix, resubmit, approve.
     app.put(&format!("{p}/draft"), owner, app.draft_body("Solar Dryer <x>", "CPE").await).await.done();
     app.post(&format!("{p}/submission"), owner, Value::Null).await.done();
+    // The team hears about it once, however often it was sent; the owner does not.
+    let told = "select count(*) from notifications where kind = 'submission' and project_id = $1 and user_id = ";
+    let to = |who: Uuid| sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(format!("{told}'{who}'"))).bind(id);
+    assert_eq!(to(moderator).fetch_one(&app.admin).await.unwrap(), 1);
+    assert_eq!(to(owner).fetch_one(&app.admin).await.unwrap(), 0);
     app.post(&verdict, moderator, json!({ "approve": true })).await.done();
     app.post(&verdict, moderator, json!({ "approve": true })).await.expect(409, "not_under_review");
     let slug = app.get(&format!("{p}/draft"), owner).await.data()["slug"].as_str().unwrap().to_owned();

@@ -40,7 +40,7 @@ test.describe('signed in', () => {
 		await expect(page).toHaveURL(/\/u\//);
 	});
 	test('dashboard and administration fit the screen', async ({ page }) => {
-		for (const path of ['/dashboard', '/dashboard/projects', '/settings', '/settings/account', '/admin', '/admin/users', '/admin/projects', '/admin/blog', '/admin/audit']) {
+		for (const path of ['/dashboard', '/dashboard/projects', '/settings', '/settings/account', '/admin', '/admin/users', '/admin/review', '/admin/projects', '/admin/blog', '/admin/audit']) {
 			await page.goto(path);
 			expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0);
 		}

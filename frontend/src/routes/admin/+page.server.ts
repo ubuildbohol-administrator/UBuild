@@ -1,8 +1,6 @@
-import { call, get, refuse } from '#lib/server/api.ts';
-import type { AdminOverview } from '#lib/types.ts';
-import type { Actions, PageServerLoad } from './$types';
+import { call, refuse } from '#lib/server/api.ts';
+import type { Actions } from './$types';
 
-export const load: PageServerLoad = async (event) => ({ overview: await get<AdminOverview>(event, '/admin/overview') });
 export const actions: Actions = {
 	archive: async (event) => {
 		const result = await call<number>(event, 'POST', '/admin/leaderboard/archive');

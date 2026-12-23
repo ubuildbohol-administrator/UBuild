@@ -22,11 +22,12 @@
 	// Follows the last answer from the server; Cancel closes it until the next one.
 	let asking = $derived(!!((raw && 'codeSent' in raw) || errors.code));
 	const others = $derived(data.sessions.filter((s) => !s.current));
-	const GROUPS = [
+	const GROUPS = $derived([
 		{ label: 'Your projects', text: 'Approvals, requested changes and weekly places', kinds: ['project_approved', 'project_rejected', 'leaderboard'] },
 		{ label: 'Comments and reviews', text: 'Including replies to you', kinds: ['comment', 'reply', 'review'] },
-		{ label: 'Teams', text: 'Invitations, and answers to yours', kinds: ['invitation', 'invitation_accepted'] }
-	];
+		{ label: 'Teams', text: 'Invitations, and answers to yours', kinds: ['invitation', 'invitation_accepted'] },
+		...(data.me.role === 'member' ? [] : [{ label: 'Administration', text: 'Projects that arrive for review', kinds: ['submission'] }])
+	]);
 </script>
 
 {#snippet row(Icon: typeof Monitor | null, title: string, text: string, action?: Snippet)}

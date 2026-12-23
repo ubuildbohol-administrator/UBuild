@@ -10,7 +10,7 @@ export const load: PageServerLoad = async (event) => {
 const verdict = (approve: boolean) => async (event: Parameters<Actions[string]>[0]) => {
 	const note = text(await event.request.formData(), 'note');
 	const result = await act(event, 'POST', `/admin/projects/${encodeURIComponent(event.params.id)}/verdict`, { approve, note });
-	if ('success' in result) redirect(303, '/admin/projects');
+	if ('success' in result) redirect(303, '/admin/review');
 	return result;
 };
 export const actions: Actions = { approve: verdict(true), reject: verdict(false) };

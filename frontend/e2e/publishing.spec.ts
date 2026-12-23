@@ -107,7 +107,7 @@ test('the moderator asks for changes, Dan fixes them, the moderator approves', a
 	await open(dan, draft);
 	await submit();
 
-	await open(mod, '/admin/projects');
+	await open(mod, '/admin/review');
 	await mod.getByRole('link', { name: TITLE }).click();
 	await expect(mod.getByRole('button', { name: 'Play video' })).toBeVisible();
 	await expect(mod.locator('.prose script')).toHaveCount(0);
@@ -117,7 +117,7 @@ test('the moderator asks for changes, Dan fixes them, the moderator approves', a
 	await mod.getByRole('button', { name: 'Request changes' }).click();
 	await mod.getByLabel('What needs to change?').fill('Say how you calibrated the probe.');
 	await mod.getByRole('button', { name: 'Send back' }).click();
-	await expect(mod).toHaveURL('/admin/projects');
+	await expect(mod).toHaveURL('/admin/review');
 
 	await open(dan, draft);
 	await expect(dan.getByText('Say how you calibrated the probe.')).toBeVisible();
@@ -126,10 +126,11 @@ test('the moderator asks for changes, Dan fixes them, the moderator approves', a
 	await expect(dan.getByText('Draft saved.')).toBeVisible();
 	await submit();
 
-	await open(mod, '/admin/projects');
-	await mod.getByRole('link', { name: TITLE }).click();
+	// The moderator still has the review page open: the project pops up and joins the list by itself.
+	await expect(mod.getByRole('region', { name: 'Messages' }).getByText(`${TITLE} is waiting for review.`)).toBeVisible();
+	await mod.getByRole('main').getByRole('link', { name: TITLE }).click();
 	await mod.getByRole('button', { name: 'Approve and publish' }).click();
-	await expect(mod).toHaveURL('/admin/projects');
+	await expect(mod).toHaveURL('/admin/review');
 });
 
 test('the published page shows everything, and the gallery works from the keyboard', async ({ page }) => {

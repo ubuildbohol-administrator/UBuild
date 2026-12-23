@@ -13,6 +13,8 @@
 				return [`${title} was approved and is now public.`, project ?? '/dashboard/projects'];
 			case 'project_rejected':
 				return [`${title} needs changes before it can be published.`, item.project_id ? `/dashboard/projects/${item.project_id}` : '/dashboard/projects'];
+			case 'submission':
+				return [`${title} is waiting for review.`, item.project_id ? `/admin/projects/${item.project_id}` : '/admin/review'];
 			case 'comment':
 				return [`${who} commented on ${title}.`, `${project ?? '/dashboard/projects'}#comments`];
 			case 'reply':

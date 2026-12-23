@@ -14,7 +14,7 @@ use crate::{
     validation::{self, Checker},
 };
 
-pub const NOTIFICATION_KINDS: [&str; 9] = [
+pub const NOTIFICATION_KINDS: [&str; 10] = [
     "project_approved",
     "project_rejected",
     "comment",
@@ -24,6 +24,7 @@ pub const NOTIFICATION_KINDS: [&str; 9] = [
     "invitation_accepted",
     "leaderboard",
     "verification",
+    "submission",
 ];
 
 #[utoipa::path(get, path = "/v1/me", tag = "me", security(("bearer" = [])), responses((status = 200, body = Data<Me>), (status = 401, body = ErrorResponse)))]

@@ -1,7 +1,9 @@
 <script lang="ts">
 	import Bell from '@lucide/svelte/icons/bell';
 	import { PUBLIC_SUPABASE_PUBLISHABLE_KEY, PUBLIC_SUPABASE_URL } from '$app/env/public';
+	import { invalidate } from '$app/navigation';
 	import { messageOf, request } from '#lib/client.ts';
+	import { toast } from '#lib/toast.svelte.ts';
 	import type { Me, Notification } from '#lib/types.ts';
 	import NotificationItem from './NotificationItem.svelte';
 	import SkeletonLoader from './SkeletonLoader.svelte';
@@ -54,9 +56,13 @@
 			await client.setAuth();
 			client
 				.channel(`user:${id}`, { config: { private: true } })
-				.on('broadcast', { event: 'notification' }, () => {
+				.on('broadcast', { event: 'notification' }, async ({ payload }) => {
 					unread++;
-					if (open) load();
+					if (open || payload.kind === 'submission') await load();
+					const item = payload.kind === 'submission' && items?.find((n) => n.id === payload.id);
+					if (!item) return;
+					toast(`${item.title} is waiting for review.`, 'success', `/admin/projects/${item.project_id}`);
+					invalidate('ubuild:queue'); // the open administration page shows it too
 				})
 				.subscribe();
 		})().catch(() => {}); // without the live channel the count updates on the next page

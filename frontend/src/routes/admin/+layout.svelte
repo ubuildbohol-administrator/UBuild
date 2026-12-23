@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Building2 from '@lucide/svelte/icons/building-2';
+	import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
 	import Flag from '@lucide/svelte/icons/flag';
 	import FolderOpen from '@lucide/svelte/icons/folder-open';
 	import House from '@lucide/svelte/icons/house';
@@ -15,6 +16,7 @@
 	const admin = $derived(data.me.role === 'administrator');
 	const links = $derived([
 		{ href: '/admin', label: 'Overview', icon: House },
+		{ href: '/admin/review', label: 'Review', icon: ClipboardCheck, count: data.overview.pending_projects },
 		{ href: '/admin/projects', label: 'Projects', icon: FolderOpen },
 		{ href: '/admin/content', label: 'Comments and reviews', icon: MessageSquare },
 		{ href: '/admin/reports', label: 'Reports', icon: Flag },
