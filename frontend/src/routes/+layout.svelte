@@ -2,6 +2,8 @@
 	import '../app.css';
 	import { PUBLIC_API_URL } from '$app/env/public';
 	import { navigating, page } from '$app/state';
+	import { look } from '#lib/look.svelte.ts';
+	import type { Season } from '#lib/seasons.ts';
 	import AskDialog from '#lib/components/AskDialog.svelte';
 	import InstallApp from '#lib/components/InstallApp.svelte';
 	import Logo from '#lib/components/Logo.svelte';
@@ -14,8 +16,9 @@
 	let { data, children } = $props();
 	// Lets automated tests (and nothing else) know that scripts have taken over the page.
 	$effect(() => void (document.documentElement.dataset.ready = 'yes'));
+	const season = $derived(look.chosen ?? (page.data.season as Season | undefined) ?? 'none');
 	// The server writes this into the page; it changes here only when an administrator picks another theme.
-	$effect(() => void (document.documentElement.dataset.season = data.season));
+	$effect(() => void (document.documentElement.dataset.season = season));
 	let still = $state(false);
 	$effect(() => void (still = localStorage.getItem('still') === 'yes'));
 	/** The falling pieces, once this page has loaded and is idle. Nothing for people who asked for less motion or less data, or on weak devices. */
@@ -69,7 +72,7 @@
 				<a class="hover:underline" href="/privacy">Privacy</a>
 			</nav>
 			<div class="flex items-center gap-3">
-				{#if data.season !== 'none'}<button type="button" class="hover:underline motion-reduce:hidden" onclick={stir}>{still ? 'Show falling decorations' : 'Stop falling decorations'}</button>{/if}
+				{#if season !== 'none'}<button type="button" class="hover:underline motion-reduce:hidden" onclick={stir}>{still ? 'Show falling decorations' : 'Stop falling decorations'}</button>{/if}
 				<ThemeToggle />
 			</div>
 		</div>
@@ -77,7 +80,7 @@
 </div>
 <TabBar signedIn={!!data.me} />
 <InstallApp />
-{#if data.season !== 'none' && !still}{#key data.season}{#await falling() then Falling}{#if Falling}<Falling />{/if}{/await}{/key}{/if}
+{#if season !== 'none' && !still}{#key season}{#await falling() then Falling}{#if Falling}<Falling />{/if}{/await}{/key}{/if}
 <AskDialog />
 <Toasts />
 <svelte:head>

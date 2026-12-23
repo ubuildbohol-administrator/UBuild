@@ -37,6 +37,10 @@ Measured on 23 December 2026, home page, phone profile, three runs each: 98 to 9
 Christmas (2 KB more). Scrolling Discover with a processor four times slower ran at 145 to 160 frames a second without it and 118 to 128 with
 it, and no task blocked the page for more than 50 ms. The falling pieces are fetched only after the page has loaded.
 
+The borders around profile pictures came later that day, one file of 1 to 2 KB per theme. Discover on the same slowed phone profile, three
+runs each while the computer was busier: 57, 68 and 91 frames a second with no theme, 71, 72 and 93 with the borders alone, and 57, 55 and 69
+with borders and snow. Choosing a theme changes the page about 20 ms after the click, whatever the connection.
+
 ## API
 
 k6, no pauses between requests, against 3,000 projects, 99,000 votes, 24,000 comments and 9,000 reviews. "Clients" are far busier than

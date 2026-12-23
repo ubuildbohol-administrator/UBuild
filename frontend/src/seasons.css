@@ -1,5 +1,5 @@
-/* Looks an administrator can give the whole site. app.css holds the usual one; these replace its colours and add a hat and
-   falling pieces. The attribute also works on part of a page, which is how the theme picker shows each one.
+/* Looks an administrator can give the whole site. app.css holds the usual one; these replace its colours and add a frame
+   around profile pictures and falling pieces. The attribute also works on part of a page, which is how the theme picker shows each one.
    It is written twice to win over :root in app.css. */
 [data-season='christmas'][data-season] {
 	--background: light-dark(#eff5f1, #0b1713);
@@ -11,9 +11,10 @@
 	--primary-foreground: light-dark(#ffffff, #06210f);
 	--block: light-dark(#b3202c, #b3202c);
 	--border: light-dark(#d8e5dd, #28453a);
-	--hat: url('/seasons/christmas-hat.svg');
-	--hat-turn: 12deg;
-	--hat-size: .94;
+	--frame: url('/seasons/christmas.svg');
+	--ceo-ring: none;
+	--fit: 0.86;
+	--ceo-rim: var(--gold);
 	--bit: url('/seasons/flake.svg');
 	--bit-a: light-dark(#8fb3c9, #dcebf5);
 	--bit-b: light-dark(#a9c4b4, #b9d3e2);
@@ -29,9 +30,10 @@
 	--primary-foreground: light-dark(#ffffff, #231a02);
 	--block: light-dark(#1b2a78, #2b3f9e);
 	--border: light-dark(#dfe3f2, #2a3459);
-	--hat: url('/seasons/new_year-hat.svg');
-	--hat-turn: 0deg;
-	--hat-size: .7;
+	--frame: url('/seasons/new_year.svg');
+	--ceo-ring: none;
+	--fit: 0.86;
+	--ceo-rim: var(--gold);
 	--bit: none;
 	--bit-a: #f2b632;
 	--bit-b: light-dark(#1f3fae, #7f95ee);
@@ -47,9 +49,10 @@
 	--primary-foreground: light-dark(#ffffff, #3a0518);
 	--block: light-dark(#b8265a, #b8265a);
 	--border: light-dark(#f0dae1, #4a2a3a);
-	--hat: url('/seasons/valentines-hat.svg');
-	--hat-turn: 0deg;
-	--hat-size: .92;
+	--frame: url('/seasons/valentines.svg');
+	--ceo-ring: none;
+	--fit: 0.86;
+	--ceo-rim: var(--gold);
 	--bit: url('/seasons/heart.svg');
 	--bit-a: #e0315f;
 	--bit-b: #f08aa8;
@@ -65,9 +68,10 @@
 	--primary-foreground: light-dark(#ffffff, #241b03);
 	--block: light-dark(#1b2a63, #2c3f8c);
 	--border: light-dark(#e4dfce, #333a54);
-	--hat: url('/seasons/graduation-hat.svg');
-	--hat-turn: -6deg;
-	--hat-size: 1.05;
+	--frame: url('/seasons/graduation.svg');
+	--ceo-ring: none;
+	--fit: 0.86;
+	--ceo-rim: var(--gold);
 	--bit: none;
 	--bit-a: #f2b632;
 	--bit-b: light-dark(#1b2a63, #8fa2ea);
@@ -83,9 +87,10 @@
 	--primary-foreground: light-dark(#ffffff, #331402);
 	--block: light-dark(#0b6b6b, #0f7272);
 	--border: light-dark(#f0dfc2, #4a3720);
-	--hat: url('/seasons/fiesta-hat.svg');
-	--hat-turn: 0deg;
-	--hat-size: 1.1;
+	--frame: url('/seasons/fiesta.svg');
+	--ceo-ring: none;
+	--fit: 0.86;
+	--ceo-rim: var(--gold);
 	--bit: none;
 	--bit-a: #d8432b;
 	--bit-b: #f2b632;
@@ -101,9 +106,10 @@
 	--primary-foreground: light-dark(#ffffff, #2e1400);
 	--block: light-dark(#41275c, #573679);
 	--border: light-dark(#e6dace, #413350);
-	--hat: url('/seasons/halloween-hat.svg');
-	--hat-turn: 8deg;
-	--hat-size: 1;
+	--frame: url('/seasons/halloween.svg');
+	--ceo-ring: none;
+	--fit: 0.86;
+	--ceo-rim: var(--gold);
 	--bit: url('/seasons/bat.svg');
 	--bit-a: light-dark(#41275c, #8d6bb0);
 	--bit-b: #e8781e;
@@ -117,15 +123,47 @@
 	--accent-foreground: var(--foreground);
 	--ring: var(--primary);
 }
-/* Sits on top of a profile picture. A picture from the server, so pages without a season never load one. */
-.hat::after {
+/* The season's frame around a profile picture: a border with a hat resting on it. The drawing is twice as wide as the picture and leaves
+   its middle empty, so the face stays clear at every size. It comes from the server, so pages without a season never load one. */
+.framed::after {
 	content: '';
 	position: absolute;
-	left: 50%;
-	bottom: 74%;
-	width: calc(var(--hat-size, 1) * 82%);
-	aspect-ratio: 100 / 80;
-	background: var(--hat, none) center / contain no-repeat;
-	transform: translateX(-50%) rotate(var(--hat-turn, 0deg));
+	inset: -50%;
+	background: var(--frame, none) center / contain no-repeat;
 	pointer-events: none;
+}
+/* The picture gives up a little of its own room, so the border takes none from the words beside it. */
+.framed {
+	scale: var(--fit, 1);
+}
+/* The CEO's ring is gold in every season. With a frame it lies between the picture and the frame. */
+.framed.ceo {
+	box-shadow: var(--ceo-ring, 0 0 0 2px var(--card), 0 0 0 4px var(--gold));
+	isolation: isolate;
+}
+.framed.ceo::before {
+	content: '';
+	position: absolute;
+	inset: -4%;
+	z-index: -1;
+	border-radius: 50%;
+	background: var(--ceo-rim, none);
+}
+.framed.ceo::after {
+	inset: -58%;
+}
+/* Choosing a theme: the new look opens like a circle from the button that was pressed. */
+.dressing::view-transition-old(root) {
+	animation: none;
+}
+.dressing::view-transition-new(root) {
+	animation: dress 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes dress {
+	from {
+		clip-path: circle(0 at var(--dress-x) var(--dress-y));
+	}
+	to {
+		clip-path: circle(var(--dress-r) at var(--dress-x) var(--dress-y));
+	}
 }

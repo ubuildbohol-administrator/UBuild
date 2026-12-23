@@ -411,8 +411,22 @@ test('an administrator dresses up the site for everyone', async ({ browser }) =>
 	const html = (page: Page) => page.locator('html');
 	try {
 		await open(admin, '/admin/themes');
+		// When saving fails, the look that was there comes back.
+		await admin.route('**/admin/themes*', (route) => (route.request().method() === 'POST' ? route.abort() : route.continue()));
 		await admin.getByRole('button', { name: 'Use Christmas' }).click();
+		await expect(admin.getByText('The theme could not be changed')).toBeVisible();
+		await expect(html(admin)).toHaveAttribute('data-season', 'none');
+		await admin.unroute('**/admin/themes*');
+		// The new look is there while it is still being saved.
+		await admin.route('**/admin/themes*', async (route) => {
+			if (route.request().method() === 'POST') await new Promise((done) => setTimeout(done, 1500));
+			await route.continue();
+		});
+		await admin.getByRole('button', { name: 'Use Christmas' }).click();
+		await expect(admin.getByText('Saving')).toBeVisible();
 		await expect(html(admin)).toHaveAttribute('data-season', 'christmas');
+		await expect(admin.getByText('Christmas is on for everyone.')).toBeVisible();
+		await admin.unroute('**/admin/themes*');
 		await open(visitor, '/');
 		await expect(html(visitor)).toHaveAttribute('data-season', 'christmas');
 		await expect(visitor.locator('.sky span').first()).toBeAttached();
@@ -424,9 +438,13 @@ test('an administrator dresses up the site for everyone', async ({ browser }) =>
 		await visitor.waitForTimeout(2000);
 		await expect(visitor.locator('.sky')).toHaveCount(0);
 	} finally {
+		await admin.unroute('**/admin/themes*');
 		await open(admin, '/admin/themes');
-		await admin.getByRole('button', { name: 'Use UBuild' }).click();
+		// Missing when the test failed before it changed anything; waiting for it would hide that failure.
+		const back = admin.getByRole('button', { name: 'Use UBuild' });
+		if (await back.isVisible()) await back.click();
 		await expect(html(admin)).toHaveAttribute('data-season', 'none');
+		await expect(admin.getByText('In use')).toBeVisible();
 	}
 	await admin.context().close();
 	await visitor.context().close();

@@ -9,7 +9,10 @@
 }
 :root,
 [data-season='none'] {
-	--hat: none;
+	--frame: none;
+	--ceo-ring: initial;
+	--ceo-rim: none;
+	--fit: 1;
 	--background: light-dark(#f1f3f8, #0c111d);
 	--foreground: light-dark(#131a2c, #e7ebf4);
 	--card: light-dark(#ffffff, #161e31);

@@ -33,7 +33,7 @@
 		{/snippet}
 	</Menu.Trigger>
 	<Menu.Content align="end" class="w-[min(21rem,calc(100vw-2rem))] rounded-xl p-2 shadow-xl">
-		<Menu.Item class="mb-2 cursor-pointer gap-3.5 rounded-lg p-2">
+		<Menu.Item class="mb-2 cursor-pointer gap-3.5 rounded-lg p-2 pt-4">
 			{#snippet child({ props })}
 				<a href="/u/{me.person.handle}" {...props}>
 					<Avatar person={me.person} class="size-14 text-base" />
