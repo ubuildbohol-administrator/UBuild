@@ -1768,7 +1768,6 @@ export interface components {
                 /** Format: date */
                 started_on?: string | null;
                 tags: components["schemas"]["Tag"][];
-                team: components["schemas"]["Contributor"][];
                 /** Format: date-time */
                 updated_at: string;
                 /** Format: int32 */
@@ -1878,6 +1877,8 @@ export interface components {
                 review_count: number;
                 short_description: string;
                 slug: string;
+                /** @description Everyone on the project, its owner first. */
+                team: components["schemas"]["Contributor"][];
                 /** Format: int64 */
                 team_size: number;
                 title: string;
@@ -2438,6 +2439,8 @@ export interface components {
                 review_count: number;
                 short_description: string;
                 slug: string;
+                /** @description Everyone on the project, its owner first. */
+                team: components["schemas"]["Contributor"][];
                 /** Format: int64 */
                 team_size: number;
                 title: string;
@@ -2608,6 +2611,8 @@ export interface components {
             review_count: number;
             short_description: string;
             slug: string;
+            /** @description Everyone on the project, its owner first. */
+            team: components["schemas"]["Contributor"][];
             /** Format: int64 */
             team_size: number;
             title: string;
@@ -2629,7 +2634,6 @@ export interface components {
             /** Format: date */
             started_on?: string | null;
             tags: components["schemas"]["Tag"][];
-            team: components["schemas"]["Contributor"][];
             /** Format: date-time */
             updated_at: string;
             /** Format: int32 */

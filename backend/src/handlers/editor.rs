@@ -170,6 +170,8 @@ pub async fn submit(State(state): State<AppState>, viewer: Viewer, Path(id): Pat
     let mut tx = state.db.begin(Some(viewer.participant()?)).await?;
     exec!(tx, "select app.submit_project($1)", id)?;
     tx.commit().await?;
+    // The main administrator's project is online now.
+    state.cache.clear();
     Ok(done())
 }
 

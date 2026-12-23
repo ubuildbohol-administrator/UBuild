@@ -2,6 +2,7 @@
 	import Star from '@lucide/svelte/icons/star';
 	import { count, plural } from '#lib/format.ts';
 	import type { RankedProject } from '#lib/types.ts';
+	import Collab from './Collab.svelte';
 	import DepartmentBadge from './DepartmentBadge.svelte';
 	import PersonName from './PersonName.svelte';
 	import ProjectTile from './ProjectTile.svelte';
@@ -17,10 +18,11 @@
 	<div class="min-w-0 flex-1">
 		<a href="/projects/{project.slug}" class="block truncate text-base font-semibold after:absolute after:inset-0 group-hover:underline">{project.title}</a>
 		<p class="text-muted-foreground truncate text-sm">{project.short_description}</p>
-		<p class="text-muted-foreground relative z-10 mt-1 flex w-fit max-w-full items-center gap-2 text-sm">
+		<div class="text-muted-foreground relative z-10 mt-1 flex w-fit max-w-full items-center gap-2 text-sm">
 			<DepartmentBadge department={project.department} />
 			<PersonName person={project.creator} />
-		</p>
+			<Collab team={project.team} title={project.title} class="text-foreground" />
+		</div>
 	</div>
 	<p class="num shrink-0 text-right leading-tight">
 		{#if rated}

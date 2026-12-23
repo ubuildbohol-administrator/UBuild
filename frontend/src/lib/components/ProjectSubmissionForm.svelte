@@ -116,7 +116,9 @@
 			// A rejected version reopens on the first save; nothing may have changed since.
 			if (editor.version.state === 'rejected') await request('POST', `/projects/${editor.id}/revision`);
 			await request('POST', `/projects/${editor.id}/submission`);
-			toast('Sent for review. We will notify you.');
+			// The main administrator's projects skip the review.
+			const { data } = await request<ProjectEditor>('GET', `/projects/${editor.id}/draft`);
+			toast(data.version.state === 'approved' ? 'Published. It is online now.' : 'Sent for review. We will notify you.');
 			await refreshAll();
 			await goto(`/dashboard/projects/${editor.id}`);
 		} catch (error) {
@@ -184,7 +186,7 @@
 			{/if}
 		{:else}
 			{#if missing.length}<Note tone="warning">Still needed: {missing.join(', ')}.</Note>
-			{:else}<p>Everything we need is here. A moderator checks each project before it goes public, usually for completeness and appropriate content.</p>{/if}
+			{:else}<p>Everything we need is here. {me.owner ? 'You are the main administrator, so it goes online right away.' : 'A moderator checks each project before it goes public, usually for completeness and appropriate content.'}</p>{/if}
 			<ul class="list-disc space-y-1 pl-5">
 				{#if logo || ask.logoFirst}<li>{logo ? 'A logo' : images.length ? 'No logo. Your cover image is shown instead.' : 'No logo. Your department icon is shown instead.'}</li>{/if}
 				<li>{images.length ? `${images.length} of 5 images` : 'No images. Projects with pictures are easier to understand.'}</li>
@@ -193,7 +195,7 @@
 			{#if me.verification_status !== 'verified'}<Note tone="warning">You can submit once your university affiliation is verified. Your draft is saved.</Note>
 			{:else if !editor.is_owner}<p class="text-muted-foreground">Only the project owner can send it for review.</p>{/if}
 			<div class="flex flex-wrap gap-2">
-				<Button onclick={send} aria-busy={busy} disabled={busy || missing.length > 0 || !editor.is_owner || me.verification_status !== 'verified'}>Submit for review</Button>
+				<Button onclick={send} aria-busy={busy} disabled={busy || missing.length > 0 || !editor.is_owner || me.verification_status !== 'verified'}>{me.owner ? 'Publish now' : 'Submit for review'}</Button>
 				<Button variant="outline" href="/dashboard/projects/{editor.id}/preview">Preview first</Button>
 			</div>
 		{/if}

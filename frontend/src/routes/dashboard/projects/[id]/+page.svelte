@@ -65,7 +65,7 @@
 		<Note tone="error"><p class="font-semibold">Changes requested</p><p class="mt-1 whitespace-pre-line">{version.rejection_reason}</p></Note>
 	{:else if version.state === 'approved' && editor.can_edit && editor.state === 'published'}
 		<div class="panel flex flex-wrap items-center justify-between gap-3 p-4">
-			<div><p class="font-semibold">This version is live</p><p class="text-muted-foreground text-sm">Edits go to a new version. It replaces this one after a moderator approves it.</p></div>
+			<div><p class="font-semibold">This version is live</p><p class="text-muted-foreground text-sm">Edits go to a new version. {data.me.owner ? 'It replaces this one when you publish it.' : 'It replaces this one after a moderator approves it.'}</p></div>
 			<form method="POST" action="?/revise" use:enhance={submit()}><Button type="submit">Edit project</Button></form>
 		</div>
 	{/if}

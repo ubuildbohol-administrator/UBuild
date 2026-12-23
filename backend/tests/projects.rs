@@ -265,3 +265,43 @@ async fn related_projects_are_published_ones_only() {
     assert_eq!(app.count(leaked, shown).await, 0);
     assert_eq!(app.count(listed, hidden).await, 0, "nothing is related to a hidden project");
 }
+
+#[tokio::test]
+async fn the_main_administrator_publishes_without_a_review() {
+    let app = app().await;
+    let (owner, admin, partner) = (app.owner().await, app.staff("administrator").await, app.verified("CS").await);
+    let word = format!("direct{}", Uuid::new_v4().simple());
+    let id = app.draft(owner, &word).await;
+    let p = format!("/v1/projects/{id}");
+    let handle: String = sqlx::query_scalar("select handle from profiles where id = $1").bind(partner).fetch_one(&app.admin).await.unwrap();
+    app.post(&format!("{p}/members"), owner, json!({ "handle": handle, "role_title": "Firmware", "can_edit": false })).await.done();
+    sqlx::query("update project_members set status = 'accepted', responded_at = now() where project_id = $1")
+        .bind(id)
+        .execute(&app.admin)
+        .await
+        .unwrap();
+    app.post(&format!("{p}/submission"), owner, Value::Null).await.done();
+    let slug: String =
+        sqlx::query_scalar("select slug from projects where id = $1 and state = 'published'").bind(id).fetch_one(&app.admin).await.unwrap();
+
+    // Online at once, with the team on it and nobody asked to look at it. The audit log still has it.
+    let page = app.get(&format!("/v1/projects/{slug}"), None).await.data();
+    assert_eq!(page["team"][0]["person"]["id"], json!(owner));
+    assert_eq!(page["team"][1]["role_title"], "Firmware");
+    assert_eq!(app.count("select count(*) from notifications where project_id = $1 and kind = 'submission'", id).await, 0);
+    assert_eq!(app.count("select count(*) from audit_logs where action = 'project.approved' and target_id = $1::text", id).await, 1);
+    let card = app.get(&format!("/v1/projects?q={word}"), None).await.data();
+    assert_eq!(card[0]["team"].as_array().map(Vec::len), Some(2), "{card}");
+
+    // A later edit goes out directly too.
+    app.post(&format!("{p}/revision"), owner, Value::Null).await;
+    app.put(&format!("{p}/draft"), owner, app.draft_body("Direct again", "CPE").await).await.done();
+    app.post(&format!("{p}/submission"), owner, Value::Null).await.done();
+    assert_eq!(app.get(&format!("/v1/projects/{slug}"), None).await.data()["title"], "Direct again");
+
+    // Every other administrator still waits for someone else.
+    let theirs = app.draft(admin, "Waits its turn").await;
+    app.post(&format!("/v1/projects/{theirs}/submission"), admin, Value::Null).await.done();
+    assert_eq!(app.count("select count(*) from projects where id = $1 and state = 'pending_review'", theirs).await, 1);
+    app.post(&format!("/v1/admin/projects/{theirs}/verdict"), admin, json!({ "approve": true })).await.expect(403, "own_project");
+}

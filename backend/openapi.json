@@ -6422,7 +6422,6 @@
                   "additional_departments",
                   "tags",
                   "images",
-                  "team",
                   "updated_at",
                   "week_votes",
                   "rating_distribution",
@@ -6486,12 +6485,6 @@
                     "type": "array",
                     "items": {
                       "$ref": "#/components/schemas/Tag"
-                    }
-                  },
-                  "team": {
-                    "type": "array",
-                    "items": {
-                      "$ref": "#/components/schemas/Contributor"
                     }
                   },
                   "updated_at": {
@@ -6826,6 +6819,7 @@
                 "project_type",
                 "creator",
                 "team_size",
+                "team",
                 "votes",
                 "review_count",
                 "published_at"
@@ -6888,6 +6882,13 @@
                 },
                 "slug": {
                   "type": "string"
+                },
+                "team": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Contributor"
+                  },
+                  "description": "Everyone on the project, its owner first."
                 },
                 "team_size": {
                   "type": "integer",
@@ -8969,6 +8970,7 @@
                 "project_type",
                 "creator",
                 "team_size",
+                "team",
                 "votes",
                 "review_count",
                 "published_at"
@@ -9031,6 +9033,13 @@
                 },
                 "slug": {
                   "type": "string"
+                },
+                "team": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Contributor"
+                  },
+                  "description": "Everyone on the project, its owner first."
                 },
                 "team_size": {
                   "type": "integer",
@@ -9641,6 +9650,7 @@
           "project_type",
           "creator",
           "team_size",
+          "team",
           "votes",
           "review_count",
           "published_at"
@@ -9704,6 +9714,13 @@
           "slug": {
             "type": "string"
           },
+          "team": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Contributor"
+            },
+            "description": "Everyone on the project, its owner first."
+          },
           "team_size": {
             "type": "integer",
             "format": "int64"
@@ -9730,7 +9747,6 @@
               "additional_departments",
               "tags",
               "images",
-              "team",
               "updated_at",
               "week_votes",
               "rating_distribution",
@@ -9794,12 +9810,6 @@
                 "type": "array",
                 "items": {
                   "$ref": "#/components/schemas/Tag"
-                }
-              },
-              "team": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/Contributor"
                 }
               },
               "updated_at": {

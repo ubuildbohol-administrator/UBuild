@@ -4,10 +4,13 @@
 	import { date, DEV_STATUS } from '#lib/format.ts';
 	import type { ProjectDetail } from '#lib/types.ts';
 	import { pictures } from '#lib/pictures.ts';
+	import Avatar from './Avatar.svelte';
+	import Collab from './Collab.svelte';
 	import CreatorCard from './CreatorCard.svelte';
 	import DepartmentBadge from './DepartmentBadge.svelte';
 	import ExpandableDescription from './ExpandableDescription.svelte';
 	import ImageGallery from './ImageGallery.svelte';
+	import PersonName from './PersonName.svelte';
 	import ProjectTile from './ProjectTile.svelte';
 	import YouTubeEmbed from './YouTubeEmbed.svelte';
 
@@ -54,6 +57,9 @@
 				{#if project.logo}<ProjectTile {project} {draft} class="size-20 sm:size-28" />{/if}
 				<div class="min-w-0"><h1 class="text-3xl sm:text-4xl">{project.title}</h1><p class="text-muted-foreground mt-2 text-lg">{project.short_description}</p></div>
 			</div>
+			{#if project.team[0] && project.team.length > 1}
+				<div class="mt-6 flex items-center gap-3"><Avatar person={project.team[0].person} class="size-9 text-xs" /><PersonName person={project.team[0].person} class="font-semibold" /><Collab team={project.team} title={project.title} /></div>
+			{/if}
 			{#if vote}<div class="mt-5 lg:hidden">{@render vote()}</div>{/if}
 		</header>
 		{#if project.links.youtube_id}<YouTubeEmbed id={project.links.youtube_id} title={project.title} />{/if}
@@ -82,8 +88,9 @@
 			{#each details as [label, value] (label)}<div class="flex justify-between gap-4"><dt class="text-muted-foreground">{label}</dt><dd class="text-right font-semibold">{value}</dd></div>{/each}
 		</dl>
 		<section aria-label="Made by" class="panel p-5">
-			<h2 class="mb-3 text-base">Made by</h2>
-			<ul class="space-y-3">{#each project.team as member (member.person.id)}<li><CreatorCard person={member.person} role={member.role_title} /></li>{/each}</ul>
+			<!-- Room for the frames of the season, which reach past the pictures. -->
+			<h2 class="mb-7 text-base">Made by</h2>
+			<ul class="mb-2 space-y-10">{#each project.team as member (member.person.id)}<li><CreatorCard person={member.person} role={member.role_title} /></li>{/each}</ul>
 		</section>
 		{#if links.length}
 			<section aria-label="Links" class="panel p-5">

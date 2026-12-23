@@ -169,3 +169,37 @@ test('an edit waits for review while the old version stays online; archiving hid
 	await expect(dan.getByRole('button', { name: 'Restore' })).toBeVisible();
 	expect((await visitor.goto(address!))?.status()).toBe(404);
 });
+
+test('the collaboration mark opens everyone on the project', async ({ page }) => {
+	await open(page, '/projects/tide-gauge-for-coastal-barangays');
+	await page.getByRole('button', { name: /^Collaboration of 2 people/ }).click();
+	const list = page.getByRole('dialog', { name: 'Collaborators' });
+	await expect(list.getByRole('listitem')).toHaveCount(2);
+	await list.getByRole('link', { name: /^Profile of/ }).last().click();
+	await expect(page).toHaveURL(/\/u\//);
+	await expect(list).toBeHidden();
+	// On a card it opens the list, not the project.
+	await open(page, '/discover?q=tide+gauge');
+	await page.getByRole('button', { name: /^Collaboration of 2 people/ }).first().click();
+	await expect(list).toBeVisible();
+	await expect(page).toHaveURL(/\/discover/);
+});
+
+test('the main administrator publishes without a review', async ({ browser }) => {
+	const page = await (await browser.newContext({ storageState: as('admin') })).newPage();
+	await open(page, '/submit');
+	await page.getByLabel('Project title').fill(`Straight Online ${RUN}`);
+	await page.getByRole('button', { name: 'Start draft' }).click();
+	await expect(page).toHaveURL(/\/dashboard\/projects\/[0-9a-f-]{36}/);
+	await open(page, new URL(page.url()).pathname);
+	await page.getByLabel('Short description').fill('Goes online at once.');
+	await page.getByLabel('Full description').fill('Nobody has to look at it first.');
+	await page.getByLabel('Category').selectOption({ label: 'IoT' });
+	await page.getByLabel('Status').selectOption({ label: 'Prototype' });
+	await page.getByRole('button', { name: 'Check and submit' }).click();
+	await page.getByRole('button', { name: 'Publish now' }).click();
+	await expect(page.getByText('Published. It is online now.')).toBeVisible();
+	await page.getByRole('link', { name: 'View public page' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Straight Online ${RUN}`);
+	await page.context().close();
+});

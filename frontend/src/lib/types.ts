@@ -41,6 +41,7 @@ export type PostEditor = S['PostEditor'];
 export type Preview = S['Preview'];
 export type Profile = S['Profile'];
 export type ProjectCard = S['ProjectCard'];
+export type Contributor = S['Contributor'];
 export type ProjectDetail = S['ProjectDetail'];
 export type ProjectEditor = S['ProjectEditor'];
 export type QueueItem = S['QueueItem'];

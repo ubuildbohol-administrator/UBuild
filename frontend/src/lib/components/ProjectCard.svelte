@@ -4,6 +4,7 @@
 	import { count, plural } from '#lib/format.ts';
 	import type { ProjectCard } from '#lib/types.ts';
 	import Avatar from './Avatar.svelte';
+	import Collab from './Collab.svelte';
 	import DepartmentBadge from './DepartmentBadge.svelte';
 	import DepartmentIcon from './DepartmentIcon.svelte';
 	import PersonName from './PersonName.svelte';
@@ -41,12 +42,12 @@
 			</div>
 		</div>
 		<p class="text-muted-foreground line-clamp-2 text-sm">{project.short_description}</p>
-		<div class="mt-auto flex items-center gap-3 pt-2 text-sm">
-			<span class="flex min-w-0 flex-1 items-center gap-2">
-				<Avatar person={project.creator} class="size-7 text-[0.625rem]" />
-				<PersonName person={project.creator} class="relative z-10" />{#if project.team_size > 1}<span class="text-muted-foreground">+{project.team_size - 1}<span class="sr-only"> more</span></span>{/if}
-			</span>
-			<DepartmentBadge department={project.department} />
+		<div class="mt-auto flex min-w-0 items-center gap-2 pt-3 text-sm">
+			<Avatar person={project.creator} class="size-7 text-[0.625rem]" />
+			<PersonName person={project.creator} class="relative z-10" /><Collab team={project.team} title={project.title} />
+		</div>
+		<div class="flex items-center gap-3 pt-1.5 text-sm">
+			<span class="flex flex-1"><DepartmentBadge department={project.department} /></span>
 			{#if project.rating}
 				<span class="num inline-flex items-center gap-1" title="{project.rating.toFixed(1)} from {plural(project.review_count, 'rating')}">
 					<Star class="fill-gold text-gold size-3.5" aria-hidden="true" /><span class="sr-only">Rated</span>{project.rating.toFixed(1)}<span class="text-muted-foreground"><span aria-hidden="true">({count(project.review_count)})</span><span class="sr-only">from {plural(project.review_count, 'rating')}</span></span>

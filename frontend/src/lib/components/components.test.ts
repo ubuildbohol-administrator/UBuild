@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Department, ProjectCard as Card } from '#lib/types.ts';
 import { toasts } from '#lib/toast.svelte.ts';
+import Collab from './Collab.svelte';
 import ProjectCard from './ProjectCard.svelte';
 import RatingStars from './RatingStars.svelte';
 import StudentIdInput from './StudentIdInput.svelte';
@@ -79,10 +80,26 @@ it('RatingStars says so when nobody rated yet', () => {
 	screen.getByText('No ratings yet');
 });
 
+it('Collab opens the list of everyone on the project, and is absent for one person', async () => {
+	const department: Department = { id: 'd', name: 'Computer Engineering', abbr: 'CPE', slug: 'cpe', color: '#1f3fae', icon: 'cpu' };
+	const member = (handle: string, name: string, role_title: string) => ({
+		role_title, person: { id: handle, handle, name, department, affiliation: 'student', verified: true, pioneer: false, ceo: false, avatar: null }
+	});
+	const ana = member('ana', 'Ana Sample', 'Project lead');
+	const { rerender } = render(Collab, { team: [ana], title: 'Demo' });
+	expect(screen.queryByRole('button')).toBeNull();
+	await rerender({ team: [ana, member('ben', 'Ben Sample', 'Firmware')], title: 'Demo' });
+	await fireEvent.click(screen.getByRole('button', { name: 'Collaboration of 2 people. See who worked on Demo' }));
+	await screen.findByRole('dialog', { name: 'Collaborators' });
+	screen.getByText('Project lead');
+	screen.getByText('Firmware');
+	expect(screen.getByRole('link', { name: 'Profile of Ben Sample' }).getAttribute('href')).toBe('/u/ben');
+});
+
 it('ProjectCard leads to the project and its creator, and works without a logo, cover, rating or team', () => {
 	const department: Department = { id: 'd', name: 'Computer Engineering', abbr: 'CPE', slug: 'cpe', color: '#1f3fae', icon: 'cpu' };
 	const project = {
-		id: 'p', slug: 'demo', title: 'Demo', short_description: 'Short', department, category: { name: 'IoT', slug: 'iot' }, logo: null, cover: null, rating: null, review_count: 0, votes: 1, team_size: 1,
+		id: 'p', slug: 'demo', title: 'Demo', short_description: 'Short', department, category: { name: 'IoT', slug: 'iot' }, logo: null, cover: null, rating: null, review_count: 0, votes: 1, team_size: 1, team: [],
 		dev_status: 'concept', project_type: 'individual', published_at: '2026-12-22T00:00:00Z',
 		creator: { id: 'u', handle: 'ana', name: 'Ana Sample', department, affiliation: 'student', verified: true, pioneer: false, ceo: false, avatar: null }
 	} satisfies Card;

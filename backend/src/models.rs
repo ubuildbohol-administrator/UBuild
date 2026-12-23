@@ -56,7 +56,10 @@ model! {
         /// Address of the logo below /v1/media/logos; a new picture gets a new one.
         logo: Option<Uuid>,
         department: Department, category: Category,
-        dev_status: String, project_type: String, creator: Person, team_size: i64, votes: i64, review_count: i64, rating: Option<f64>, published_at: DateTime<Utc>,
+        dev_status: String, project_type: String, creator: Person, team_size: i64,
+        /// Everyone on the project, its owner first.
+        #[serde(default)] #[schema(required = true)] team: Vec<Contributor>,
+        votes: i64, review_count: i64, rating: Option<f64>, published_at: DateTime<Utc>,
     }
     RankedProject { rank: i32, period_votes: i32, project: ProjectCard }
     /// Someone found by name. Only verified people with a public profile are listed.
@@ -87,7 +90,7 @@ model! {
         #[serde(flatten)] card: ProjectCard,
         /// Sanitised HTML rendered from the author's Markdown.
         description_html: String,
-        links: Links, additional_departments: Vec<Department>, tags: Vec<Tag>, images: Vec<Image>, team: Vec<Contributor>, academic_year: Option<String>,
+        links: Links, additional_departments: Vec<Department>, tags: Vec<Tag>, images: Vec<Image>, academic_year: Option<String>,
         started_on: Option<NaiveDate>, completed_on: Option<NaiveDate>, updated_at: DateTime<Utc>, week_votes: i32,
         /// Number of reviews with one to five stars, in that order.
         rating_distribution: Vec<i64>,

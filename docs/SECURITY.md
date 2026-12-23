@@ -48,5 +48,6 @@ One account is the main administrator (`profiles.is_ceo`, set only in the databa
 | --- | --- | --- | --- |
 | Review projects, reports and reviews | Yes | Yes | Yes |
 | Verify, reject and suspend members; Spotlight, blog, card requests | No | Yes | Yes |
+| Publish their own project without a review, or approve one they are part of | No | No | Yes |
 | Open, verify or suspend an account of the team | No | No | Yes |
 | Roles, account deletion, Founder badge, themes, departments, categories, tags, audit log, leaderboard archive | No | No | Yes |
