@@ -163,7 +163,7 @@ pub async fn projects(State(state): State<AppState>, viewer: Viewer, Query(q): Q
     let mut tx = state.db.begin(Some(viewer.staff()?)).await?;
     let rows: Vec<(Db<AdminProject>, i64)> = sqlx::query_as(
         "select jsonb_build_object('id', p.id, 'slug', p.slug, 'title', v.title, 'state', p.state, 'owner', app.person(p.owner_id), 'votes', p.vote_count,
-           'featured', exists (select from featured_projects f where f.project_id = p.id and f.ended_at is null), 'updated_at', p.updated_at), count(*) over ()
+           'updated_at', p.updated_at), count(*) over ()
          from projects p join project_versions v on v.id = p.published_version_id
          where ($1::text is null or position(lower($1) in lower(v.title)) > 0) and ($2::text is null or p.state = $2) order by p.published_at desc, p.id limit 25 offset $3",
     )
@@ -176,11 +176,16 @@ pub async fn projects(State(state): State<AppState>, viewer: Viewer, Query(q): Q
     Ok(page(items, total, n, 25))
 }
 
-/// Puts a project in the spotlight or takes it out. The newest pick is also on the home page.
-#[utoipa::path(put, path = "/v1/admin/featured", tag = "admin", security(("bearer" = [])), request_body = FeaturedInput, responses((status = 204), (status = 404, body = ErrorResponse)))]
-pub async fn feature(State(state): State<AppState>, viewer: Viewer, Body(input): Body<FeaturedInput>) -> Result<Response> {
-    let mut tx = state.db.begin(Some(viewer.admin()?)).await?;
-    exec!(tx, "select app.set_featured($1, $2)", input.project_id, input.featured)?;
+/// Gives a verified member one of the ten seats that choose the Spotlight, or takes it back.
+#[utoipa::path(put, path = "/v1/admin/senators/{id}", tag = "admin", security(("bearer" = [])), params(("id" = Uuid, Path)), request_body = SenatorInput, responses((status = 204), (status = 403, body = ErrorResponse), (status = 409, body = ErrorResponse)))]
+pub async fn set_senator(
+    State(state): State<AppState>,
+    viewer: Viewer,
+    Path(id): Path<Uuid>,
+    Body(input): Body<SenatorInput>,
+) -> Result<Response> {
+    let mut tx = state.db.begin(Some(viewer.owner()?)).await?;
+    exec!(tx, "select app.set_senator($1, $2)", id, input.seated)?;
     tx.commit().await?;
     state.cache.clear();
     Ok(done())

@@ -71,11 +71,7 @@ pub async fn home(State(state): State<AppState>, headers: HeaderMap) -> Result<R
     let load = async {
         let mut tx = state.db.begin(None).await?;
         let stats = json_opt!(tx, Stats, "select to_jsonb(s) from platform_stats s")?.ok_or_else(|| AppError::internal("no stats"))?;
-        let featured = json_opt!(
-            tx,
-            ProjectCard,
-            "select app.project_card(f.project_id) from featured_projects f join projects p on p.id = f.project_id and p.state = 'published' where f.ended_at is null order by f.created_at desc limit 1"
-        )?;
+        let featured = json_opt!(tx, ProjectCard, "select app.project_card(project_id) from app.spotlight()")?;
         let week = LeaderboardQuery { period: None, department: None, category: None, status: None, page: None };
         let (weekly, _) = ranked(&mut tx, &week, 5, 0).await?;
         let recent = json_all!(
@@ -89,17 +85,20 @@ pub async fn home(State(state): State<AppState>, headers: HeaderMap) -> Result<R
     state.cache.json("home".into(), &headers, load).await
 }
 
-/// Hand-picked projects, newest pick first. A project leaves when its owner is no longer verified.
-#[utoipa::path(get, path = "/v1/spotlight", tag = "discover", responses((status = 200, body = Data<Vec<ProjectCard>>)))]
+/// The project the senators chose last week, and who they are.
+#[utoipa::path(get, path = "/v1/spotlight", tag = "discover", responses((status = 200, body = Data<Spotlight>)))]
 pub async fn spotlight(State(state): State<AppState>, headers: HeaderMap) -> Result<Response> {
     let load = async {
         let mut tx = state.db.begin(None).await?;
-        let data = json_all!(
+        let data = json_opt!(
             tx,
-            ProjectCard,
-            "select app.project_card(p.id) from featured_projects f join projects p on p.id = f.project_id and p.state = 'published'
-             join profiles u on u.id = p.owner_id and u.verification_status = 'verified' where f.ended_at is null order by f.created_at desc limit 60"
-        )?;
+            Spotlight,
+            "select jsonb_build_object('project', app.project_card(s.project_id), 'since', s.since, 'votes', coalesce(s.votes, 0),
+               'senators', coalesce((select jsonb_agg(app.person(user_id) order by created_at, user_id) from senators), '[]'),
+               'next_at', app.period_start('week', app.period_start('week') + interval '8 days'))
+             from (select) one left join app.spotlight() s on true"
+        )?
+        .ok_or_else(|| AppError::internal("no spotlight"))?;
         Ok(Data { data })
     };
     state.cache.json("spotlight".into(), &headers, load).await

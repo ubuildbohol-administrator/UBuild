@@ -203,3 +203,32 @@ test('the main administrator publishes without a review', async ({ browser }) =>
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Straight Online ${RUN}`);
 	await page.context().close();
 });
+
+test('the main administrator appoints a senator, who votes for the Spotlight', async ({ browser }) => {
+	const boss = await (await browser.newContext({ storageState: as('admin') })).newPage();
+	await open(boss, '/admin/senators');
+	const seat = boss.getByRole('region', { name: 'Seats' }).getByRole('listitem').filter({ hasText: 'Ben Sample' });
+	await expect(seat).toHaveCount(0);
+	await boss.getByLabel('Appoint a senator', { exact: true }).last().fill('Ben Sam');
+	await boss.getByRole('button', { name: 'Appoint Ben Sample' }).click();
+	await expect(seat).toBeVisible();
+
+	const ben = await (await browser.newContext({ storageState: as('ben') })).newPage();
+	await open(ben, '/dashboard/notifications');
+	await ben.getByRole('main').getByRole('link', { name: /You are now a UBuild senator/ }).first().click();
+	await expect(ben).toHaveURL('/dashboard/senate');
+	await ben.getByLabel('Search projects').fill('tide gauge');
+	await expect(ben.getByText('Your project', { exact: true })).toBeVisible(); // nobody votes for their own
+	for (const title of ['Bamboo Covered Court', 'Jeepney Route Finder']) {
+		await ben.getByLabel('Search projects').fill(title);
+		await ben.getByRole('button', { name: `Vote for ${title}` }).click();
+		await expect(ben.getByRole('region', { name: 'Your vote this week' }).getByRole('link', { name: title })).toBeVisible();
+	}
+
+	await seat.getByRole('button', { name: 'Remove' }).click();
+	await boss.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
+	await expect(seat).toHaveCount(0);
+	expect((await ben.goto('/dashboard/senate'))?.status()).toBe(403);
+	await boss.context().close();
+	await ben.context().close();
+});

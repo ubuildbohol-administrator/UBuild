@@ -24,13 +24,10 @@
 						<tr>
 							<td>{#if project.state === 'published'}<a class="font-semibold hover:underline" href="/projects/{project.slug}">{project.title}</a>{:else}<span class="font-semibold">{project.title}</span>{/if}</td>
 							<td>{project.owner.name}</td>
-							<td><StateBadge state={project.state} label={project.featured ? 'In Spotlight' : (PROJECT_STATE[project.state] ?? '')} /></td>
+							<td><StateBadge state={project.state} label={PROJECT_STATE[project.state] ?? ''} /></td>
 							<td class="num">{count(project.votes)}</td>
 							<td>
 								<div class="flex gap-1">
-									{#if data.me.role === 'administrator' && project.state === 'published'}
-										<form method="POST" action="?/feature" use:enhance={submit({ success: project.featured ? 'Removed from Spotlight.' : 'Added to Spotlight.' })}><input type="hidden" name="project" value={project.id} /><input type="hidden" name="featured" value={project.featured ? '' : 'yes'} /><Button type="submit" variant="outline" size="sm">{project.featured ? 'Remove from Spotlight' : 'Add to Spotlight'}</Button></form>
-									{/if}
 									<form method="POST" action="?/archive" use:enhance={submit({ success: project.state === 'archived' ? 'Project restored.' : 'Project archived.' })}>
 										<input type="hidden" name="project" value={project.id} /><input type="hidden" name="archived" value={project.state === 'archived' ? '' : 'yes'} />
 										<Button type="submit" variant="ghost" size="sm">{project.state === 'archived' ? 'Restore' : 'Archive'}</Button>

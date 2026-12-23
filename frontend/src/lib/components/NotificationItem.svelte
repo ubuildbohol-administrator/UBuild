@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Bell from '@lucide/svelte/icons/bell';
+	import Landmark from '@lucide/svelte/icons/landmark';
 	import IdCard from '@lucide/svelte/icons/id-card';
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import { ago, dateTime } from '#lib/format.ts';
@@ -13,7 +14,7 @@
 	const who = $derived(item.actor?.name ?? 'Someone');
 	// What a person did shows the person; news about a project shows the project.
 	const person = $derived(['review', 'comment', 'reply', 'invitation', 'invitation_accepted', 'card_request', 'signup'].includes(item.kind) ? item.actor : null);
-	const Icon = $derived(item.kind === 'verification' ? ShieldCheck : item.kind === 'card_ready' ? IdCard : Bell);
+	const Icon = $derived(item.kind === 'verification' ? ShieldCheck : item.kind === 'card_ready' ? IdCard : item.kind === 'senator' ? Landmark : Bell);
 	const title = $derived(item.title ?? 'your project');
 	const project = $derived(item.slug ? `/projects/${item.slug}` : undefined);
 	const view = $derived.by((): [string, string] => {
@@ -43,6 +44,8 @@
 				return [`${who} requested a printed card.`, '/admin/cards'];
 			case 'signup':
 				return [`${who} is waiting to be verified.`, item.actor ? `/admin/users/${item.actor.id}` : '/admin/users?status=pending'];
+			case 'senator':
+				return ['You are now a UBuild senator. Vote for the project on the Spotlight billboard.', '/dashboard/senate'];
 			case 'card_ready':
 				return ['Your printed card is ready. You pay ₱100 when you receive it.', '/dashboard/id'];
 			case 'badge':

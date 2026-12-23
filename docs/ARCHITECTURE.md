@@ -28,7 +28,7 @@ States: draft → pending review → published or rejected (with a reason, then 
 
 ## Spotlight, blog and people
 
-- The Spotlight only takes published projects whose owner is verified; the database refuses others and hides a pick if that changes.
+- The Spotlight shows one project. Up to ten senators vote during the week (`app.vote_spotlight`), and `app.spotlight` works out the winner of the last finished week when it is read, so no job has to run on Monday. It only takes published projects whose owner is verified. Votes are secret: no role can read `spotlight_votes`.
 - Blog posts are written by administrators, as Markdown. Row level security lets everyone else read published posts only.
 - People search lists verified people with a public profile, needs two letters, and never returns the whole list.
 

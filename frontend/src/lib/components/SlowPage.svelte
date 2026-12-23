@@ -14,7 +14,7 @@
 	const from = $derived(navigating.from?.url.pathname);
 	const to = $derived(navigating.to?.url.pathname);
 	const mine = $derived(!!to && to !== from && inside === (!!section(to) && section(to) === section(from)));
-	const cards = $derived(!inside && /^\/($|discover|spotlight|blog$)/.test(to ?? ''));
+	const cards = $derived(!inside && /^\/($|discover|blog$)/.test(to ?? ''));
 
 	$effect(() => {
 		if (!mine) return;

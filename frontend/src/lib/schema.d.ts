@@ -118,23 +118,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/admin/featured": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Puts a project in the spotlight or takes it out. The newest pick is also on the home page. */
-        put: operations["feature"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/admin/leaderboard/archive": {
         parameters: {
             query?: never;
@@ -292,6 +275,23 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["resolve_report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/senators/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Gives a verified member one of the ten seats that choose the Spotlight, or takes it back. */
+        put: operations["set_senator"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1303,6 +1303,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/senate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Spotlight vote that is open now, for senators and the main administrator. */
+        get: operations["senate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/senate/vote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** One vote per senator and week. Voting again moves it. */
+        put: operations["vote_spotlight"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/site": {
         parameters: {
             query?: never;
@@ -1327,7 +1361,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Hand-picked projects, newest pick first. A project leaves when its owner is no longer verified. */
+        /** The project the senators chose last week, and who they are. */
         get: operations["spotlight"];
         put?: never;
         post?: never;
@@ -1439,7 +1473,6 @@ export interface components {
             users: number;
         };
         AdminProject: {
-            featured: boolean;
             /** Format: uuid */
             id: string;
             owner: components["schemas"]["Person"];
@@ -1658,6 +1691,8 @@ export interface components {
                 owner: boolean;
                 person: components["schemas"]["Person"];
                 role: string;
+                /** @description Holds one of the ten seats that choose the Spotlight. */
+                senator: boolean;
                 suspended: boolean;
                 two_step: boolean;
                 /** Format: int64 */
@@ -1793,10 +1828,41 @@ export interface components {
                 message: string;
             };
         };
+        Data_Senate: {
+            /** @description The open vote of this week. Nobody sees the count per project before it closes. */
+            data: {
+                choice?: components["schemas"]["ProjectCard"] | null;
+                /** Format: date-time */
+                closes_at: string;
+                seated: boolean;
+                senators: components["schemas"]["Person"][];
+                /** Format: int64 */
+                voted: number;
+            };
+        };
         Data_Site: {
             /** @description `theme` is none, christmas, new_year, valentines, graduation, fiesta or halloween. */
             data: {
                 theme: string;
+            };
+        };
+        Data_Spotlight: {
+            /** @description The one project on the billboard this week. */
+            data: {
+                /**
+                 * Format: date-time
+                 * @description When the next winner goes up.
+                 */
+                next_at: string;
+                project?: components["schemas"]["ProjectCard"] | null;
+                senators: components["schemas"]["Person"][];
+                /**
+                 * Format: date-time
+                 * @description Null for the pick from before the first vote.
+                 */
+                since?: string | null;
+                /** Format: int32 */
+                votes: number;
             };
         };
         Data_String: {
@@ -1852,38 +1918,6 @@ export interface components {
                 /** @description Carries the badge of the first 20 builders instead of the usual check mark. */
                 pioneer: boolean;
                 verified: boolean;
-            }[];
-        };
-        Data_Vec_ProjectCard: {
-            data: {
-                category: components["schemas"]["Category"];
-                cover?: components["schemas"]["Cover"] | null;
-                creator: components["schemas"]["Person"];
-                department: components["schemas"]["Department"];
-                dev_status: string;
-                /** Format: uuid */
-                id: string;
-                /**
-                 * Format: uuid
-                 * @description Address of the logo below /v1/media/logos; a new picture gets a new one.
-                 */
-                logo?: string | null;
-                project_type: string;
-                /** Format: date-time */
-                published_at: string;
-                /** Format: double */
-                rating?: number | null;
-                /** Format: int64 */
-                review_count: number;
-                short_description: string;
-                slug: string;
-                /** @description Everyone on the project, its owner first. */
-                team: components["schemas"]["Contributor"][];
-                /** Format: int64 */
-                team_size: number;
-                title: string;
-                /** Format: int64 */
-                votes: number;
             }[];
         };
         Data_Vec_QueueItem: {
@@ -2042,11 +2076,6 @@ export interface components {
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
         };
-        FeaturedInput: {
-            featured: boolean;
-            /** Format: uuid */
-            project_id: string;
-        };
         /** @description Someone found by name. Only verified people with a public profile are listed. */
         FoundPerson: components["schemas"]["Person"] & {
             badges: string[];
@@ -2164,6 +2193,8 @@ export interface components {
             owner: boolean;
             person: components["schemas"]["Person"];
             role: string;
+            /** @description Holds one of the ten seats that choose the Spotlight. */
+            senator: boolean;
             suspended: boolean;
             two_step: boolean;
             /** Format: int64 */
@@ -2275,7 +2306,6 @@ export interface components {
         };
         Page_AdminProject: {
             data: {
-                featured: boolean;
                 /** Format: uuid */
                 id: string;
                 owner: components["schemas"]["Person"];
@@ -2758,6 +2788,19 @@ export interface components {
         RoleInput: {
             role: string;
         };
+        /** @description The open vote of this week. Nobody sees the count per project before it closes. */
+        Senate: {
+            choice?: components["schemas"]["ProjectCard"] | null;
+            /** Format: date-time */
+            closes_at: string;
+            seated: boolean;
+            senators: components["schemas"]["Person"][];
+            /** Format: int64 */
+            voted: number;
+        };
+        SenatorInput: {
+            seated: boolean;
+        };
         /** @description A device this person is signed in on. */
         Session: {
             /** Format: date-time */
@@ -2772,6 +2815,27 @@ export interface components {
         /** @description `theme` is none, christmas, new_year, valentines, graduation, fiesta or halloween. */
         Site: {
             theme: string;
+        };
+        /** @description The one project on the billboard this week. */
+        Spotlight: {
+            /**
+             * Format: date-time
+             * @description When the next winner goes up.
+             */
+            next_at: string;
+            project?: components["schemas"]["ProjectCard"] | null;
+            senators: components["schemas"]["Person"][];
+            /**
+             * Format: date-time
+             * @description Null for the pick from before the first vote.
+             */
+            since?: string | null;
+            /** Format: int32 */
+            votes: number;
+        };
+        SpotlightVote: {
+            /** Format: uuid */
+            project_id: string;
         };
         Stats: {
             /** Format: int64 */
@@ -3046,35 +3110,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RemovalInput"];
-            };
-        };
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    feature: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FeaturedInput"];
             };
         };
         responses: {
@@ -3531,6 +3566,45 @@ export interface operations {
                 content?: never;
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    set_senator: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SenatorInput"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5861,6 +5935,70 @@ export interface operations {
             };
         };
     };
+    senate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Senate"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    vote_spotlight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpotlightVote"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     site: {
         parameters: {
             query?: never;
@@ -5894,7 +6032,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Data_Vec_ProjectCard"];
+                    "application/json": components["schemas"]["Data_Spotlight"];
                 };
             };
         };

@@ -411,42 +411,6 @@
         ]
       }
     },
-    "/v1/admin/featured": {
-      "put": {
-        "tags": [
-          "admin"
-        ],
-        "summary": "Puts a project in the spotlight or takes it out. The newest pick is also on the home page.",
-        "operationId": "feature",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/FeaturedInput"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {},
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
     "/v1/admin/leaderboard/archive": {
       "post": {
         "tags": [
@@ -1173,6 +1137,62 @@
         "responses": {
           "204": {},
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/senators/{id}": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Gives a verified member one of the ten seats that choose the Spotlight, or takes it back.",
+        "operationId": "set_senator",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SenatorInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
             "content": {
               "application/json": {
                 "schema": {
@@ -4781,6 +4801,85 @@
         ]
       }
     },
+    "/v1/senate": {
+      "get": {
+        "tags": [
+          "community"
+        ],
+        "summary": "The Spotlight vote that is open now, for senators and the main administrator.",
+        "operationId": "senate",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Senate"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/senate/vote": {
+      "put": {
+        "tags": [
+          "community"
+        ],
+        "summary": "One vote per senator and week. Voting again moves it.",
+        "operationId": "vote_spotlight",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpotlightVote"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/site": {
       "get": {
         "tags": [
@@ -4806,14 +4905,14 @@
         "tags": [
           "discover"
         ],
-        "summary": "Hand-picked projects, newest pick first. A project leaves when its owner is no longer verified.",
+        "summary": "The project the senators chose last week, and who they are.",
         "operationId": "spotlight",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Data_Vec_ProjectCard"
+                  "$ref": "#/components/schemas/Data_Spotlight"
                 }
               }
             }
@@ -5202,13 +5301,9 @@
           "state",
           "owner",
           "votes",
-          "featured",
           "updated_at"
         ],
         "properties": {
-          "featured": {
-            "type": "boolean"
-          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -5972,6 +6067,7 @@
               "person",
               "role",
               "owner",
+              "senator",
               "verification_status",
               "suspended",
               "two_step",
@@ -6002,6 +6098,10 @@
               },
               "role": {
                 "type": "string"
+              },
+              "senator": {
+                "type": "boolean",
+                "description": "Holds one of the ten seats that choose the Spotlight."
               },
               "suspended": {
                 "type": "boolean"
@@ -6575,6 +6675,53 @@
           }
         }
       },
+      "Data_Senate": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "The open vote of this week. Nobody sees the count per project before it closes.",
+            "required": [
+              "seated",
+              "closes_at",
+              "senators",
+              "voted"
+            ],
+            "properties": {
+              "choice": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/ProjectCard"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "closes_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "seated": {
+                "type": "boolean"
+              },
+              "senators": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              },
+              "voted": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          }
+        }
+      },
       "Data_Site": {
         "type": "object",
         "required": [
@@ -6590,6 +6737,58 @@
             "properties": {
               "theme": {
                 "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "Data_Spotlight": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "The one project on the billboard this week.",
+            "required": [
+              "votes",
+              "senators",
+              "next_at"
+            ],
+            "properties": {
+              "next_at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the next winner goes up."
+              },
+              "project": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/ProjectCard"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "senators": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              },
+              "since": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "Null for the pick from before the first vote."
+              },
+              "votes": {
+                "type": "integer",
+                "format": "int32"
               }
             }
           }
@@ -6792,114 +6991,6 @@
                 },
                 "verified": {
                   "type": "boolean"
-                }
-              }
-            }
-          }
-        }
-      },
-      "Data_Vec_ProjectCard": {
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "required": [
-                "id",
-                "slug",
-                "title",
-                "short_description",
-                "department",
-                "category",
-                "dev_status",
-                "project_type",
-                "creator",
-                "team_size",
-                "team",
-                "votes",
-                "review_count",
-                "published_at"
-              ],
-              "properties": {
-                "category": {
-                  "$ref": "#/components/schemas/Category"
-                },
-                "cover": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/Cover"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "creator": {
-                  "$ref": "#/components/schemas/Person"
-                },
-                "department": {
-                  "$ref": "#/components/schemas/Department"
-                },
-                "dev_status": {
-                  "type": "string"
-                },
-                "id": {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                "logo": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "format": "uuid",
-                  "description": "Address of the logo below /v1/media/logos; a new picture gets a new one."
-                },
-                "project_type": {
-                  "type": "string"
-                },
-                "published_at": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "rating": {
-                  "type": [
-                    "number",
-                    "null"
-                  ],
-                  "format": "double"
-                },
-                "review_count": {
-                  "type": "integer",
-                  "format": "int64"
-                },
-                "short_description": {
-                  "type": "string"
-                },
-                "slug": {
-                  "type": "string"
-                },
-                "team": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Contributor"
-                  },
-                  "description": "Everyone on the project, its owner first."
-                },
-                "team_size": {
-                  "type": "integer",
-                  "format": "int64"
-                },
-                "title": {
-                  "type": "string"
-                },
-                "votes": {
-                  "type": "integer",
-                  "format": "int64"
                 }
               }
             }
@@ -7509,23 +7600,6 @@
           }
         }
       },
-      "FeaturedInput": {
-        "type": "object",
-        "required": [
-          "project_id",
-          "featured"
-        ],
-        "properties": {
-          "featured": {
-            "type": "boolean"
-          },
-          "project_id": {
-            "type": "string",
-            "format": "uuid"
-          }
-        },
-        "additionalProperties": false
-      },
       "FoundPerson": {
         "allOf": [
           {
@@ -7951,6 +8025,7 @@
           "person",
           "role",
           "owner",
+          "senator",
           "verification_status",
           "suspended",
           "two_step",
@@ -7981,6 +8056,10 @@
           },
           "role": {
             "type": "string"
+          },
+          "senator": {
+            "type": "boolean",
+            "description": "Holds one of the ten seats that choose the Spotlight."
           },
           "suspended": {
             "type": "boolean"
@@ -8410,13 +8489,9 @@
                 "state",
                 "owner",
                 "votes",
-                "featured",
                 "updated_at"
               ],
               "properties": {
-                "featured": {
-                  "type": "boolean"
-                },
                 "id": {
                   "type": "string",
                   "format": "uuid"
@@ -10262,6 +10337,57 @@
         },
         "additionalProperties": false
       },
+      "Senate": {
+        "type": "object",
+        "description": "The open vote of this week. Nobody sees the count per project before it closes.",
+        "required": [
+          "seated",
+          "closes_at",
+          "senators",
+          "voted"
+        ],
+        "properties": {
+          "choice": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProjectCard"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closes_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "seated": {
+            "type": "boolean"
+          },
+          "senators": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            }
+          },
+          "voted": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "SenatorInput": {
+        "type": "object",
+        "required": [
+          "seated"
+        ],
+        "properties": {
+          "seated": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "Session": {
         "type": "object",
         "description": "A device this person is signed in on.",
@@ -10306,6 +10432,63 @@
             "type": "string"
           }
         }
+      },
+      "Spotlight": {
+        "type": "object",
+        "description": "The one project on the billboard this week.",
+        "required": [
+          "votes",
+          "senators",
+          "next_at"
+        ],
+        "properties": {
+          "next_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the next winner goes up."
+          },
+          "project": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProjectCard"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "senators": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            }
+          },
+          "since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Null for the pick from before the first vote."
+          },
+          "votes": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SpotlightVote": {
+        "type": "object",
+        "required": [
+          "project_id"
+        ],
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
       },
       "Stats": {
         "type": "object",

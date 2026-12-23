@@ -5,6 +5,7 @@
 	import FolderOpen from '@lucide/svelte/icons/folder-open';
 	import IdCard from '@lucide/svelte/icons/id-card';
 	import KeyRound from '@lucide/svelte/icons/key-round';
+	import Landmark from '@lucide/svelte/icons/landmark';
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import QrCode from '@lucide/svelte/icons/qr-code';
 	import Scale from '@lucide/svelte/icons/scale';
@@ -29,7 +30,8 @@
 			{ href: '/dashboard/id', label: 'My ID', icon: QrCode },
 			{ href: '/dashboard/notifications', label: 'Notifications', icon: Bell, count: me.unread },
 			{ href: '/dashboard/invitations', label: 'Invitations', icon: UserPlus, count: me.invitations },
-			{ href: '/dashboard/bookmarks', label: 'Bookmarks', icon: Bookmark }
+			{ href: '/dashboard/bookmarks', label: 'Bookmarks', icon: Bookmark },
+			...(me.senator ? [{ href: '/dashboard/senate', label: 'Senate', icon: Landmark }] : [])
 		],
 		[
 			{ href: '/settings', label: 'Edit public profile', icon: UserRound },

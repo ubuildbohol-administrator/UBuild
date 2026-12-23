@@ -2,7 +2,7 @@
 
 A showcase of what students and alumni of the University of Bohol build. Members publish projects, moderators review them,
 and the community votes and reviews. A leaderboard runs from Monday to Monday, Philippine time.
-Administrators pick projects for the Spotlight and write the blog.
+Ten senators, appointed by the main administrator, choose one project a week for the Spotlight billboard. Administrators write the blog.
 
 | Part | Built with | Folder |
 | --- | --- | --- |

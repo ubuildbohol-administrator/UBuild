@@ -3,6 +3,7 @@
 	import Bookmark from '@lucide/svelte/icons/bookmark';
 	import FolderOpen from '@lucide/svelte/icons/folder-open';
 	import House from '@lucide/svelte/icons/house';
+	import Landmark from '@lucide/svelte/icons/landmark';
 	import QrCode from '@lucide/svelte/icons/qr-code';
 	import Settings from '@lucide/svelte/icons/settings';
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
@@ -17,6 +18,7 @@
 		{ href: '/dashboard/bookmarks', label: 'Bookmarks', icon: Bookmark },
 		{ href: '/dashboard/notifications', label: 'Notifications', icon: Bell, count: data.me.unread },
 		{ href: '/dashboard/id', label: 'My ID', icon: QrCode },
+		...(data.me.senator ? [{ href: '/dashboard/senate', label: 'Senate', icon: Landmark }] : []),
 		{ href: '/settings', label: 'Settings', icon: Settings },
 		...(data.me.role === 'member' ? [] : [{ href: '/admin', label: 'Administration', icon: ShieldCheck }])
 	]);

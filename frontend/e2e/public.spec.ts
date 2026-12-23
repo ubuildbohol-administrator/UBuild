@@ -52,7 +52,10 @@ test('hovering a name shows a small profile, and Escape closes it', async ({ pag
 
 test('the Spotlight and the blog are open to everyone', async ({ page }) => {
 	await open(page, '/spotlight');
-	await expect(page.getByRole('link', { name: 'Tide Gauge for Coastal Barangays' })).toBeVisible();
+	await expect(page.getByRole('article').getByRole('heading', { name: 'Tide Gauge for Coastal Barangays' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Chosen by 3 senators' })).toBeVisible();
+	await page.getByRole('link', { name: 'See the project' }).click();
+	await expect(page).toHaveURL(PROJECT);
 	await open(page, '/blog');
 	await expect(page.getByText('Writing notes the next team can use')).toHaveCount(0);
 	await page.getByRole('link', { name: 'Start small and ship it' }).click();
@@ -127,7 +130,7 @@ test.describe('administrator pages', () => {
 	test.use({ storageState: as('admin') });
 	test('no accessibility violations on signed-in pages', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
-		for (const path of ['/dashboard', '/dashboard/projects', '/dashboard/notifications', '/settings', '/settings/identity', '/settings/identity?edit', '/settings/account', '/admin', '/admin/users', '/admin/review', '/admin/projects', '/admin/blog', '/admin/content', '/admin/reports', '/admin/taxonomy/departments', '/admin/audit']) {
+		for (const path of ['/dashboard', '/dashboard/projects', '/dashboard/notifications', '/settings', '/settings/identity', '/settings/identity?edit', '/settings/account', '/admin', '/admin/users', '/admin/review', '/admin/projects', '/admin/blog', '/admin/content', '/admin/reports', '/admin/taxonomy/departments', '/admin/senators', '/dashboard/senate', '/admin/audit']) {
 			await open(page, path);
 			const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
 			expect(violations.map((v) => `${path} ${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);

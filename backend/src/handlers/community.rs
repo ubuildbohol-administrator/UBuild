@@ -157,3 +157,20 @@ pub async fn report(State(state): State<AppState>, viewer: Viewer, Body(input): 
     tx.commit().await?;
     Ok(done())
 }
+
+/// The Spotlight vote that is open now, for senators and the main administrator.
+#[utoipa::path(get, path = "/v1/senate", tag = "community", security(("bearer" = [])), responses((status = 200, body = Data<Senate>), (status = 403, body = ErrorResponse)))]
+pub async fn senate(State(state): State<AppState>, viewer: Viewer) -> Result<Response> {
+    let mut tx = state.db.begin(Some(viewer.active()?)).await?;
+    let senate = json_opt!(tx, Senate, "select app.senate()")?;
+    Ok(ok(senate.ok_or_else(|| AppError::internal("no senate"))?))
+}
+
+/// One vote per senator and week. Voting again moves it.
+#[utoipa::path(put, path = "/v1/senate/vote", tag = "community", security(("bearer" = [])), request_body = SpotlightVote, responses((status = 204), (status = 403, body = ErrorResponse), (status = 404, body = ErrorResponse)))]
+pub async fn vote_spotlight(State(state): State<AppState>, viewer: Viewer, Body(input): Body<SpotlightVote>) -> Result<Response> {
+    let mut tx = state.db.begin(Some(viewer.participant()?)).await?;
+    exec!(tx, "select app.vote_spotlight($1)", input.project_id)?;
+    tx.commit().await?;
+    Ok(done())
+}

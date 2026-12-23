@@ -5,6 +5,7 @@
 	import FolderOpen from '@lucide/svelte/icons/folder-open';
 	import House from '@lucide/svelte/icons/house';
 	import IdCard from '@lucide/svelte/icons/id-card';
+	import Landmark from '@lucide/svelte/icons/landmark';
 	import Palette from '@lucide/svelte/icons/palette';
 	import MessageSquare from '@lucide/svelte/icons/message-square';
 	import Newspaper from '@lucide/svelte/icons/newspaper';
@@ -31,6 +32,7 @@
 			: []),
 		...(data.me.owner
 			? [
+					{ href: '/admin/senators', label: 'Senators', icon: Landmark },
 					{ href: '/admin/taxonomy/departments', label: 'Departments', icon: Building2 },
 					{ href: '/admin/taxonomy/categories', label: 'Categories', icon: Shapes },
 					{ href: '/admin/taxonomy/tags', label: 'Tags', icon: Tag },

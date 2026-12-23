@@ -56,7 +56,7 @@
 		<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
 			{#if home.featured}
 				<section aria-labelledby="featured">
-					<h2 id="featured" class="mb-4">In the Spotlight</h2>
+					<div class="mb-4 flex items-baseline justify-between gap-4"><h2 id="featured">In the Spotlight</h2><a href="/spotlight" class="link text-sm">See the billboard</a></div>
 					<!-- The card fills its parent, so it needs one of its own below the heading. -->
 					<div><ProjectCard project={home.featured} /></div>
 				</section>

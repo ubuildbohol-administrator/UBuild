@@ -79,6 +79,16 @@ model! {
     PostEditor { #[serde(flatten)] card: PostCard, body_md: String }
     Stats { projects: i64, creators: i64, departments: i64, votes: i64 }
     Home { stats: Stats, featured: Option<ProjectCard>, weekly: Vec<RankedProject>, recent: Vec<ProjectCard>, departments: Vec<DepartmentCount> }
+    /// The one project on the billboard this week.
+    Spotlight {
+        project: Option<ProjectCard>,
+        /// Null for the pick from before the first vote.
+        since: Option<DateTime<Utc>>, votes: i32, senators: Vec<Person>,
+        /// When the next winner goes up.
+        next_at: DateTime<Utc>,
+    }
+    /// The open vote of this week. Nobody sees the count per project before it closes.
+    Senate { seated: bool, closes_at: DateTime<Utc>, senators: Vec<Person>, voted: i64, choice: Option<ProjectCard> }
     Image { id: Uuid, width: i32, height: i32, caption: Option<String>, alt_text: Option<String>, is_cover: bool }
     Member { id: Uuid, person: Person, role_title: String, status: String, can_edit: bool }
     Contributor { person: Person, role_title: String }
@@ -137,7 +147,10 @@ model! {
         last_used_at: DateTime<Utc>,
         current: bool,
     }
-    Me { person: Person, role: String, owner: bool, verification_status: String, verification_note: Option<String>, suspended: bool, two_step: bool, unread: i64, invitations: i64, deletion_requested: bool,
+    Me { person: Person, role: String, owner: bool,
+        /// Holds one of the ten seats that choose the Spotlight.
+        senator: bool,
+        verification_status: String, verification_note: Option<String>, suspended: bool, two_step: bool, unread: i64, invitations: i64, deletion_requested: bool,
         /// The badge of the first 20 builders: offered, ready once they are on a published project, accepted, or null without an invitation.
         badge: Option<String> }
     MyProfile { handle: String, bio: String, github_url: Option<String>, linkedin_url: Option<String>, facebook_url: Option<String>, instagram_url: Option<String>, tiktok_url: Option<String>, youtube_url: Option<String>, x_url: Option<String>, portfolio_url: Option<String>, is_public: bool, show_achievements: bool }
@@ -182,7 +195,7 @@ model! {
         email_confirmed: bool, verification_status: String, verification_note: Option<String>, suspended: bool, suspension_reason: Option<String>, role: String, founder: bool, created_at: DateTime<Utc>,
     }
     QueueItem { project_id: Uuid, title: String, short_description: String, version_no: i32, is_update: bool, owner: Person, submitted_at: DateTime<Utc> }
-    AdminProject { id: Uuid, slug: String, title: String, state: String, owner: Person, votes: i32, featured: bool, updated_at: DateTime<Utc> }
+    AdminProject { id: Uuid, slug: String, title: String, state: String, owner: Person, votes: i32, updated_at: DateTime<Utc> }
     Report {
         id: Uuid, target_type: String, target_id: Uuid, project_title: Option<String>, project_slug: Option<String>, excerpt: Option<String>, author: Option<Person>,
         reason: String, details: Option<String>, reporter: Option<Person>, status: String, created_at: DateTime<Utc>,
@@ -241,7 +254,8 @@ input! {
     RoleInput { role: String }
     FounderInput { founder: bool }
     SuspensionInput { suspended: bool, reason: Option<String> }
-    FeaturedInput { project_id: Uuid, featured: bool }
+    SenatorInput { seated: bool }
+    SpotlightVote { project_id: Uuid }
     NewPost { title: String }
     PostInput { title: String, excerpt: String, body_md: String, published: bool }
     RemovalInput { reason: Option<String> }

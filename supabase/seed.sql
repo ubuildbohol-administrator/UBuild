@@ -72,7 +72,9 @@ begin
   perform pg_temp.act_as(ana); perform app.set_vote(p4, true); perform app.set_vote(p3, true);
   perform pg_temp.act_as(cara);
   insert into public.reviews (project_id, reviewer_id, rating, body) values (p1, cara, 5, 'Clear build notes, and the hour-long quiet period is a thoughtful touch.');
-  perform pg_temp.act_as(admin); perform app.set_featured(p1, true); perform app.set_featured(p4, true); 
+  perform pg_temp.act_as(admin); perform app.set_senator(u, true) from unnest(array[modr, cara, dan]) u;
+  insert into public.spotlight_votes (week_start, user_id, project_id, voted_at) -- last week's vote, so the billboard has a winner
+    select app.period_start('week', now() - interval '7 days'), u, p1, now() - interval '7 days' from unnest(array[modr, cara, dan]) u;
   insert into public.posts (title, excerpt, body_md, author_id) values ('Start small and ship it', 'What earlier teams wish they had known before their first prototype.',
     E'## Pick one problem\n\nThe projects that reached people solved **one** problem well.\n\n- Write down who it is for\n- Build the smallest thing that helps them\n- Show it to someone in the first week\n\n## Leave notes\n\nThe next team starts where your notes end.', admin),
     ('Writing notes the next team can use', '', 'A draft that visitors must not see.', admin);

@@ -42,31 +42,76 @@ async fn a_logo_is_reviewed_with_its_version_and_private_until_then() {
 }
 
 #[tokio::test]
-async fn only_administrators_choose_the_spotlight_and_owners_must_stay_verified() {
+async fn senators_choose_one_project_a_week_for_the_spotlight() {
     let app = app().await;
-    let (owner, admin, moderator) = (app.verified("CPE").await, app.staff("administrator").await, app.staff("moderator").await);
-    let ((one, one_slug), (two, two_slug)) = (app.published(owner).await, app.published(owner).await);
-    let draft = app.draft(owner, "Not published yet").await;
-    let pick = async |who: Uuid, id: Uuid, on: bool| app.put("/v1/admin/featured", who, json!({ "project_id": id, "featured": on })).await;
-    pick(owner, one, true).await.expect(403, "forbidden");
-    pick(moderator, one, true).await.expect(403, "forbidden");
-    pick(admin, draft, true).await.expect(404, "project_not_found");
-    pick(admin, one, true).await.done();
-    pick(admin, one, true).await.done(); // twice is fine
-    pick(admin, two, true).await.done();
+    let (boss, admin, owner) = (app.owner().await, app.staff("administrator").await, app.verified("CPE").await);
+    let ((one, _), (two, _)) = (app.published(owner).await, app.published(owner).await);
+    let seat = async |who: Uuid, id: Uuid, on: bool| app.put(&format!("/v1/admin/senators/{id}"), who, json!({ "seated": on })).await;
+    let vote = async |who: Uuid, id: Uuid| app.put("/v1/senate/vote", who, json!({ "project_id": id })).await;
 
-    let mine = async || {
-        app.state.cache.clear();
-        let all = app.get("/v1/spotlight", None).await.data();
-        let slugs = all.as_array().unwrap().iter().map(|p| p["slug"].as_str().unwrap().to_owned());
-        slugs.filter(|s| *s == one_slug || *s == two_slug).collect::<Vec<_>>()
+    // Ten seats, given by the main administrator only. Seats from other runs stay as they are.
+    let taken: i64 = sqlx::query_scalar("select count(*) from senators").fetch_one(&app.admin).await.unwrap();
+    let mut senators = vec![];
+    for _ in taken..10 {
+        senators.push(app.verified("CS").await);
+        seat(boss, senators[senators.len() - 1], true).await.done();
+    }
+    assert!(senators.len() >= 4, "too few free seats to test with");
+    let (a, b, c) = (senators[0], senators[1], senators[2]);
+    seat(admin, owner, true).await.expect(403, "main_admin_only");
+    seat(boss, owner, true).await.expect(409, "senate_full");
+    seat(boss, a, true).await.done(); // twice is fine
+    let last = senators.pop().unwrap();
+    seat(boss, last, false).await.done();
+    seat(boss, app.newcomer("CS").await, true).await.expect(409, "senator_not_verified");
+    seat(boss, owner, true).await.done();
+    assert_eq!(app.get("/v1/me", a).await.data()["senator"], true);
+    assert_eq!(app.count("select count(*) from notifications where user_id = $1 and kind = 'senator'", a).await, 1);
+
+    // One vote each, never for a project of their own, and nobody sees the count while it is open.
+    vote(admin, one).await.expect(403, "not_senator");
+    app.get("/v1/senate", admin).await.expect(403, "not_senator");
+    vote(owner, one).await.expect(403, "own_project");
+    vote(a, app.draft(owner, "Not published yet").await).await.expect(404, "project_not_found");
+    for (who, id) in [(a, one), (b, two), (c, one), (c, two)] {
+        vote(who, id).await.done();
+    }
+    let senate = app.get("/v1/senate", c).await.data();
+    assert_eq!(senate["choice"]["id"], json!(two), "voting again moves the vote");
+    assert!(senate["voted"].as_i64().unwrap() >= 3 && senate.get("votes").is_none());
+
+    // The week is moved far ahead, so that this test meets nobody else's votes.
+    let weeks = 1000 + (Uuid::new_v4().as_u128() % 100_000) as i32;
+    sqlx::query("update spotlight_votes set week_start = week_start + $1 * interval '7 days' where user_id = any($2)")
+        .bind(weeks)
+        .bind([a, b, c])
+        .execute(&app.admin)
+        .await
+        .unwrap();
+    let shown = async |later: i32| -> Option<(Uuid, i32)> {
+        sqlx::query_as("select project_id, votes from app.spotlight(now() + $1 * interval '7 days')")
+            .bind(weeks + later)
+            .fetch_optional(&app.admin)
+            .await
+            .unwrap()
     };
-    assert_eq!(mine().await, [two_slug.clone(), one_slug.clone()], "newest pick first");
-    pick(admin, two, false).await.done();
-    assert_eq!(mine().await, std::slice::from_ref(&one_slug));
+    assert_ne!(shown(0).await.map(|s| s.0), Some(two), "an open vote decides nothing yet");
+    assert_eq!(shown(1).await, Some((two, 2)));
+    assert_eq!(shown(3).await, Some((two, 2)), "it stays until another week has a winner");
+    // A tie goes to the project that got there first.
+    sqlx::query("update profiles set suspended_at = now() where id = $1").bind(b).execute(&app.admin).await.unwrap();
+    assert_eq!(shown(1).await, Some((one, 1)));
     sqlx::query("update profiles set verification_status = 'rejected' where id = $1").bind(owner).execute(&app.admin).await.unwrap();
-    assert!(mine().await.is_empty());
-    pick(admin, two, true).await.expect(409, "owner_not_verified");
+    assert!(!shown(1).await.is_some_and(|s| s.0 == one || s.0 == two), "the owner is no longer verified");
+
+    // Losing the seat takes the open vote along.
+    senators.push(owner);
+    for id in senators {
+        seat(boss, id, false).await.done();
+    }
+    vote(a, one).await.expect(403, "not_senator");
+    let board = app.get("/v1/spotlight", None).await.data();
+    assert!(board["next_at"].is_string() && board["senators"].is_array(), "{board}");
 }
 
 #[tokio::test]
