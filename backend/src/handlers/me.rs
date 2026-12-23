@@ -51,7 +51,7 @@ pub async fn card(State(state): State<AppState>, viewer: Viewer) -> Result<Respo
     let card = json_opt!(
         tx,
         MemberCard,
-        "select jsonb_build_object('number', p.member_no, 'code', p.card_code, 'joined_at', p.created_at, 'confirmed', p.verification_status = 'verified', 'request', (select state from card_requests where user_id = p.id and state in ('requested', 'ready'))) from profiles p where p.id = $1",
+        "select jsonb_build_object('number', p.member_no, 'student_id', d.student_id, 'code', p.card_code, 'joined_at', p.created_at, 'confirmed', p.verification_status = 'verified', 'request', (select state from card_requests where user_id = p.id and state in ('requested', 'ready'))) from profiles p left join private_user_details d on d.user_id = p.id where p.id = $1",
         viewer.id
     )?;
     Ok(ok(card.ok_or_else(AppError::unauthenticated)?))

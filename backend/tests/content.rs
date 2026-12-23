@@ -327,6 +327,13 @@ async fn a_printed_card_is_requested_printed_and_handed_over() {
     app.get("/v1/admin/cards", owner).await.expect(403, "forbidden");
     app.get("/v1/admin/cards", moderator).await.expect(403, "forbidden");
     app.put(&path, owner, json!({ "state": "ready" })).await.expect(403, "forbidden");
+    // The card carries the student ID, so showing it to an administrator is recorded.
+    let own = app.get("/v1/me/card", owner).await.data();
+    assert!(own["student_id"].is_string());
+    let listed = app.get("/v1/admin/cards", admin).await.data();
+    let mine = listed.as_array().unwrap().iter().find(|r| r["id"] == json!(id)).expect("the request is listed");
+    assert_eq!(mine["card"]["student_id"], own["student_id"]);
+    assert_eq!(app.count("select count(*) from audit_logs where action = 'identity.viewed' and target_id = $1::text", owner).await, 1);
     app.put(&path, admin, json!({ "state": "handed_over" })).await.expect(409, "card_state");
     app.put(&path, admin, json!({ "state": "ready" })).await.done();
     assert_eq!(app.count("select count(*) from notifications where kind = 'card_ready' and user_id = $1", owner).await, 1);

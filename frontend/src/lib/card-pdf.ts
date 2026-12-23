@@ -52,17 +52,17 @@ function* lines(node: Text) {
 	if (line) yield line;
 }
 
-async function paint(face: HTMLElement, art: string, bleed: number) {
+async function paint(face: HTMLElement, art: string) {
 	const canvas = document.createElement('canvas');
-	canvas.width = Math.round((MM.width + 2 * bleed) * PX * DOTS);
-	canvas.height = Math.round((MM.height + 2 * bleed) * PX * DOTS);
+	canvas.width = Math.round(MM.width * PX * DOTS);
+	canvas.height = Math.round(MM.height * PX * DOTS);
 	const pen = canvas.getContext('2d')!;
 	const ground = await picture(art);
 	const cover = Math.max(canvas.width / ground.width, canvas.height / ground.height);
 	pen.drawImage(ground, (canvas.width - ground.width * cover) / 2, (canvas.height - ground.height * cover) / 2, ground.width * cover, ground.height * cover);
 
 	const origin = face.getBoundingClientRect();
-	pen.setTransform(DOTS, 0, 0, DOTS, (bleed * PX - origin.left) * DOTS, (bleed * PX - origin.top) * DOTS);
+	pen.setTransform(DOTS, 0, 0, DOTS, -origin.left * DOTS, -origin.top * DOTS);
 	for (const item of face.querySelectorAll<HTMLElement | SVGElement>('*')) {
 		const box = item.getBoundingClientRect();
 		const style = getComputedStyle(item);
@@ -114,18 +114,17 @@ async function squeeze({ data }: ImageData) {
 	return new Uint8Array(await new Response(new Blob([rgb]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
 }
 
-/** A PDF with one picture filling each page. `bleed` is the extra art around the cut line, in millimetres. */
-async function pdf(pages: ImageData[], bleed: number) {
+/** A PDF with one picture filling each page, the exact size of the card. */
+async function pdf(pages: ImageData[]) {
 	const point = (mm: number) => ((mm * 72) / 25.4).toFixed(3);
-	const [width, height] = [point(MM.width + 2 * bleed), point(MM.height + 2 * bleed)];
-	const trim = [bleed, bleed, bleed + MM.width, bleed + MM.height].map(point).join(' ');
+	const [width, height] = [point(MM.width), point(MM.height)];
 	const objects: (string | [string, Uint8Array<ArrayBuffer>])[] = ['<</Type/Catalog/Pages 2 0 R>>', `<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}]>>`];
 	for (const [i, page] of pages.entries()) {
 		const id = 3 + i * 3;
 		const place = `${width} 0 0 ${height} 0 0 cm /Card Do`;
 		const bytes = await squeeze(page);
 		objects.push(
-			`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${width} ${height}]/BleedBox[0 0 ${width} ${height}]/TrimBox[${trim}]/Contents ${id + 1} 0 R/Resources<</XObject<</Card ${id + 2} 0 R>>>>>>`,
+			`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${width} ${height}]/Contents ${id + 1} 0 R/Resources<</XObject<</Card ${id + 2} 0 R>>>>>>`,
 			`<</Length ${place.length}>>\nstream\n${place}\nendstream`,
 			[`<</Type/XObject/Subtype/Image/Width ${page.width}/Height ${page.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/FlateDecode/Length ${bytes.length}>>\nstream\n`, bytes]
 		);
@@ -155,7 +154,7 @@ async function pdf(pages: ImageData[], bleed: number) {
 }
 
 /** Saves the front and back of the card inside `scene` as a two-page PDF. */
-export async function savePdf(scene: HTMLElement, name: string, bleed: number) {
+export async function savePdf(scene: HTMLElement, name: string) {
 	await document.fonts.ready;
 	// A flat copy at a fixed size, out of sight: the one on the page is tilted, turned and as wide as the screen.
 	const stage = document.createElement('div');
@@ -166,9 +165,9 @@ export async function savePdf(scene: HTMLElement, name: string, bleed: number) {
 	document.body.append(stage);
 	try {
 		const pages: ImageData[] = [];
-		for (const [i, face] of faces.entries()) pages.push(await paint(face, i ? backArt : frontArt, bleed));
+		for (const [i, face] of faces.entries()) pages.push(await paint(face, i ? backArt : frontArt));
 		const link = document.createElement('a');
-		link.href = URL.createObjectURL(await pdf(pages, bleed));
+		link.href = URL.createObjectURL(await pdf(pages));
 		link.download = `${name}.pdf`;
 		link.click();
 		setTimeout(() => URL.revokeObjectURL(link.href), 60_000);

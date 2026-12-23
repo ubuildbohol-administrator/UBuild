@@ -357,7 +357,7 @@ test('social accounts are linked one by one and keep what is typed elsewhere', a
 test('the virtual ID turns over and its QR code leads to the profile', async ({ browser }) => {
 	const page = await (await browser.newContext({ storageState: as('ana') })).newPage();
 	await open(page, '/dashboard/id');
-	await expect(page.getByRole('region', { name: 'Front of the ID' })).toContainText(/UBD-\d{4}-\d{5}/);
+	await expect(page.getByRole('region', { name: 'Front of the ID' })).toContainText(/UBD-\d{2}-\d{4}-\d{3}/);
 	await page.getByRole('button', { name: 'Show the back' }).click();
 	const qr = page.getByRole('img', { name: 'QR code that opens the public profile' });
 	await expect(qr).toBeVisible();
@@ -386,13 +386,13 @@ test('a printed card is requested, downloaded as a PDF and handed over', async (
 	await admin.getByRole('main').getByRole('link', { name: /Dan Sample requested a printed card/ }).first().click();
 	const request = admin.getByRole('listitem').filter({ has: admin.getByRole('link', { name: 'Dan Sample' }) });
 	const waiting = admin.waitForEvent('download');
-	await request.getByRole('button', { name: 'PDF with 3 mm to cut off' }).click();
+	await request.getByRole('button', { name: 'Download PDF' }).click();
 	const file = await waiting;
-	expect(file.suggestedFilename()).toMatch(/^UBD-\d{4}-\d{5}-to-cut\.pdf$/);
+	expect(file.suggestedFilename()).toMatch(/^ubuild-id-[\w-]+\.pdf$/);
 	const pdf = (await readFile(await file.path())).toString('latin1');
 	expect(pdf.startsWith('%PDF-1.4')).toBe(true);
-	// 91.6 by 59.98 millimetres in points, twice: the front and the back.
-	expect(pdf.match(/MediaBox\[0 0 259\.654 170\.022\]/g)).toHaveLength(2);
+	// 85.6 by 53.98 millimetres in points, twice: the front and the back.
+	expect(pdf.match(/MediaBox\[0 0 242\.646 153\.014\]/g)).toHaveLength(2);
 
 	await request.getByRole('button', { name: 'Mark as ready' }).click();
 	await expect(request).toHaveCount(0);

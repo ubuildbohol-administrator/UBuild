@@ -21,7 +21,7 @@ Functions marked `security definer` read past row level security. Each one filte
 | Data | Why | Who can read it |
 | --- | --- | --- |
 | Name, department, affiliation | Shown with published work | Everyone, unless the profile is hidden |
-| Student ID, birthdate, phone, middle name | To verify the affiliation | The person, and administrators. Every administrator view is logged. |
+| Student ID, birthdate, phone, middle name | To verify the affiliation; the student ID is also the number on the ID card | The person, and administrators. Every administrator view is logged, card requests included. |
 | Email, password hash | To sign in | Supabase Auth |
 | View records | To count views | Nobody. A keyed hash of address, browser and day, which cannot be turned back into an address without the key. |
 

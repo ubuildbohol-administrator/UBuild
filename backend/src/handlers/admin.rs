@@ -263,14 +263,18 @@ pub async fn cards(State(state): State<AppState>, viewer: Viewer, Query(q): Quer
     let n = page_no(q.page);
     let mut tx = state.db.begin(Some(viewer.admin()?)).await?;
     let rows: Vec<(Db<CardRequest>, i64)> = sqlx::query_as(
-        "select jsonb_build_object('id', r.id, 'person', app.person(p.id), 'state', r.state, 'created_at', r.created_at,
-           'card', jsonb_build_object('number', p.member_no, 'code', p.card_code, 'joined_at', p.created_at, 'confirmed', p.verification_status = 'verified', 'request', r.state)), count(*) over ()
-         from card_requests r join profiles p on p.id = r.user_id where r.state = $1 order by r.created_at, r.id limit 10 offset $2",
+        "select jsonb_build_object('id', r.id, 'person', app.person(r.user_id), 'state', r.state, 'created_at', r.created_at,
+           'card', jsonb_build_object('number', r.member_no, 'student_id', app.reveal_identity(r.user_id) ->> 'student_id', 'code', r.card_code, 'joined_at', r.joined_at,
+             'confirmed', r.confirmed, 'request', r.state)), r.total
+         from (select c.*, p.member_no, p.card_code, p.created_at as joined_at, p.verification_status = 'verified' as confirmed, count(*) over () as total
+           from card_requests c join profiles p on p.id = c.user_id where c.state = $1 order by c.created_at, c.id limit 10 offset $2) r",
     )
     .bind(validation::optional(q.status).unwrap_or_else(|| "requested".into()))
     .bind((n - 1) * 10)
     .fetch_all(&mut *tx)
     .await?;
+    // Keeps the record that these student IDs were seen.
+    tx.commit().await?;
     let (items, total) = split_total(rows);
     Ok(page(items, total, n, 10))
 }

@@ -112,7 +112,8 @@ model! {
 
     /// What the virtual ID shows besides the person. The code is for the QR link only.
     MemberCard {
-        number: i32, code: String, joined_at: DateTime<Utc>,
+        /// Our own number, for the few accounts without a student ID.
+        number: i32, student_id: Option<String>, code: String, joined_at: DateTime<Utc>,
         /// Whether the university affiliation is confirmed.
         confirmed: bool,
         /// The printed card: requested, ready to collect, or null when there is no open request.

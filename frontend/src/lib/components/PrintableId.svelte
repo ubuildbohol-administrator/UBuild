@@ -1,32 +1,41 @@
 <script lang="ts">
 	import FileDown from '@lucide/svelte/icons/file-down';
-	import { memberNo } from '#lib/format.ts';
+	import type { Snippet } from 'svelte';
 	import { toast } from '#lib/toast.svelte.ts';
 	import type { MemberCard, Person } from '#lib/types.ts';
 	import MemberId from './MemberId.svelte';
 	import { Button } from './ui/button/index.ts';
 
-	/** For administrators: a card with the files to print it from. */
-	let { person, card, qr }: { person: Person; card: Pick<MemberCard, 'number' | 'joined_at' | 'confirmed'>; qr: string } = $props();
+	type Props = {
+		person: Person;
+		card: Pick<MemberCard, 'number' | 'student_id' | 'joined_at' | 'confirmed'>;
+		qr: string;
+		/** Whether to offer the file to print the card from. */
+		print?: boolean;
+		/** More buttons for the row under the card. */
+		children?: Snippet;
+	};
+	let { person, card, qr, print = true, children }: Props = $props();
 	let scene = $state<HTMLElement>();
-	let busy = $state<number>();
+	let busy = $state(false);
 
-	async function save(bleed: number) {
-		if (busy !== undefined || !scene) return;
-		busy = bleed;
+	async function save() {
+		if (busy || !scene) return;
+		busy = true;
 		try {
 			const { savePdf } = await import('#lib/card-pdf.ts');
-			await savePdf(scene, `${memberNo(card)}${bleed ? '-to-cut' : ''}`, bleed);
+			// Named after the username: file names get shared, and the number on the card is private.
+			await savePdf(scene, `ubuild-id-${person.handle}`);
 		} catch (cause) {
 			console.error('Card PDF', cause);
 			toast('The PDF could not be made. Check your connection and try again.', 'error');
 		}
-		busy = undefined;
+		busy = false;
 	}
 </script>
 
 <div bind:this={scene}><MemberId {person} {card} {qr} /></div>
 <div class="mt-5 flex flex-wrap justify-center gap-2">
-	<Button variant="outline" onclick={() => save(0)} aria-busy={busy === 0}><FileDown aria-hidden="true" />PDF, exact card size</Button>
-	<Button variant="outline" onclick={() => save(3)} aria-busy={busy === 3}><FileDown aria-hidden="true" />PDF with 3 mm to cut off</Button>
+	{#if print}<Button onclick={save} aria-busy={busy}><FileDown aria-hidden="true" />Download PDF</Button>{/if}
+	{@render children?.()}
 </div>

@@ -5987,7 +5987,8 @@
               },
               "number": {
                 "type": "integer",
-                "format": "int32"
+                "format": "int32",
+                "description": "Our own number, for the few accounts without a student ID."
               },
               "request": {
                 "type": [
@@ -5995,6 +5996,12 @@
                   "null"
                 ],
                 "description": "The printed card: requested, ready to collect, or null when there is no open request."
+              },
+              "student_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             }
           }
@@ -7949,7 +7956,8 @@
           },
           "number": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "description": "Our own number, for the few accounts without a student ID."
           },
           "request": {
             "type": [
@@ -7957,6 +7965,12 @@
               "null"
             ],
             "description": "The printed card: requested, ready to collect, or null when there is no open request."
+          },
+          "student_id": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },

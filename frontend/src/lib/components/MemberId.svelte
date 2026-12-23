@@ -6,7 +6,7 @@
 	import Verified from './Verified.svelte';
 
 	/** A card the size of a bank card. It leans towards the mouse and turns over when pressed. */
-	let { person, card, qr }: { person: Person; card: Pick<MemberCard, 'number' | 'joined_at' | 'confirmed'>; qr: string } = $props();
+	let { person, card, qr }: { person: Person; card: Pick<MemberCard, 'number' | 'student_id' | 'joined_at' | 'confirmed'>; qr: string } = $props();
 	const number = $derived(memberNo(card));
 	let back = $state(false);
 	let lean = $state({ x: 0, y: 0 });

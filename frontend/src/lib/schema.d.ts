@@ -1640,10 +1640,14 @@ export interface components {
                 confirmed: boolean;
                 /** Format: date-time */
                 joined_at: string;
-                /** Format: int32 */
+                /**
+                 * Format: int32
+                 * @description Our own number, for the few accounts without a student ID.
+                 */
                 number: number;
                 /** @description The printed card: requested, ready to collect, or null when there is no open request. */
                 request?: string | null;
+                student_id?: string | null;
             };
         };
         Data_Meta: {
@@ -2138,10 +2142,14 @@ export interface components {
             confirmed: boolean;
             /** Format: date-time */
             joined_at: string;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description Our own number, for the few accounts without a student ID.
+             */
             number: number;
             /** @description The printed card: requested, ready to collect, or null when there is no open request. */
             request?: string | null;
+            student_id?: string | null;
         };
         MemberInput: {
             can_edit: boolean;
