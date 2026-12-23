@@ -62,6 +62,21 @@ pub async fn sign_up(state: &AppState, email: &str, password: &str) -> Result<Si
     }
 }
 
+/// Emails someone their badge invitation. Supabase only sends its own kinds of email, so this is the sign-in
+/// code email: its template shows the invitation instead whenever the return address is the badge page.
+pub async fn send_badge_invitation(state: &AppState, email: &str) -> Result<()> {
+    let page = format!("{}/settings/badge", state.config.allowed_origins[0]);
+    let response = state
+        .http
+        .post(format!("{}/auth/v1/otp?redirect_to={page}", state.config.supabase_url))
+        .header("apikey", &state.config.supabase_publishable_key)
+        .json(&serde_json::json!({ "email": email, "create_user": false }))
+        .send()
+        .await
+        .map_err(AppError::internal)?;
+    if response.status().is_success() { Ok(()) } else { Err(AppError::internal(format!("badge invitation: {}", response.status()))) }
+}
+
 pub async fn delete_user(state: &AppState, id: Uuid) -> Result<()> {
     let url = format!("{}/auth/v1/admin/users/{id}", state.config.supabase_url);
     let response = privileged(state, state.http.delete(url)).send().await.map_err(AppError::internal)?;

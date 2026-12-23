@@ -231,8 +231,17 @@ test('a new notification appears without reloading', async ({ browser }) => {
 	await mine.getByLabel('Your review').fill(`The bearings run quietly. ${RUN}`);
 	await mine.getByRole('button', { name: 'Post review' }).click();
 	await expect.poll(unread, { timeout: 10_000 }).toBeGreaterThan(before);
-	await bell.click();
-	await expect(ben.getByRole('menu').getByText(/Dan Sample rated/).first()).toBeVisible();
+	await bell.press('Enter');
+	const row = ben.getByRole('menu').getByRole('link', { name: /Dan Sample rated/ }).first();
+	await expect(row).toBeVisible();
+	await expect(row.getByText('DS', { exact: true })).toBeVisible(); // Dan's picture, or initials without one
+	// The keyboard reaches the list: first "Mark all as read", then the newest.
+	await ben.keyboard.press('Tab');
+	await expect(ben.getByRole('button', { name: 'Mark all as read' })).toBeFocused();
+	await ben.keyboard.press('Tab');
+	await expect(row).toBeFocused();
+	await ben.keyboard.press('Escape');
+	await expect(ben.getByRole('menu')).toHaveCount(0);
 });
 
 test.describe('administration', () => {

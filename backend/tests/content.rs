@@ -228,3 +228,69 @@ async fn social_accounts_take_a_username_or_a_link_and_follow_privacy() {
     app.put("/v1/me/profile", me, profile).await.done();
     assert!(app.get(&path, None).await.data()["tiktok_url"].is_null());
 }
+
+#[tokio::test]
+async fn the_first_twenty_are_invited_to_the_badge_and_accepting_shows_it() {
+    let app = app().await;
+    let (person, other) = (app.verified("CS").await, app.verified("CS").await);
+    app.put("/v1/me/badge", other, Value::Null).await.expect(404, "no_badge_offer");
+
+    // Emails are marked as sent, so a running server does not write to anybody.
+    sqlx::query("insert into badge_offers (user_id, emailed_at) values ($1, now())").bind(person).execute(&app.admin).await.unwrap();
+    let me = app.get("/v1/me", person).await.data();
+    assert_eq!((&me["badge"], &me["person"]["verified"]), (&json!("offered"), &json!(false)));
+    app.put("/v1/me/badge", person, Value::Null).await.expect(409, "badge_needs_project");
+    let (project, _) = app.published(person).await;
+    assert_eq!(app.get("/v1/me", person).await.data()["badge"], "ready");
+    app.put("/v1/me/badge", person, Value::Null).await.done();
+    app.put("/v1/me/badge", person, Value::Null).await.done();
+    assert_eq!(app.get("/v1/me", person).await.data()["person"]["pioneer"], true);
+    // It is theirs for good.
+    sqlx::query("update projects set state = 'archived' where id = $1").bind(project).execute(&app.admin).await.unwrap();
+    let me = app.get("/v1/me", person).await.data();
+    assert_eq!((&me["badge"], &me["person"]["verified"]), (&json!("accepted"), &json!(true)));
+    // The mark never stands beside someone whose affiliation is not confirmed.
+    sqlx::query("update profiles set verification_status = 'pending' where id = $1").bind(person).execute(&app.admin).await.unwrap();
+    assert_eq!(app.get("/v1/me", person).await.data()["person"]["verified"], false);
+    sqlx::query("delete from badge_offers where user_id = $1").bind(person).execute(&app.admin).await.unwrap();
+
+    // Handing out the places looks at everybody, so it runs in a transaction that is thrown away.
+    let mut tx = app.admin.begin().await.unwrap();
+    sqlx::raw_sql("delete from badge_offers").execute(&mut *tx).await.unwrap();
+    let first = "select p.id from profiles p join auth.users u on u.id = p.id where u.email_confirmed_at is not null and p.title is null and p.suspended_at is null order by p.created_at, p.id";
+    let line: Vec<Uuid> = sqlx::query_scalar(first).fetch_all(&mut *tx).await.unwrap();
+    sqlx::query("update profiles set title = 'Runs UBuild' where id = $1").bind(line[0]).execute(&mut *tx).await.unwrap();
+    let given: i32 = sqlx::query_scalar("select app.offer_badges()").fetch_one(&mut *tx).await.unwrap();
+    let invited: Vec<Uuid> =
+        sqlx::query_scalar("select o.user_id from badge_offers o join profiles p on p.id = o.user_id order by p.created_at, p.id")
+            .fetch_all(&mut *tx)
+            .await
+            .unwrap();
+    assert_eq!(invited, line[1..].iter().take(20).copied().collect::<Vec<_>>(), "by registration, without people who run UBuild");
+    assert_eq!(given as usize, invited.len());
+    // Whoever publishes after being invited hears once that the badge can be claimed.
+    sqlx::query("update badge_offers set ready_at = null").execute(&mut *tx).await.unwrap();
+    let ready = "select count(*) from notifications where kind = 'badge' and data @> '{\"approved\": true}'";
+    let before: i64 = sqlx::query_scalar(ready).fetch_one(&mut *tx).await.unwrap();
+    let due: i64 =
+        sqlx::query_scalar("select count(*) from badge_offers where app.on_published_project(user_id)").fetch_one(&mut *tx).await.unwrap();
+    for _ in 0..2 {
+        sqlx::query("select app.offer_badges()").execute(&mut *tx).await.unwrap();
+        assert_eq!(sqlx::query_scalar::<_, i64>(ready).fetch_one(&mut *tx).await.unwrap(), before + due);
+    }
+    let told: i64 = sqlx::query_scalar("select count(distinct user_id) from notifications where kind = 'badge' and user_id = any($1)")
+        .bind(&invited)
+        .fetch_one(&mut *tx)
+        .await
+        .unwrap();
+    assert_eq!(told as usize, invited.len());
+    let again: i32 = sqlx::query_scalar("select app.offer_badges()").fetch_one(&mut *tx).await.unwrap();
+    if invited.len() == 20 {
+        assert_eq!(again, 0, "the places are gone");
+    }
+    // Each invitation is handed out for sending once.
+    let a: Option<Uuid> = sqlx::query_scalar("select user_id from app.next_badge_email()").fetch_optional(&mut *tx).await.unwrap();
+    let b: Option<Uuid> = sqlx::query_scalar("select user_id from app.next_badge_email()").fetch_optional(&mut *tx).await.unwrap();
+    assert!(a.is_some() && a != b);
+    tx.rollback().await.unwrap();
+}

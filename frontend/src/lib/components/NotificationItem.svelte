@@ -1,10 +1,18 @@
 <script lang="ts">
+	import Bell from '@lucide/svelte/icons/bell';
+	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import { ago, dateTime } from '#lib/format.ts';
 	import type { Notification } from '#lib/types.ts';
+	import Avatar from './Avatar.svelte';
+	import ProjectTile from './ProjectTile.svelte';
+	import Verified from './Verified.svelte';
 
 	let { item, onopen }: { item: Notification; onopen?: () => void } = $props();
 
 	const who = $derived(item.actor?.name ?? 'Someone');
+	// What a person did shows the person; news about a project shows the project.
+	const person = $derived(['review', 'comment', 'reply', 'invitation', 'invitation_accepted'].includes(item.kind) ? item.actor : null);
+	const Icon = $derived(item.kind === 'verification' ? ShieldCheck : Bell);
 	const title = $derived(item.title ?? 'your project');
 	const project = $derived(item.slug ? `/projects/${item.slug}` : undefined);
 	const view = $derived.by((): [string, string] => {
@@ -30,13 +38,19 @@
 				return [`${title} finished the week in place ${item.rank}. Congratulations!`, '/leaderboard/archive'];
 			case 'verification':
 				return item.approved ? ['Your university affiliation is verified. You can now publish, vote and review.', '/dashboard'] : [`Your affiliation could not be verified${item.note ? `: ${item.note}` : '.'}`, '/settings/identity?edit'];
+			case 'badge':
+				return [item.approved ? 'Your free verified badge is ready to claim.' : 'You are one of the first 20 members. Publish one project to claim a free verified badge.', '/settings/badge'];
 			default:
 				return ['You have a new notification.', '/dashboard/notifications'];
 		}
 	});
 </script>
 
-<a href={view[1]} onclick={onopen} class="hover:bg-muted/60 flex gap-3 px-4 py-3 text-sm transition-colors">
-	<span class="mt-1.5 size-2 shrink-0 rounded-full {item.read ? '' : 'bg-primary'}">{#if !item.read}<span class="sr-only">Unread</span>{/if}</span>
-	<span><span class="block {item.read ? '' : 'font-semibold'}">{view[0]}</span><time datetime={item.created_at} title={dateTime(item.created_at)} class="text-muted-foreground">{ago(item.created_at)}</time></span>
+<a href={view[1]} onclick={onopen} class="hover:bg-muted/60 flex items-center gap-3 px-4 py-3 text-sm transition-colors">
+	{#if person}<Avatar {person} class="size-10 text-xs" />
+	{:else if item.icon}<ProjectTile project={item.icon} draft={!item.slug} class="size-10" />
+	{:else if item.kind === 'badge'}<Verified pioneer class="size-10" />
+	{:else}<span class="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-full"><Icon class="size-5" aria-hidden="true" /></span>{/if}
+	<span class="min-w-0 flex-1"><span class="block break-words {item.read ? '' : 'font-semibold'}">{view[0]}</span><time datetime={item.created_at} title={dateTime(item.created_at)} class="text-muted-foreground">{ago(item.created_at)}</time></span>
+	{#if !item.read}<span class="bg-primary size-2 shrink-0 rounded-full"><span class="sr-only">Unread</span></span>{/if}
 </a>

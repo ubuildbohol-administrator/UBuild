@@ -1940,6 +1940,41 @@
         ]
       }
     },
+    "/v1/me/badge": {
+      "put": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Claims the badge this person was invited to. Needs one published project.",
+        "operationId": "accept_badge",
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/me/bookmarks": {
       "get": {
         "tags": [
@@ -5578,6 +5613,13 @@
               "deletion_requested"
             ],
             "properties": {
+              "badge": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The badge of the first 20 builders: offered, ready once they are on a published project, accepted, or null without an invitation."
+              },
               "deletion_requested": {
                 "type": "boolean"
               },
@@ -6280,6 +6322,7 @@
                 "name",
                 "affiliation",
                 "verified",
+                "pioneer",
                 "department"
               ],
               "properties": {
@@ -6305,6 +6348,10 @@
                 },
                 "name": {
                   "type": "string"
+                },
+                "pioneer": {
+                  "type": "boolean",
+                  "description": "Carries the badge of the first 20 builders instead of the usual check mark."
                 },
                 "verified": {
                   "type": "boolean"
@@ -7466,6 +7513,13 @@
           "deletion_requested"
         ],
         "properties": {
+          "badge": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The badge of the first 20 builders: offered, ready once they are on a published project, accepted, or null without an invitation."
+          },
           "deletion_requested": {
             "type": "boolean"
           },
@@ -7770,6 +7824,17 @@
           "created_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "icon": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProjectIcon",
+                "description": "The public version's pictures, or the newest version's before that. Null once the reader may not see the project."
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "id": {
             "type": "string",
@@ -8211,6 +8276,17 @@
                 "created_at": {
                   "type": "string",
                   "format": "date-time"
+                },
+                "icon": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ProjectIcon",
+                      "description": "The public version's pictures, or the newest version's before that. Null once the reader may not see the project."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 },
                 "id": {
                   "type": "string",
@@ -8662,6 +8738,7 @@
           "name",
           "affiliation",
           "verified",
+          "pioneer",
           "department"
         ],
         "properties": {
@@ -8687,6 +8764,10 @@
           },
           "name": {
             "type": "string"
+          },
+          "pioneer": {
+            "type": "boolean",
+            "description": "Carries the badge of the first 20 builders instead of the usual check mark."
           },
           "verified": {
             "type": "boolean"
@@ -9238,6 +9319,34 @@
           },
           "version": {
             "$ref": "#/components/schemas/DraftVersion"
+          }
+        }
+      },
+      "ProjectIcon": {
+        "type": "object",
+        "required": [
+          "department"
+        ],
+        "properties": {
+          "cover": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Cover"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "department": {
+            "$ref": "#/components/schemas/Department"
+          },
+          "logo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           }
         }
       },

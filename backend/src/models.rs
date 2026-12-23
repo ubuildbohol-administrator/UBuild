@@ -42,7 +42,9 @@ model! {
         id: Uuid, handle: String, name: String,
         /// Changes whenever the picture does; null when there is none.
         avatar: Option<String>,
-        affiliation: String, verified: bool, department: Department,
+        affiliation: String, verified: bool,
+        /// Carries the badge of the first 20 builders instead of the usual check mark.
+        pioneer: bool, department: Department,
     }
     Cover { id: Uuid, width: i32, height: i32, alt: Option<String> }
     ProjectCard {
@@ -116,7 +118,9 @@ model! {
         last_used_at: DateTime<Utc>,
         current: bool,
     }
-    Me { person: Person, role: String, verification_status: String, verification_note: Option<String>, suspended: bool, two_step: bool, unread: i64, invitations: i64, deletion_requested: bool }
+    Me { person: Person, role: String, verification_status: String, verification_note: Option<String>, suspended: bool, two_step: bool, unread: i64, invitations: i64, deletion_requested: bool,
+        /// The badge of the first 20 builders: offered, ready once they are on a published project, accepted, or null without an invitation.
+        badge: Option<String> }
     MyProfile { handle: String, bio: String, github_url: Option<String>, linkedin_url: Option<String>, facebook_url: Option<String>, instagram_url: Option<String>, tiktok_url: Option<String>, youtube_url: Option<String>, x_url: Option<String>, portfolio_url: Option<String>, is_public: bool, show_achievements: bool }
     Identity {
         first_name: String, middle_name: Option<String>, surname: String, birthdate: NaiveDate, phone: String, student_id: Option<String>,
@@ -132,8 +136,11 @@ model! {
         rejection_reason: Option<String>, is_owner: bool, can_edit: bool, role_title: String, published_at: Option<DateTime<Utc>>, updated_at: DateTime<Utc>, stats: ProjectStats,
     }
     Invitation { id: Uuid, project_id: Uuid, title: String, role_title: String, can_edit: bool, invited_by: Option<Person>, created_at: DateTime<Utc> }
+    ProjectIcon { logo: Option<Uuid>, cover: Option<Cover>, department: Department }
     Notification {
         id: Uuid, kind: String, title: Option<String>, slug: Option<String>, project_id: Option<Uuid>, actor: Option<Person>,
+        /// The public version's pictures, or the newest version's before that. Null once the reader may not see the project.
+        icon: Option<ProjectIcon>,
         rank: Option<i32>, approved: Option<bool>, note: Option<String>, read: bool, created_at: DateTime<Utc>,
     }
     ViewerProjectState { id: Uuid, voted: bool, bookmarked: bool, member: bool, votes: i32, week_votes: i32 }

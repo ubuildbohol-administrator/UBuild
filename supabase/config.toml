@@ -259,7 +259,7 @@ subject = "Confirm your UBuild email"
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.magic_link]
-subject = "Your UBuild sign-in code"
+subject = '{{ if eq .RedirectTo (printf "%s/settings/badge" .SiteURL) (printf "%ssettings/badge" .SiteURL) }}Your free UBuild verified badge{{ else }}Your UBuild sign-in code{{ end }}'
 content_path = "./supabase/templates/code.html"
 [auth.email.template.recovery]
 subject = "Reset your UBuild password"

@@ -36,11 +36,22 @@ pub async fn me(State(state): State<AppState>, viewer: Viewer) -> Result<Respons
         "select jsonb_build_object('person', app.person(p.id), 'role', app.role_of(p.id), 'verification_status', p.verification_status, 'verification_note', d.verification_note,
            'suspended', p.suspended_at is not null, 'two_step', p.two_step, 'unread', (select count(*) from notifications where user_id = p.id and read_at is null),
            'invitations', (select count(*) from project_members where user_id = p.id and status = 'invited'),
-           'deletion_requested', exists (select from deletion_requests where user_id = p.id))
+           'deletion_requested', exists (select from deletion_requests where user_id = p.id),
+           'badge', (select case when accepted_at is not null then 'accepted' when app.on_published_project(p.id) then 'ready' else 'offered' end from badge_offers where user_id = p.id))
          from profiles p join private_user_details d on d.user_id = p.id where p.id = $1",
         viewer.id
     )?;
     Ok(ok(me.ok_or_else(AppError::unauthenticated)?))
+}
+
+/// Claims the badge this person was invited to. Needs one published project.
+#[utoipa::path(put, path = "/v1/me/badge", tag = "me", security(("bearer" = [])), responses((status = 204), (status = 404, body = ErrorResponse), (status = 409, body = ErrorResponse)))]
+pub async fn accept_badge(State(state): State<AppState>, viewer: Viewer) -> Result<Response> {
+    let mut tx = state.db.begin(Some(viewer.active()?)).await?;
+    exec!(tx, "select app.accept_badge()")?;
+    tx.commit().await?;
+    state.cache.clear(); // the mark shows wherever the name does
+    Ok(done())
 }
 
 #[utoipa::path(get, path = "/v1/me/profile", tag = "me", security(("bearer" = [])), responses((status = 200, body = Data<MyProfile>)))]
@@ -184,7 +195,11 @@ pub async fn notifications(State(state): State<AppState>, viewer: Viewer, Query(
     let rows: Vec<(Db<Notification>, i64)> = sqlx::query_as(
         "select jsonb_build_object('id', n.id, 'kind', n.kind, 'title', n.data->>'title', 'project_id', n.project_id, 'actor', app.person(n.actor_id), 'rank', (n.data->>'rank')::int,
            'approved', (n.data->>'approved')::boolean, 'note', n.data->>'note', 'read', n.read_at is not null, 'created_at', n.created_at,
-           'slug', (select p.slug from projects p where p.id = n.project_id and p.state = 'published')), count(*) over ()
+           'slug', (select p.slug from projects p where p.id = n.project_id and p.state = 'published'),
+           'icon', (select jsonb_build_object('logo', right(v.logo_path, 36), 'department', app.department_json(d),
+               'cover', (select jsonb_build_object('id', i.id, 'width', i.width, 'height', i.height) from project_images i where i.version_id = v.id order by i.is_cover desc, i.position limit 1))
+             from projects p join project_versions v on v.project_id = p.id and (p.state <> 'published' or v.id = p.published_version_id)
+             join departments d on d.id = v.primary_department_id where p.id = n.project_id order by v.created_at desc limit 1)), count(*) over ()
          from notifications n where n.user_id = $1 order by n.created_at desc, n.id limit 20 offset $2",
     )
     .bind(viewer.id)

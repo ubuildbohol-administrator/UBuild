@@ -494,6 +494,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/badge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Claims the badge this person was invited to. Needs one published project. */
+        put: operations["accept_badge"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/bookmarks": {
         parameters: {
             query?: never;
@@ -1500,6 +1517,8 @@ export interface components {
         };
         Data_Me: {
             data: {
+                /** @description The badge of the first 20 builders: offered, ready once they are on a published project, accepted, or null without an invitation. */
+                badge?: string | null;
                 deletion_requested: boolean;
                 /** Format: int64 */
                 invitations: number;
@@ -1671,6 +1690,8 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 name: string;
+                /** @description Carries the badge of the first 20 builders instead of the usual check mark. */
+                pioneer: boolean;
                 verified: boolean;
             }[];
         };
@@ -1974,6 +1995,8 @@ export interface components {
             id?: string | null;
         };
         Me: {
+            /** @description The badge of the first 20 builders: offered, ready once they are on a published project, accepted, or null without an invitation. */
+            badge?: string | null;
             deletion_requested: boolean;
             /** Format: int64 */
             invitations: number;
@@ -2051,6 +2074,7 @@ export interface components {
             approved?: boolean | null;
             /** Format: date-time */
             created_at: string;
+            icon?: components["schemas"]["ProjectIcon"] | null;
             /** Format: uuid */
             id: string;
             kind: string;
@@ -2162,6 +2186,7 @@ export interface components {
                 approved?: boolean | null;
                 /** Format: date-time */
                 created_at: string;
+                icon?: components["schemas"]["ProjectIcon"] | null;
                 /** Format: uuid */
                 id: string;
                 kind: string;
@@ -2293,6 +2318,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+            /** @description Carries the badge of the first 20 builders instead of the usual check mark. */
+            pioneer: boolean;
             verified: boolean;
         };
         Post: components["schemas"]["PostCard"] & {
@@ -2428,6 +2455,12 @@ export interface components {
             slug: string;
             state: string;
             version: components["schemas"]["DraftVersion"];
+        };
+        ProjectIcon: {
+            cover?: components["schemas"]["Cover"] | null;
+            department: components["schemas"]["Department"];
+            /** Format: uuid */
+            logo?: string | null;
         };
         ProjectStats: {
             /** Format: double */
@@ -3756,6 +3789,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    accept_badge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
         };
     };

@@ -49,7 +49,7 @@
 	<a href="/u/{me.person.handle}" class="panel active:bg-muted flex items-center gap-4 p-4 transition-colors">
 		<Avatar person={me.person} class="size-18 text-2xl" />
 		<span class="min-w-0 flex-1">
-			<span class="flex items-center gap-1.5 text-xl leading-tight font-bold"><span class="truncate">{me.person.name}</span>{#if me.person.verified}<Verified class="size-5" />{/if}</span>
+			<span class="flex items-center gap-1.5 text-xl leading-tight font-bold"><span class="truncate">{me.person.name}</span>{#if me.person.verified}<Verified pioneer={me.person.pioneer} class="size-5" />{/if}</span>
 			<span class="text-muted-foreground block truncate">@{me.person.handle}</span>
 			<span class="text-primary mt-1 block text-sm font-semibold">See your public profile</span>
 		</span>

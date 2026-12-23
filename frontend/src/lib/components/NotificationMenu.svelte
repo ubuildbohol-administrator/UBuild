@@ -15,6 +15,7 @@
 	let open = $state(false);
 	let items = $state<Notification[]>();
 	let error = $state('');
+	let panel = $state<HTMLElement>();
 
 	async function load() {
 		error = '';
@@ -83,19 +84,24 @@
 			</Button>
 		{/snippet}
 	</Menu.Trigger>
-	<Menu.Content align="end" class="w-[min(24rem,calc(100vw-2rem))] p-0">
-		<div class="flex items-center justify-between border-b px-4 py-2">
-			<p class="font-semibold">Notifications</p>
-			{#if unread}<Button variant="link" size="sm" class="px-0" onclick={() => read()}>Mark all as read</Button>{/if}
+	<!-- The panel takes the focus, so a tap does not draw a ring around its first button. -->
+	<Menu.Content align="end" onOpenAutoFocus={(event) => { event.preventDefault(); panel?.focus(); }} class="w-[min(24rem,calc(100vw-2rem))] rounded-xl p-0 shadow-xl">
+		<!-- A menu leaves on Tab; this one holds links, so Tab must walk through them. -->
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<div bind:this={panel} tabindex="-1" class="outline-none" onkeydown={(event) => event.key === 'Tab' && event.stopPropagation()}>
+			<div class="flex items-center justify-between border-b px-4 py-2">
+				<p class="font-semibold">Notifications</p>
+				{#if unread}<Button variant="link" size="sm" class="px-0" onclick={() => read()}>Mark all as read</Button>{/if}
+			</div>
+			<div class="max-h-[min(32rem,60dvh)] divide-y overflow-y-auto overscroll-contain">
+				{#if error}<p class="p-4 text-sm" role="alert">{error}</p>
+				{:else if !items}<div class="p-4"><SkeletonLoader label="Loading notifications" /></div>
+				{:else}
+					{#each items.slice(0, 8) as item (item.id)}<NotificationItem {item} onopen={() => { open = false; if (!item.read) read(item.id); }} />
+					{:else}<p class="text-muted-foreground p-6 text-center text-sm">Nothing yet. Reviews and invitations show up here.</p>{/each}
+				{/if}
+			</div>
+			<a href="/dashboard/notifications" onclick={() => (open = false)} class="link block border-t px-4 py-2.5 text-center text-sm">See all notifications</a>
 		</div>
-		<div class="max-h-96 divide-y overflow-y-auto">
-			{#if error}<p class="p-4 text-sm" role="alert">{error}</p>
-			{:else if !items}<div class="p-4"><SkeletonLoader label="Loading notifications" /></div>
-			{:else}
-				{#each items.slice(0, 8) as item (item.id)}<NotificationItem {item} onopen={() => { open = false; if (!item.read) read(item.id); }} />
-				{:else}<p class="text-muted-foreground p-6 text-center text-sm">Nothing yet. Reviews and invitations show up here.</p>{/each}
-			{/if}
-		</div>
-		<a href="/dashboard/notifications" onclick={() => (open = false)} class="link block border-t px-4 py-2.5 text-center text-sm">See all notifications</a>
 	</Menu.Content>
 </Menu.Root>

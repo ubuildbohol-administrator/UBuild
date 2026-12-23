@@ -61,6 +61,7 @@ begin
     E'Routes were recorded by riding each line with a GPS logger.\n\nThe search runs in the browser and works offline after the first visit.',
     'web-application', 'deployed', 'individual', array['Svelte', 'Rust']);
 
+  insert into public.badge_offers (user_id, emailed_at, accepted_at) select id, now(), now() from public.profiles where id in (ana, ben, dan); -- Cara can still claim hers
   perform pg_temp.act_as(ana);
   perform app.invite_member(p1, (select handle from public.profiles where id = ben), 'Mechanical Designer', false);
   select id into m from public.project_members where project_id = p1 and user_id = ben;

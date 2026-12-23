@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <meta name="color-scheme" content="light">
-<title>Your sign-in code</title>
+<title>UBuild</title>
 </head>
 <body style="margin:0;padding:0;background:#f1f3f8;">
-<div style="display:none;max-height:0;overflow:hidden;">Enter this code on UBuild to continue.</div>
+<div style="display:none;max-height:0;overflow:hidden;">{{ if eq .RedirectTo (printf "%s/settings/badge" .SiteURL) (printf "%ssettings/badge" .SiteURL) }}You are one of the first 20 members. Publish one project to claim it.{{ else }}Enter this code on UBuild to continue.{{ end }}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f3f8;">
 <tr><td align="center" style="padding:32px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;font-family:Archivo,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#131a2c;">
@@ -18,10 +18,19 @@
 </tr></table>
 </td></tr>
 <tr><td style="background:#ffffff;border-radius:24px;padding:36px 32px;">
+{{ if eq .RedirectTo (printf "%s/settings/badge" .SiteURL) (printf "%ssettings/badge" .SiteURL) }}
+<h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;letter-spacing:-0.4px;">Publish one project, get verified for free</h1>
+<p style="margin:0 0 28px;font-size:16px;line-height:1.55;color:#525c73;">You are one of the first 20 members of UBuild, so we made a verified badge that only the first 20 builders can carry. Publish one project and claim it. It is free and stays beside your name for good. If your project is already published, you can claim it now.</p>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#1f3fae;border-radius:999px;">
+<a href="{{ .RedirectTo }}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:700;line-height:1;color:#ffffff;text-decoration:none;">Get the badge</a>
+</td></tr></table>
+<p style="margin:28px 0 0;padding-top:20px;border-top:1px solid #e3e7f0;font-size:14px;line-height:1.55;color:#525c73;">If you do not want it, you can ignore this email. UBuild never asks for your password by email.</p>
+{{ else }}
 <h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;letter-spacing:-0.4px;">Your sign-in code</h1>
 <p style="margin:0 0 28px;font-size:16px;line-height:1.55;color:#525c73;">Enter this code on UBuild to continue.</p>
 <p style="margin:0;background:#f1f3f8;border-radius:16px;padding:22px 12px;text-align:center;font-size:34px;font-weight:800;letter-spacing:8px;line-height:1;color:#1f3fae;">{{ .Token }}</p>
 <p style="margin:28px 0 0;padding-top:20px;border-top:1px solid #e3e7f0;font-size:14px;line-height:1.55;color:#525c73;">Never share this code. The UBuild team will not ask you for it. If you did not try to sign in, someone knows your password, so change it now.</p>
+{{ end }}
 </td></tr>
 <tr><td style="padding:20px 8px 0;font-size:13px;line-height:1.5;color:#525c73;">Student innovation at the University of Bohol.</td></tr>
 </table>

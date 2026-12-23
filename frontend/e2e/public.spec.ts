@@ -45,7 +45,7 @@ test('hovering a name shows a small profile, and Escape closes it', async ({ pag
 	await open(page, PROJECT);
 	await page.getByRole('complementary').getByRole('link', { name: 'Ana Sample' }).hover();
 	const card = page.locator('[popover]:popover-open');
-	await expect(card).toContainText('affiliation verified');
+	await expect(card).toContainText('Student');
 	await page.keyboard.press('Escape');
 	await expect(card).toHaveCount(0);
 });

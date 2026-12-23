@@ -16,7 +16,7 @@ website by itself, so run `supabase db push` first when there are new migrations
    - Site URL: the website's address. Redirect URLs: `https://<website>/**`.
    - Email confirmation on, secure password change on, minimum password length 10 with letters and digits.
    - Keep new sign-ups **allowed**: the UBuild API registers people through them. An account made around UBuild has no profile and can do nothing.
-   - Email templates: paste `supabase/templates/confirmation.html`, `recovery.html`, and `code.html` (called Magic Link there). The links must keep pointing at `/auth/confirm`.
+   - Email templates: paste `supabase/templates/confirmation.html`, `recovery.html`, and `code.html` (called Magic Link there). That one also carries the badge invitation; copy its subject from `supabase/config.toml` too. The links must keep pointing at `/auth/confirm`.
    - A real SMTP service. The built-in one is only for trying things out.
    - Signing keys: use asymmetric keys, and leave `SUPABASE_JWT_SECRET` unset.
 5. **Raise the Auth rate limits.** Sign-ins come from the website's server, so Supabase sees one address for everyone. The

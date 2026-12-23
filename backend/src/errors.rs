@@ -67,6 +67,8 @@ fn message_for(code: &str) -> &'static str {
         "member_not_found" => "That team member does not exist.",
         "invitation_not_found" => "This invitation is no longer available.",
         "owner_cannot_leave" => "The project owner cannot leave the team.",
+        "badge_needs_project" => "Publish a project first, then claim your badge.",
+        "no_badge_offer" => "There is no invitation for this account.",
         "comment_not_found" => "That comment is no longer available.",
         "slow_down" => "You are posting too quickly. Wait a moment and try again.",
         "review_removed" => "A moderator removed this review, so it cannot be changed.",

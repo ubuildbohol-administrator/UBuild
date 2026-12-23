@@ -4,6 +4,20 @@ import { as, open, RUN } from './helpers.ts';
 test.describe('a verified member', () => {
 	test.use({ storageState: as('cara') });
 
+	test('claims the badge of the first 20 builders and is welcomed', async ({ page }) => {
+		await open(page, '/settings/badge');
+		const claim = page.getByRole('button', { name: 'Claim the badge' });
+		// Claimed for good, so only the first run on a database can press it.
+		if (await claim.count()) {
+			await claim.click();
+			const welcome = page.getByRole('dialog', { name: 'Welcome to the first 20' });
+			await welcome.getByRole('link', { name: 'See your profile' }).click();
+			await expect(page).toHaveURL(/\/u\//);
+		} else await expect(page.getByRole('heading', { level: 1 })).toHaveText('The badge is yours');
+		await open(page, '/projects/bamboo-covered-court');
+		await expect(page.getByRole('complementary').getByRole('img', { name: 'Verified, one of the first 20 builders' }).first()).toBeVisible();
+	});
+
 	test('votes once, takes it back and votes again', async ({ page }) => {
 		await open(page, '/projects/hand-cranked-coconut-dehusker');
 		const button = page.getByRole('complementary').getByRole('button', { name: /Upvote/ });
@@ -127,5 +141,13 @@ test.describe('someone not verified yet', () => {
 		await page.getByRole('button', { name: 'Delete draft' }).click();
 		await page.getByRole('dialog').getByRole('button', { name: 'Delete draft' }).click();
 		await expect(page).toHaveURL('/dashboard/projects');
+	});
+	test('is invited to the free badge and told what it takes', async ({ page }) => {
+		await open(page, '/dashboard/notifications');
+		await page.getByRole('main').getByRole('link', { name: /Publish one project to claim a free verified badge/ }).click();
+		await expect(page).toHaveURL('/settings/badge');
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Publish a project, claim this badge');
+		await expect(page.getByRole('button', { name: 'Claim the badge' })).toHaveCount(0);
+		await expect(page.getByRole('main').getByRole('link', { name: 'Submit a project' })).toBeVisible();
 	});
 });

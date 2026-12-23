@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Check from '@lucide/svelte/icons/check';
 	import { enhance } from '$app/forms';
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import NotificationItem from '#lib/components/NotificationItem.svelte';
@@ -23,7 +24,7 @@
 			{#each data.items as item (item.id)}
 				<li class="flex items-center">
 					<div class="min-w-0 flex-1"><NotificationItem {item} /></div>
-					{#if !item.read}<form method="POST" class="pr-3" use:enhance={submit()}><input type="hidden" name="id" value={item.id} /><Button type="submit" variant="ghost" size="sm">Mark as read</Button></form>{/if}
+					{#if !item.read}<form method="POST" class="pr-2 sm:pr-3" use:enhance={submit()}><input type="hidden" name="id" value={item.id} /><Button type="submit" variant="ghost" size="sm"><Check class="sm:hidden" aria-hidden="true" /><span class="max-sm:sr-only">Mark as read</span></Button></form>{/if}
 				</li>
 			{/each}
 		</ul>

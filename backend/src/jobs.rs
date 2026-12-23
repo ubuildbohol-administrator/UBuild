@@ -2,6 +2,7 @@
 use std::time::Duration;
 
 use tokio::time::{MissedTickBehavior, interval};
+use uuid::Uuid;
 
 use crate::{errors::Result, exec, services::images::VARIANTS, services::supabase, state::AppState};
 
@@ -38,5 +39,23 @@ pub async fn maintain(state: &AppState) -> Result<()> {
         exec!(tx, "delete from storage_garbage where storage_path = any($1)", &folders)?;
     }
     tx.commit().await?;
+
+    let mut tx = state.db.begin(None).await?;
+    exec!(tx, "select app.offer_badges()")?;
+    tx.commit().await?;
+    // Three each time: invitations share the hourly email limit with sign-in codes.
+    for _ in 0..3 {
+        let mut tx = state.db.begin(None).await?;
+        let next: Option<(Uuid, String)> =
+            sqlx::query_as("select user_id, email from app.next_badge_email()").fetch_optional(&mut *tx).await?;
+        tx.commit().await?;
+        let Some((user, email)) = next else { break };
+        if let Err(error) = supabase::send_badge_invitation(state, &email).await {
+            let mut tx = state.db.begin(None).await?;
+            exec!(tx, "select app.badge_email_failed($1)", user)?;
+            tx.commit().await?;
+            return Err(error);
+        }
+    }
     Ok(())
 }

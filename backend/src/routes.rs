@@ -70,6 +70,7 @@ fn api() -> OpenApiRouter<AppState> {
         .routes(routes!(public::find_users))
         .routes(routes!(public::profile))
         .routes(routes!(account::register))
+        .routes(routes!(me::accept_badge))
         .routes(routes!(me::me))
         .routes(routes!(me::get_profile, me::put_profile))
         .routes(routes!(me::get_identity, me::put_identity))

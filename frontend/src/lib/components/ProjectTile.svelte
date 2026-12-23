@@ -11,6 +11,6 @@
 
 <span class="app-icon tint flex shrink-0 items-center justify-center {className}" style:--dept={project.department.color}>
 	{#if project.logo}<img src="{draft ? '/media' : `${PUBLIC_API_URL}/v1/media`}/logos/{project.logo}" alt="" width="400" height="400" loading="lazy" decoding="async" class="bg-card size-full object-cover" />
-	{:else if project.cover}<ProjectImage image={project.cover} alt="" variant="thumb" class="size-full object-cover" />
+	{:else if project.cover}<ProjectImage image={project.cover} alt="" variant="thumb" {draft} class="size-full object-cover" />
 	{:else}<DepartmentIcon name={project.department.icon} class="size-1/2" />{/if}
 </span>

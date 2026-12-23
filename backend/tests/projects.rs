@@ -35,6 +35,7 @@ async fn a_project_goes_from_draft_to_published_and_back_through_review() {
     assert_eq!(state().await, "rejected");
     let notes = app.get("/v1/me/notifications", owner).await.data();
     assert_eq!(notes[0]["kind"], "project_rejected");
+    assert_eq!(notes[0]["icon"]["department"]["abbr"], "CPE", "a private project shows its picture to its own team");
     let mine = app.get("/v1/me/projects", owner).await.data();
     let row = mine.as_array().unwrap().iter().find(|r| r["id"] == json!(id)).unwrap();
     assert_eq!(row["rejection_reason"], "Add your sources.");

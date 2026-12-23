@@ -21,6 +21,8 @@
 	--warning: light-dark(#8a5a00, #f2c14e);
 	/* The check mark next to people whose affiliation was confirmed. */
 	--verified: light-dark(#1668e3, #4f93ff);
+	--pioneer: #1b2a78;
+	--pioneer-rim: #f2b632;
 	--gold: #f2b632;
 	--gold-foreground: #131a2c;
 	/* The blocks of the U on the home page: brand blue in both themes, so white text always reads. */
@@ -62,6 +64,8 @@
 	--color-success: var(--success);
 	--color-warning: var(--warning);
 	--color-verified: var(--verified);
+	--color-pioneer: var(--pioneer);
+	--color-pioneer-rim: var(--pioneer-rim);
 	--color-gold: var(--gold);
 	--color-gold-foreground: var(--gold-foreground);
 	--color-block: var(--block);

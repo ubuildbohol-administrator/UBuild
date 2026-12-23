@@ -30,13 +30,13 @@
 			<button type="button" class="rounded-full max-lg:hidden" {...props}><Avatar person={me.person} class="size-9 text-xs" /><span class="sr-only">Your account</span></button>
 		{/snippet}
 	</Menu.Trigger>
-	<Menu.Content align="end" collisionPadding={12} class="w-[min(21rem,calc(100vw-2rem))] rounded-xl p-2 shadow-xl">
+	<Menu.Content align="end" class="w-[min(21rem,calc(100vw-2rem))] rounded-xl p-2 shadow-xl">
 		<Menu.Item class="mb-2 cursor-pointer gap-3.5 rounded-lg p-2">
 			{#snippet child({ props })}
 				<a href="/u/{me.person.handle}" {...props}>
 					<Avatar person={me.person} class="size-14 text-base" />
 					<span class="min-w-0 flex-1">
-						<span class="flex items-center gap-1.5 text-base leading-tight font-semibold"><span class="truncate">{me.person.name}</span>{#if verified}<Verified class="size-4.5" />{/if}</span>
+						<span class="flex items-center gap-1.5 text-base leading-tight font-semibold"><span class="truncate">{me.person.name}</span>{#if me.person.verified}<Verified pioneer={me.person.pioneer} class="size-4.5" />{/if}</span>
 						<span class="text-muted-foreground mt-0.5 block truncate text-sm">{email}</span>
 						{#if me.suspended || !verified}<span class="text-warning mt-0.5 block text-sm font-medium">{me.suspended ? 'Suspended' : `Verification: ${VERIFICATION[me.verification_status]}`}</span>{/if}
 						<span class="sr-only">See your public profile</span>

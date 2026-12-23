@@ -3,7 +3,6 @@
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import ProjectGrid from '#lib/components/ProjectGrid.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
-	import Verified from '#lib/components/Verified.svelte';
 
 	let { data } = $props();
 	const STEPS = [
@@ -18,7 +17,7 @@
 	<section class="space-y-6">
 		<div>
 			<h1>Spotlight</h1>
-			<p class="text-muted-foreground mt-2 max-w-3xl text-lg">Projects hand-picked by the UBuild team. Every one is led by a verified <Verified class="mb-0.5 size-5" /> student or alumnus.</p>
+			<p class="text-muted-foreground mt-2 max-w-3xl text-lg">Projects hand-picked by the UBuild team. Every one is led by a verified student or alumnus.</p>
 		</div>
 		{#if data.projects.length}<ProjectGrid projects={data.projects} level="h2" priority />
 		{:else}<EmptyState icon={Sparkles} title="The first pick is still open" text="Publish a project, and it could be the one shown here."><Button href="/submit">Submit a project</Button></EmptyState>{/if}

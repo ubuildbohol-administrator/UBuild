@@ -39,6 +39,14 @@ test.describe('signed in', () => {
 		await page.getByRole('link', { name: 'See your public profile' }).click();
 		await expect(page).toHaveURL(/\/u\//);
 	});
+	test('notifications open with the same space on both sides', async ({ page }) => {
+		await open(page, '/');
+		await page.getByRole('button', { name: /^Notifications/ }).click();
+		const menu = page.getByRole('menu');
+		await expect(menu.getByRole('link', { name: 'See all notifications' })).toBeVisible();
+		const space = () => menu.evaluate((el) => { const box = el.getBoundingClientRect(); return [Math.round(box.left), Math.round(document.documentElement.clientWidth - box.right)]; });
+		await expect.poll(space).toEqual([16, 16]);
+	});
 	test('dashboard and administration fit the screen', async ({ page }) => {
 		for (const path of ['/dashboard', '/dashboard/projects', '/settings', '/settings/account', '/admin', '/admin/users', '/admin/review', '/admin/projects', '/admin/blog', '/admin/audit']) {
 			await page.goto(path);

@@ -41,3 +41,12 @@ The public version is the `/rules` page. The rules live in PostgreSQL (`app.set_
 
 Deleting an account removes their votes, reviews and registration details. A team project
 passes to the contributor who joined first; a project with no other contributor is deleted.
+
+## The verified badge
+
+The check mark beside a name is separate from the confirmed affiliation that voting and publishing need. There are two:
+
+- **First 20 builders:** a dark blue seal with a gold rim. The first 20 members with a confirmed email, in order of registration,
+  are invited by notification and email. They claim it once they are on a published project, their own or as an accepted team
+  member. It is free and stays, even if the project is taken down later. An unclaimed invitation keeps its place.
+- **The usual blue mark:** for now only people with a title, who run UBuild. They take none of the 20 places.
