@@ -82,7 +82,7 @@ model! {
         /// Sanitised HTML rendered from the author's Markdown.
         description_html: String,
         links: Links, additional_departments: Vec<Department>, tags: Vec<Tag>, images: Vec<Image>, team: Vec<Contributor>, academic_year: Option<String>,
-        started_on: Option<NaiveDate>, completed_on: Option<NaiveDate>, updated_at: DateTime<Utc>, week_votes: i32, comment_count: i64,
+        started_on: Option<NaiveDate>, completed_on: Option<NaiveDate>, updated_at: DateTime<Utc>, week_votes: i32,
         /// Number of reviews with one to five stars, in that order.
         rating_distribution: Vec<i64>,
         related: Vec<ProjectCard>,
@@ -96,13 +96,6 @@ model! {
         creator_name: String, department: Option<Department>, category: Option<Category>, votes: i32, total_votes: i32,
     }
     WeekResults { week_start: NaiveDate, starts_at: DateTime<Utc>, ends_at: DateTime<Utc>, results: Vec<ArchivedResult> }
-    Comment {
-        id: Uuid,
-        /// Null when the account no longer exists or the comment was removed.
-        author: Option<Person>,
-        body: String, helpful_count: i32, edited: bool, deleted: bool, created_at: DateTime<Utc>, mine: bool, voted: bool,
-        #[schema(no_recursion)] replies: Vec<Comment>,
-    }
     Review { id: Uuid, reviewer: Person, rating: i32, body: String, created_at: DateTime<Utc>, edited: bool, mine: bool }
     Achievement { week_start: NaiveDate, rank: i32, title: String, slug: Option<String>, votes: i32 }
     Profile {
@@ -129,7 +122,7 @@ model! {
         first_name: String, middle_name: Option<String>, surname: String, birthdate: NaiveDate, phone: String, student_id: Option<String>,
         affiliation: String, department_id: Uuid,
     }
-    ProjectStats { views: i64, votes: i64, week_votes: i64, comments: i64, reviews: i64, rating: Option<f64> }
+    ProjectStats { views: i64, votes: i64, week_votes: i64, reviews: i64, rating: Option<f64> }
     MyProject {
         id: Uuid, slug: String, title: String,
         /// draft, pending_review, published, rejected or archived.
@@ -210,8 +203,6 @@ input! {
     Invite { handle: String, role_title: String, can_edit: bool }
     MemberInput { role_title: String, can_edit: bool }
     InvitationReply { accept: bool }
-    NewComment { body: String, parent_id: Option<Uuid> }
-    CommentInput { body: String }
     ReviewInput { rating: i16, body: String }
     ReportInput { target_type: String, target_id: Uuid, reason: String, details: Option<String> }
     MarkRead {

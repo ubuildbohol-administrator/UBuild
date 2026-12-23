@@ -34,7 +34,7 @@ async fn only_properly_signed_tokens_are_accepted() {
         ("alg none", unsigned),
         ("garbage", "abc".into()),
     ] {
-        for path in ["/v1/me", "/v1/projects/00000000-0000-0000-0000-000000000000/comments"] {
+        for path in ["/v1/me", "/v1/projects/00000000-0000-0000-0000-000000000000/reviews"] {
             let request = Request::get(path).header(header::AUTHORIZATION, format!("Bearer {token}")).body(Body::empty()).unwrap();
             assert_eq!(app.send(request).await.status, 401, "{why} on {path}");
         }
@@ -155,7 +155,7 @@ async fn every_admin_endpoint_refuses_members() {
             continue;
         }
         for (method, operation) in methods.as_object().unwrap() {
-            let url = path.replace("{id}", &id.to_string()).replace("{kind}", if path.contains("content") { "comment" } else { "tags" });
+            let url = path.replace("{id}", &id.to_string()).replace("{kind}", if path.contains("content") { "review" } else { "tags" });
             let body = match operation["requestBody"]["content"]["application/json"]["schema"]["$ref"].as_str() {
                 Some(r) if r.ends_with("/Verdict") => json!({ "approve": true }),
                 Some(r) if r.ends_with("/RoleInput") => json!({ "role": "administrator" }),
@@ -255,7 +255,6 @@ async fn unverified_and_suspended_people_are_limited() {
     let p = format!("/v1/projects/{project}");
     app.post(&format!("/v1/projects/{draft}/submission"), newcomer, Value::Null).await.expect(403, "not_verified");
     app.put(&format!("{p}/vote"), newcomer, Value::Null).await.expect(403, "not_verified");
-    app.post(&format!("{p}/comments"), newcomer, json!({ "body": "Hello" })).await.expect(403, "not_verified");
     app.put(&format!("{p}/review"), newcomer, json!({ "rating": 5, "body": "Ten characters" })).await.expect(403, "not_verified");
 
     // Verification needs an administrator, and rejection needs a reason.
@@ -271,14 +270,14 @@ async fn unverified_and_suspended_people_are_limited() {
     let mut identity = app.get("/v1/me/identity", newcomer).await.data();
     identity["surname"] = json!("Changed");
     assert_eq!(app.put("/v1/me/identity", newcomer, identity).await.data(), "pending");
-    app.post(&format!("{p}/comments"), newcomer, json!({ "body": "Hello" })).await.expect(403, "not_verified");
+    app.put(&format!("{p}/review"), newcomer, json!({ "rating": 4, "body": "" })).await.expect(403, "not_verified");
     app.post(&verdict, admin, json!({ "approve": true })).await.done();
 
     // Suspension applies at once, takes the votes and stars out, and reinstatement restores them.
     let suspension = format!("/v1/admin/users/{newcomer}/suspension");
     let stars = "select (review_count * 10 + rating_sum)::bigint from projects where id = $1";
     app.put(&suspension, admin, json!({ "suspended": true, "reason": "Spam" })).await.done();
-    app.post(&format!("{p}/comments"), newcomer, json!({ "body": "Hello" })).await.expect(403, "suspended");
+    app.put(&format!("{p}/review"), newcomer, json!({ "rating": 4, "body": "" })).await.expect(403, "suspended");
     app.post("/v1/projects", newcomer, json!({ "title": "Another" })).await.expect(403, "suspended");
     assert_eq!(app.count("select vote_count::bigint from projects where id = $1", project).await, 0);
     assert_eq!(app.count(stars, project).await, 0);

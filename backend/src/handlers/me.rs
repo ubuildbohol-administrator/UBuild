@@ -130,7 +130,7 @@ pub async fn projects(State(state): State<AppState>, viewer: Viewer) -> Result<R
         MyProject,
         "select jsonb_build_object('id', p.id, 'slug', p.slug, 'title', v.title, 'state', p.state, 'working_state', case when v.state in ('draft', 'pending', 'rejected') then v.state end,
            'rejection_reason', v.rejection_reason, 'is_owner', p.owner_id = $1, 'can_edit', m.can_edit, 'role_title', m.role_title, 'published_at', p.published_at, 'updated_at', greatest(p.updated_at, v.updated_at),
-           'stats', jsonb_build_object('views', p.view_count, 'votes', p.vote_count, 'week_votes', app.week_votes(p.id), 'comments', p.comment_count, 'reviews', p.review_count,
+           'stats', jsonb_build_object('views', p.view_count, 'votes', p.vote_count, 'week_votes', app.week_votes(p.id), 'reviews', p.review_count,
               'rating', case when p.review_count > 0 then round(p.rating_sum::numeric / p.review_count, 1)::float8 end))
          from project_members m join projects p on p.id = m.project_id
          join lateral (select * from project_versions x where x.project_id = p.id order by x.version_no desc limit 1) v on true

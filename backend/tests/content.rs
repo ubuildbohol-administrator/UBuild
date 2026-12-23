@@ -191,7 +191,7 @@ async fn badges_come_from_activity_and_only_administrators_name_a_founder() {
     let mut has: Vec<Vec<String>> = Vec::new();
     for change in [
         "select $1::uuid",
-        "insert into comments (project_id, author_id, body) select id, $1, 'Nice' from projects where state = 'published'",
+        "insert into reviews (project_id, reviewer_id, rating, body) select id, $1, 5, 'Clear and useful.' from projects where state = 'published'",
         "insert into project_members (project_id, user_id, role_title, status) select id, $1, 'Helper', 'accepted' from projects where state = 'published'",
         "update profiles set is_public = false where id = $1",
     ] {
@@ -203,7 +203,7 @@ async fn badges_come_from_activity_and_only_administrators_name_a_founder() {
     let got = |step: usize, badge: &str| has[step].iter().any(|b| b == badge);
     assert!(!got(0, "creator") && !got(0, "top_fan") && !got(0, "top_contributor"));
     assert!(got(1, "top_fan") && !got(1, "creator"));
-    // Commenting on projects of one's own does not make a fan.
+    // Reviewing projects of one's own does not make a fan.
     assert!(got(2, "top_contributor") && got(2, "creator") && !got(2, "top_fan"));
     assert!(has[3].is_empty());
 }

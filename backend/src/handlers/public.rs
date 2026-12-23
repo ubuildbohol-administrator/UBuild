@@ -146,7 +146,7 @@ pub async fn project(State(state): State<AppState>, headers: HeaderMap, Path(slu
             tx,
             ProjectDetail,
             "select app.project_card(p.id) || jsonb_build_object('description_html', v.description_md, 'academic_year', v.academic_year, 'started_on', v.started_on,
-               'completed_on', v.completed_on, 'updated_at', coalesce(v.reviewed_at, p.updated_at), 'week_votes', app.week_votes(p.id), 'comment_count', p.comment_count,
+               'completed_on', v.completed_on, 'updated_at', coalesce(v.reviewed_at, p.updated_at), 'week_votes', app.week_votes(p.id),
                'links', jsonb_build_object('website_url', v.website_url, 'github_url', v.github_url, 'docs_url', v.docs_url, 'download_url', v.download_url,
                   'other_url', v.other_url, 'youtube_id', v.youtube_id),
                'additional_departments', coalesce((select jsonb_agg(app.department_json(d) order by d.sort_order) from project_departments pd

@@ -19,7 +19,7 @@ async fn a_project_goes_from_draft_to_published_and_back_through_review() {
     }
     app.put(&format!("{p}/draft"), stranger, app.draft_body("Stolen", "CS").await).await.expect(404, "project_not_found");
     app.put(&format!("{p}/vote"), stranger, Value::Null).await.expect(404, "project_not_found");
-    app.post(&format!("{p}/comments"), stranger, json!({ "body": "Hi" })).await.expect(404, "project_not_found");
+    app.put(&format!("{p}/review"), stranger, json!({ "rating": 5, "body": "" })).await.expect(404, "project_not_found");
     app.post(&format!("{p}/submission"), stranger, Value::Null).await.expect(403, "owner_only");
 
     // Incomplete drafts save but cannot be submitted.

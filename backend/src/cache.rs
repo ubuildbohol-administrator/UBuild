@@ -77,7 +77,7 @@ impl Caches {
         self.json.invalidate_all();
     }
 
-    /// After a vote, comment or review: only that project's own page must be exact at once.
+    /// After a vote or review: only that project's own page must be exact at once.
     pub async fn forget_project(&self, slug: &str) {
         self.json.invalidate(&project_key(slug)).await;
     }

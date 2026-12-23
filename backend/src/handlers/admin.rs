@@ -184,19 +184,17 @@ pub async fn feature(State(state): State<AppState>, viewer: Viewer, Body(input):
     Ok(done())
 }
 
-/// Newest comments and reviews. `kind` narrows to comment or review.
+/// Newest written reviews.
 #[utoipa::path(get, path = "/v1/admin/content", tag = "admin", security(("bearer" = [])), params(ListQuery), responses((status = 200, body = Page<ContentItem>), (status = 403, body = ErrorResponse)))]
 pub async fn content(State(state): State<AppState>, viewer: Viewer, Query(q): Query<ListQuery>) -> Result<Response> {
     let n = page_no(q.page);
     let mut tx = state.db.begin(Some(viewer.staff()?)).await?;
     let rows: Vec<(Db<ContentItem>, i64)> = sqlx::query_as(
         "select jsonb_build_object('id', c.id, 'kind', c.kind, 'body', c.body, 'rating', c.rating, 'author', app.person(c.author_id), 'project_title', v.title, 'project_slug', p.slug, 'created_at', c.created_at), count(*) over ()
-         from (select id, 'comment' as kind, body, null::int as rating, author_id, project_id, created_at from comments where deleted_at is null
-               union all select id, 'review', body, rating, reviewer_id, project_id, created_at from reviews where hidden_at is null and body <> '') c
+         from (select id, 'review' as kind, body, rating, reviewer_id as author_id, project_id, created_at from reviews where hidden_at is null and body <> '') c
          join projects p on p.id = c.project_id join project_versions v on v.id = p.published_version_id
-         where ($1::text is null or c.kind = $1) order by c.created_at desc, c.id limit 25 offset $2",
+         order by c.created_at desc, c.id limit 25 offset $1",
     )
-    .bind(validation::optional(q.kind))
     .bind((n - 1) * 25)
     .fetch_all(&mut *tx)
     .await?;

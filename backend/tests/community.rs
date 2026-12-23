@@ -1,4 +1,4 @@
-//! Votes, rankings, comments, reviews, reports and views.
+//! Votes, rankings, reviews, reports and views.
 mod common;
 use axum::{
     body::Body,
@@ -222,54 +222,6 @@ async fn live_leaderboard_ranks_and_filters() {
 }
 
 #[tokio::test]
-async fn comments_thread_edit_and_moderate() {
-    let app = app().await;
-    let owner = app.verified("CS").await;
-    let (id, slug) = app.published(owner).await;
-    let (a, b) = (app.verified("CS").await, app.verified("CS").await);
-    let path = format!("/v1/projects/{id}/comments");
-    let top = app.post(&path, a, json!({ "body": "  Nice <script>alert(1)</script> work  " })).await.data();
-    assert_eq!(top["body"], "Nice <script>alert(1)</script> work", "stored as text; the page escapes it");
-    let top = top["id"].as_str().unwrap().to_owned();
-    app.post(&path, a, json!({ "body": "Nice <script>alert(1)</script> work" })).await.expect(429, "slow_down");
-    let reply = app.post(&path, b, json!({ "body": "Agreed", "parent_id": top })).await.data()["id"].as_str().unwrap().to_owned();
-    app.post(&path, owner, json!({ "body": "Deeper", "parent_id": reply })).await.expect(422, "reply_too_deep");
-    app.post(&path, a, json!({ "body": "   " })).await.expect(422, "validation_failed");
-    app.post(&path, a, json!({ "body": "x".repeat(2001) })).await.expect(422, "validation_failed");
-    assert_eq!(app.get("/v1/me/notifications", a).await.data()[0]["kind"], "reply");
-
-    app.put(&format!("/v1/comments/{top}"), b, json!({ "body": "Hijack" })).await.expect(404, "comment_not_found");
-    app.put(&format!("/v1/comments/{top}"), a, json!({ "body": "Nice work!" })).await.done();
-    app.put(&format!("/v1/comments/{top}/vote"), a, Value::Null).await.expect(403, "own_comment");
-    app.put(&format!("/v1/comments/{top}/vote"), b, Value::Null).await.done();
-    app.put(&format!("/v1/comments/{top}/vote"), b, Value::Null).await.done();
-    let seen = app.get(&format!("{path}?sort=helpful"), b).await.data();
-    assert_eq!(
-        (seen[0]["helpful_count"].as_i64(), seen[0]["edited"].as_bool(), seen[0]["voted"].as_bool(), seen[0]["mine"].as_bool()),
-        (Some(1), Some(true), Some(true), Some(false))
-    );
-
-    // Removing a comment keeps the thread around its replies, without its words or author.
-    app.post(&format!("/v1/admin/content/comment/{top}/removal"), app.staff("moderator").await, json!({ "reason": "Off topic" }))
-        .await
-        .done();
-    let seen = app.get(&path, None).await.data();
-    assert_eq!(
-        (&seen[0]["body"], &seen[0]["author"], &seen[0]["deleted"], &seen[0]["replies"][0]["body"]),
-        (&json!(""), &Value::Null, &json!(true), &json!("Agreed"))
-    );
-    app.delete(&format!("/v1/comments/{reply}"), a).await.expect(404, "comment_not_found");
-    app.delete(&format!("/v1/comments/{reply}"), b).await.done();
-    assert_eq!(app.get(&path, None).await.data(), json!([]), "an empty thread disappears");
-    assert_eq!(app.get(&format!("/v1/projects/{slug}"), None).await.data()["comment_count"], 0);
-
-    for n in 0..4 {
-        app.post(&path, b, json!({ "body": format!("Message {n}") })).await.done();
-    }
-    app.post(&path, b, json!({ "body": "One too many" })).await.expect(429, "slow_down");
-}
-
-#[tokio::test]
 async fn one_review_each_with_correct_averages() {
     let app = app().await;
     let owner = app.verified("CS").await;
@@ -282,12 +234,20 @@ async fn one_review_each_with_correct_averages() {
     app.put(&path, a, json!({ "rating": 4, "body": "short" })).await.expect(422, "validation_failed");
     join_all((0..5).map(|_| app.put(&path, a, review(5)))).await.iter().for_each(|r| r.done());
     app.put(&path, a, review(2)).await.done();
+    assert_eq!(app.get("/v1/me/notifications", owner).await.data()[0]["kind"], "review");
     app.put(&path, b, review(5)).await.done();
     // Stars without words count, but there is nothing to list.
     let c = app.verified("CS").await;
     app.put(&path, c, json!({ "rating": 4, "body": "" })).await.done();
     let listed = app.get(&format!("/v1/projects/{id}/reviews"), None).await;
-    assert_eq!(listed.data().as_array().unwrap().len(), 2);
+    let stars: Vec<(String, i64)> = listed
+        .data()
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| (r["reviewer"]["id"].as_str().unwrap().to_owned(), r["rating"].as_i64().unwrap()))
+        .collect();
+    assert_eq!(stars, [(b.to_string(), 5), (a.to_string(), 2)], "each review carries its writer's stars");
     app.delete(&path, c).await.done();
     let project = app.get(&format!("/v1/projects/{slug}"), None).await.data();
     assert_eq!(
@@ -347,7 +307,7 @@ async fn reports_reach_moderators_and_close_once() {
     let body = json!({ "target_type": "project", "target_id": id, "reason": "plagiarism", "details": "Copied from elsewhere" });
     app.post("/v1/reports", reporter, body.clone()).await.done();
     app.post("/v1/reports", reporter, body).await.done();
-    app.post("/v1/reports", reporter, json!({ "target_type": "comment", "target_id": id, "reason": "spam" }))
+    app.post("/v1/reports", reporter, json!({ "target_type": "review", "target_id": id, "reason": "spam" }))
         .await
         .expect(404, "target_not_found");
     app.post("/v1/reports", reporter, json!({ "target_type": "project", "target_id": id, "reason": "dislike" }))
