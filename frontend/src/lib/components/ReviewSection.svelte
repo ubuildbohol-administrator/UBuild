@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Star from '@lucide/svelte/icons/star';
 	import { refreshAll } from '$app/navigation';
+	import { ask } from '#lib/ask.svelte.ts';
 	import { ApiError, messageOf, request } from '#lib/client.ts';
 	import { count, plural } from '#lib/format.ts';
 	import { toast } from '#lib/toast.svelte.ts';
@@ -55,6 +56,10 @@
 			toast(error, 'error');
 		}
 	}
+	async function remove() {
+		const sure = await ask({ title: 'Remove your rating?', text: mine?.body ? 'Your written review is deleted too.' : 'You can rate this project again later.', confirm: 'Remove', danger: true });
+		if (sure) await change('DELETE', 'Your rating was removed.');
+	}
 	async function more() {
 		try {
 			const next = await request<Review[]>('GET', `/projects/${project.id}/reviews?page=${pageNo + 1}`);
@@ -99,7 +104,7 @@
 				{#if !writing}
 					<div class="flex flex-wrap gap-2">
 						<Button variant="outline" onclick={() => (writing = true)}>{mine?.body ? 'Edit your review' : 'Write a review'}</Button>
-						{#if mine}<Button variant="ghost" disabled={busy} onclick={() => confirm(mine.body ? 'Delete your rating and review?' : 'Remove your rating?') && change('DELETE', 'Your rating was removed.')}>Remove</Button>{/if}
+						{#if mine}<Button variant="ghost" disabled={busy} onclick={remove}>Remove</Button>{/if}
 					</div>
 				{/if}
 			</div>

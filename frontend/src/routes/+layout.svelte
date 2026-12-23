@@ -2,6 +2,7 @@
 	import '../app.css';
 	import { PUBLIC_API_URL } from '$app/env/public';
 	import { navigating, page } from '$app/state';
+	import AskDialog from '#lib/components/AskDialog.svelte';
 	import InstallApp from '#lib/components/InstallApp.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import SiteHeader from '#lib/components/SiteHeader.svelte';
@@ -55,6 +56,7 @@
 </div>
 <TabBar signedIn={!!data.me} />
 <InstallApp />
+<AskDialog />
 <Toasts />
 <svelte:head>
 	<!-- Opens the connection early, so the first click does not wait for it. -->

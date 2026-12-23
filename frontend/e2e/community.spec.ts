@@ -53,9 +53,15 @@ test.describe('a verified member', () => {
 		await page.getByLabel('Your reply').fill(`Answering myself ${RUN}`);
 		await comment.getByRole('button', { name: 'Reply', exact: true }).last().click();
 		await expect(comment.getByText(`Answering myself ${RUN}`)).toBeVisible();
-		page.once('dialog', (d) => d.accept());
 		await comment.getByRole('button', { name: 'More for this comment' }).first().click();
 		await page.getByRole('menuitem', { name: 'Delete' }).click();
+		const sure = page.getByRole('dialog', { name: 'Delete this comment?' });
+		await sure.getByRole('button', { name: 'Cancel' }).click();
+		await expect(sure).toHaveCount(0);
+		await expect(comment.getByText('(edited)')).toBeVisible();
+		await comment.getByRole('button', { name: 'More for this comment' }).first().click();
+		await page.getByRole('menuitem', { name: 'Delete' }).click();
+		await sure.getByRole('button', { name: 'Delete' }).click();
 		// The reply keeps its place under the removed comment.
 		await expect(page.getByText(text, { exact: false })).toHaveCount(0);
 		await expect(page.getByText(`Answering myself ${RUN}`)).toBeVisible();
@@ -70,11 +76,12 @@ test.describe('a verified member', () => {
 		// Starting without a rating, whatever an earlier run left behind.
 		await expect(stars('5 stars, Excellent')).toBeVisible();
 		if (await section.getByRole('button', { name: 'Remove' }).count()) {
-			page.once('dialog', (dialog) => dialog.accept());
 			await section.getByRole('button', { name: 'Remove' }).click();
+			await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
 			await expect(section.getByRole('heading', { name: 'Rate this project' })).toBeVisible();
 		}
-		await stars('5 stars, Excellent').click();
+		// The stars beside the vote button and the ones further down are the same rating.
+		await page.getByRole('complementary').getByRole('button', { name: '5 stars, Excellent' }).click();
 		await expect(page.getByText('Your rating was saved.')).toBeVisible();
 		await expect(section.getByRole('heading', { name: 'Your rating' })).toBeVisible();
 		await page.reload();
@@ -119,6 +126,17 @@ test.describe('someone not verified yet', () => {
 		await page.getByLabel('Project title').fill(`Pending draft ${RUN}`);
 		await page.getByRole('button', { name: 'Start draft' }).click();
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Pending draft ${RUN}`);
+		// Unsaved changes ask before leaving, and staying keeps them.
+		const back = page.getByRole('main').getByRole('link', { name: 'My projects', exact: true }).last();
+		const leave = page.getByRole('dialog', { name: 'Leave without saving?' });
+		await page.getByLabel('Short description').fill('Half a thought');
+		await back.click();
+		await leave.getByRole('button', { name: 'Keep editing' }).click();
+		await expect(page.getByLabel('Short description')).toHaveValue('Half a thought');
+		await back.click();
+		await leave.getByRole('button', { name: 'Leave' }).click();
+		await expect(page).toHaveURL('/dashboard/projects');
+		await page.getByRole('main').getByRole('link', { name: `Pending draft ${RUN}` }).first().click();
 		await page.getByRole('button', { name: 'Check and submit' }).click();
 		await expect(page.getByRole('button', { name: 'Submit for review' })).toBeDisabled();
 		await page.getByRole('button', { name: 'Delete draft' }).click();

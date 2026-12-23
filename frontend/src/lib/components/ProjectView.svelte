@@ -9,14 +9,13 @@
 	import ExpandableDescription from './ExpandableDescription.svelte';
 	import ImageGallery from './ImageGallery.svelte';
 	import ProjectTile from './ProjectTile.svelte';
-	import RatingStars from './RatingStars.svelte';
 	import YouTubeEmbed from './YouTubeEmbed.svelte';
 
 	/** The project page itself, shared by the public page and the private preview so both look the same. */
 	type Shown = Pick<
 		ProjectDetail,
 		'title' | 'logo' | 'short_description' | 'department' | 'additional_departments' | 'description_html' | 'dev_status' | 'project_type' | 'links' | 'tags' | 'images' | 'team' | 'started_on' | 'completed_on' | 'academic_year'
-	> & { category: { name: string; slug: string } | null; published_at?: string; updated_at?: string; rating?: number | null; review_count?: number };
+	> & { category: { name: string; slug: string } | null; published_at?: string; updated_at?: string };
 	type Props = { project: Shown; draft?: boolean; vote?: Snippet; actions?: Snippet; children?: Snippet };
 	let { project, draft = false, vote, actions, children }: Props = $props();
 
@@ -55,7 +54,6 @@
 				{#if project.logo}<ProjectTile {project} {draft} class="size-20 sm:size-28" />{/if}
 				<div class="min-w-0"><h1 class="text-3xl sm:text-4xl">{project.title}</h1><p class="text-muted-foreground mt-2 text-lg">{project.short_description}</p></div>
 			</div>
-			{#if project.review_count}<a href="#reviews" class="mt-3 inline-block text-sm"><RatingStars rating={project.rating} count={project.review_count} /></a>{/if}
 			{#if vote}<div class="mt-5 lg:hidden">{@render vote()}</div>{/if}
 		</header>
 		{#if project.links.youtube_id}<YouTubeEmbed id={project.links.youtube_id} title={project.title} />{/if}
@@ -70,7 +68,7 @@
 		{@render children?.()}
 	</div>
 	<aside class="hidden lg:block" aria-label="Project details">
-		<div class="sticky top-22 -mx-4 max-h-[calc(100dvh-5.5rem)] space-y-4 overflow-y-auto px-4 pb-8">
+		<div class="space-y-4">
 			{@render vote?.()}
 			{@render facts()}
 		</div>

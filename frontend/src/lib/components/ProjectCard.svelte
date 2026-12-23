@@ -51,6 +51,8 @@
 				<span class="num inline-flex items-center gap-1" title="{project.rating.toFixed(1)} from {plural(project.review_count, 'rating')}">
 					<Star class="fill-gold text-gold size-3.5" aria-hidden="true" /><span class="sr-only">Rated</span>{project.rating.toFixed(1)}<span class="text-muted-foreground"><span aria-hidden="true">({count(project.review_count)})</span><span class="sr-only">from {plural(project.review_count, 'rating')}</span></span>
 				</span>
+			{:else}
+				<span class="text-muted-foreground inline-flex items-center gap-1" title="No ratings yet"><Star class="size-3.5" aria-hidden="true" /><span aria-hidden="true">0</span><span class="sr-only">No ratings yet</span></span>
 			{/if}
 			<span class="num inline-flex items-center gap-0.5 font-semibold">
 				<ChevronUp class="text-primary size-4" aria-hidden="true" />{count(project.votes)}<span class="sr-only">{project.votes === 1 ? 'vote' : 'votes'}</span>

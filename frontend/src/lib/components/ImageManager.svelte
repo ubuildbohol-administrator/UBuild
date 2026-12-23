@@ -2,6 +2,7 @@
 	import ArrowDown from '@lucide/svelte/icons/arrow-down';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
 	import ImagePlus from '@lucide/svelte/icons/image-plus';
+	import { ask } from '#lib/ask.svelte.ts';
 	import { PUBLIC_API_URL } from '$app/env/public';
 	import { messageOf, request, upload } from '#lib/client.ts';
 	import { imageProblem, MAX_IMAGES } from '#lib/images.ts';
@@ -64,7 +65,7 @@
 	}
 	const change = (id: string, patch: Partial<Image>) => save(images.map((i) => (i.id === id ? { ...i, ...patch } : i)));
 	async function remove(image: Image) {
-		if (!confirm('Delete this image?')) return;
+		if (!(await ask({ title: 'Delete this image?', text: 'This cannot be undone.', confirm: 'Delete', danger: true }))) return;
 		try {
 			await request('DELETE', `${base}/${image.id}`);
 			const rest = images.filter((i) => i.id !== image.id);

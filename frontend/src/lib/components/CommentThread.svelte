@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import ThumbsUp from '@lucide/svelte/icons/thumbs-up';
+	import { ask } from '#lib/ask.svelte.ts';
 	import { messageOf, request } from '#lib/client.ts';
 	import { ago, dateTime, plural } from '#lib/format.ts';
 	import { toast } from '#lib/toast.svelte.ts';
@@ -83,7 +84,7 @@
 		}
 	}
 	async function remove(comment: Comment) {
-		if (!confirm('Delete this comment? This cannot be undone.')) return;
+		if (!(await ask({ title: 'Delete this comment?', text: 'This cannot be undone.', confirm: 'Delete', danger: true }))) return;
 		try {
 			await (comment.mine ? request('DELETE', `/comments/${comment.id}`) : request('POST', `/admin/content/comment/${comment.id}/removal`, { reason: null }));
 			// The thread stays in place around its replies.

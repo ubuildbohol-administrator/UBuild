@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { beforeNavigate, refreshAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
+	import { askBeforeLeaving } from '#lib/ask.svelte.ts';
 	import ConfirmForm from '#lib/components/ConfirmForm.svelte';
 	import Field from '#lib/components/Field.svelte';
 	import PictureEditor from '#lib/components/PictureEditor.svelte';
@@ -15,9 +16,7 @@
 	const values = $derived({ ...post, ...form?.values });
 	let busy = $state(false);
 	let dirty = $state(false);
-	beforeNavigate((navigation) => {
-		if (dirty && !busy && (navigation.willUnload || !confirm('Leave without saving your latest changes?'))) navigation.cancel();
-	});
+	askBeforeLeaving(() => dirty && !busy);
 </script>
 
 <svelte:head><title>{post.title} | UBuild administration</title></svelte:head>

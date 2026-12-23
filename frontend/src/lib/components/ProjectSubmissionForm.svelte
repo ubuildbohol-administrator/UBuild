@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Check from '@lucide/svelte/icons/check';
-	import { beforeNavigate, goto, refreshAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
+	import { askBeforeLeaving } from '#lib/ask.svelte.ts';
 	import { ApiError, messageOf, request } from '#lib/client.ts';
 	import { pictures } from '#lib/pictures.ts';
 	import { DEV_STATUS } from '#lib/format.ts';
@@ -124,10 +125,7 @@
 			busy = false;
 		}
 	}
-	beforeNavigate((navigation) => {
-		if (!dirty || busy) return;
-		if (navigation.willUnload || !confirm('Leave without saving your latest changes?')) navigation.cancel();
-	});
+	askBeforeLeaving(() => dirty && !busy);
 </script>
 
 <section class="panel" aria-label="Edit project">

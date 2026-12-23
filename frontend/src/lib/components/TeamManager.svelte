@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { ask } from '#lib/ask.svelte.ts';
 	import { refreshAll } from '$app/navigation';
 	import { messageOf, request } from '#lib/client.ts';
 	import { toast } from '#lib/toast.svelte.ts';
@@ -55,7 +56,9 @@
 		}
 	}
 	const update = (member: Member, patch: Partial<Member>) => run(() => request('PUT', `/members/${member.id}`, { role_title: member.role_title, can_edit: member.can_edit, ...patch }), 'Team updated.');
-	const remove = (member: Member) => confirm(`Remove ${member.person.name} from this project?`) && run(() => request('DELETE', `/members/${member.id}`), 'Removed from the team.');
+	const remove = async (member: Member) =>
+		(await ask({ title: `Remove ${member.person.name}?`, text: 'You can invite them again later.', confirm: 'Remove', danger: true })) &&
+		run(() => request('DELETE', `/members/${member.id}`), 'Removed from the team.');
 </script>
 
 <section class="panel p-4 sm:p-6" aria-labelledby="team">

@@ -5,6 +5,7 @@
 	import BookmarkButton from '#lib/components/BookmarkButton.svelte';
 	import CommentThread from '#lib/components/CommentThread.svelte';
 	import ProjectView from '#lib/components/ProjectView.svelte';
+	import RateBox from '#lib/components/RateBox.svelte';
 	import ReportDialog from '#lib/components/ReportDialog.svelte';
 	import ReviewSection from '#lib/components/ReviewSection.svelte';
 	import SkeletonLoader from '#lib/components/SkeletonLoader.svelte';
@@ -70,6 +71,7 @@
 		blocked={outsider('vote for')}
 		signInHref={me ? undefined : signIn}
 	/>
+	<div class="mt-4"><RateBox {project} mine={rest?.mine} blocked={outsider('rate')} signInHref={me ? undefined : signIn} /></div>
 {/snippet}
 
 {#snippet actions()}
@@ -93,8 +95,8 @@
 		{:else}{@render waiting('Loading comments')}{/if}
 	</section>
 	<section id="reviews" class="panel p-5 sm:p-7" aria-labelledby="reviews-title">
-		<h2 id="reviews-title" class="mb-4">Reviews</h2>
-		{#if rest}<ReviewSection {project} initial={rest.reviews} mine={rest.mine} signedIn={!!me} blocked={outsider('review')} signInHref={signIn} />
+		<h2 id="reviews-title" class="mb-4">Ratings and reviews</h2>
+		{#if rest}<ReviewSection {project} initial={rest.reviews} mine={rest.mine} signedIn={!!me} blocked={outsider('rate')} signInHref={signIn} />
 		{:else}{@render waiting('Loading reviews')}{/if}
 	</section>
 </ProjectView>

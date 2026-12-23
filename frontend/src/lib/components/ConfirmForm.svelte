@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import type { Snippet } from 'svelte';
 	import { submit } from '#lib/form.ts';
+	import DialogIcon from './DialogIcon.svelte';
 	import { Button, type ButtonVariant } from './ui/button/index.ts';
 	import * as Dialog from './ui/dialog/index.ts';
 
@@ -27,17 +28,18 @@
 	<Dialog.Trigger>
 		{#snippet child({ props })}<Button {variant} size="sm" {...props}>{trigger}</Button>{/snippet}
 	</Dialog.Trigger>
-	<Dialog.Content>
-		<Dialog.Header>
-			<Dialog.Title>{title}</Dialog.Title>
+	<Dialog.Content class="rounded-xl sm:max-w-md">
+		<Dialog.Header class="sm:text-center">
+			<DialogIcon {danger} label={confirm} />
+			<Dialog.Title class="text-xl">{title}</Dialog.Title>
 			<Dialog.Description>{text}</Dialog.Description>
 		</Dialog.Header>
 		<form method="POST" {action} class="space-y-4" use:enhance={submit({ success, busy: (b) => (busy = b), done: () => (open = false) })}>
 			{@render children?.()}
-			<Dialog.Footer>
-				<Button variant="outline" onclick={() => (open = false)}>Cancel</Button>
-				<Button type="submit" variant={danger ? 'destructive' : 'default'} disabled={busy}>{confirm}</Button>
-			</Dialog.Footer>
+			<div class="grid grid-cols-2 gap-2">
+				<Button size="lg" variant="outline" onclick={() => (open = false)}>Cancel</Button>
+				<Button size="lg" type="submit" variant={danger ? 'destructive' : 'default'} disabled={busy}>{confirm}</Button>
+			</div>
 		</form>
 	</Dialog.Content>
 </Dialog.Root>
