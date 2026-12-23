@@ -1,4 +1,5 @@
 <script lang="ts">
+	import BriefcaseBusiness from '@lucide/svelte/icons/briefcase-business';
 	import CalendarDays from '@lucide/svelte/icons/calendar-days';
 	import GraduationCap from '@lucide/svelte/icons/graduation-cap';
 	import type { Snippet } from 'svelte';
@@ -26,7 +27,7 @@
 			{#if person.badges?.length}<div class="mt-3"><Badges badges={person.badges} max={link ? 3 : undefined} /></div>{/if}
 			{#if person.bio}<p class="mt-3 max-w-2xl whitespace-pre-line {link ? 'line-clamp-2' : ''}">{person.bio}</p>{/if}
 			<ul class="text-muted-foreground mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
-				<li class="flex items-center gap-1.5"><GraduationCap class="size-4 shrink-0" aria-hidden="true" />{AFFILIATION[person.affiliation]}</li>
+				<li class="flex items-center gap-1.5">{#if AFFILIATION[person.affiliation]}<GraduationCap class="size-4 shrink-0" aria-hidden="true" />{:else}<BriefcaseBusiness class="size-4 shrink-0" aria-hidden="true" />{/if}{AFFILIATION[person.affiliation] ?? person.affiliation}</li>
 				<li class="flex items-center gap-1.5"><DepartmentIcon name={person.department.icon} class="size-4 shrink-0" />{person.department.name}</li>
 				<li class="flex items-center gap-1.5"><CalendarDays class="size-4 shrink-0" aria-hidden="true" />Joined {date(person.joined_at)}</li>
 			</ul>

@@ -37,7 +37,7 @@
 				</span>
 			</span>
 			<span class="mt-3 block font-semibold">{person.department.name}</span>
-			<span class="text-muted-foreground block">{AFFILIATION[person.affiliation]}{person.verified ? ', affiliation verified' : ''}</span>
+			<span class="text-muted-foreground block">{AFFILIATION[person.affiliation] ?? person.affiliation}{person.verified ? ', affiliation verified' : ''}</span>
 		</span>
 	{/if}
 </span>

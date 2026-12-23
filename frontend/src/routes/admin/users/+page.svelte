@@ -22,7 +22,7 @@
 						<tr>
 							<td><a class="flex items-center gap-2 font-semibold hover:underline" href="/admin/users/{user.person.id}"><Avatar person={user.person} class="size-7 text-[0.625rem]" />{user.person.name}</a>{#if user.role !== 'member'}<span class="text-muted-foreground text-sm">{ROLE[user.role]}</span>{/if}</td>
 							<td title={user.person.department.name}>{user.person.department.abbr}</td>
-							<td>{AFFILIATION[user.person.affiliation]}</td>
+							<td>{AFFILIATION[user.person.affiliation] ?? user.person.affiliation}</td>
 							<td><span class="flex flex-wrap gap-1"><StateBadge state={user.verification_status} label={VERIFICATION[user.verification_status] ?? ''} />{#if user.suspended}<StateBadge state="suspended" label="Suspended" />{/if}{#if user.deletion_requested}<StateBadge state="pending" label="Wants deletion" />{/if}</span></td>
 							<td class="num whitespace-nowrap">{date(user.created_at)}</td>
 						</tr>

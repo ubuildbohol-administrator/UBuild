@@ -178,6 +178,13 @@ async fn badges_come_from_activity_and_only_administrators_name_a_founder() {
     let badges = app.get(&format!("/v1/users/{handle}"), None).await.data()["badges"].clone();
     assert_eq!((&badges[0], badges.as_array().unwrap().contains(&json!("creator"))), (&json!("founder"), true));
 
+    // Administrator follows the role, and a title replaces Student or Alumni in public only.
+    sqlx::query("update profiles set title = 'CEO of UBuild' where id = $1").bind(admin).execute(&app.admin).await.unwrap();
+    let handle = app.get("/v1/me/profile", admin).await.data()["handle"].as_str().unwrap().to_owned();
+    let boss = app.get(&format!("/v1/users/{handle}"), None).await.data();
+    assert_eq!((&boss["badges"][0], &boss["affiliation"]), (&json!("admin"), &json!("CEO of UBuild")));
+    assert_eq!(app.get("/v1/me/identity", admin).await.data()["affiliation"], "student");
+
     // The rankings compare everybody, so try them in a transaction that is thrown away.
     let mut tx = app.admin.begin().await.unwrap();
     let busy = app.verified("CPE").await;

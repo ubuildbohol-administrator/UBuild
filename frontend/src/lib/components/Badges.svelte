@@ -4,11 +4,13 @@
 	import Layers from '@lucide/svelte/icons/layers';
 	import Lightbulb from '@lucide/svelte/icons/lightbulb';
 	import Sprout from '@lucide/svelte/icons/sprout';
+	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import Trophy from '@lucide/svelte/icons/trophy';
 
 	/** Same keys and order as app.badges in the database. The rules page lists them too. */
 	export const BADGES: Record<string, { label: string; about: string; icon: typeof Crown; color: string }> = {
 		founder: { label: 'Founder', about: 'Started UBuild. Given by the UBuild team.', icon: Crown, color: 'text-gold fill-gold' },
+		admin: { label: 'Administrator', about: 'Runs UBuild: checks accounts and keeps the site in order.', icon: ShieldCheck, color: 'text-primary' },
 		weekly_winner: { label: 'Weekly winner', about: 'Had a project that finished a week in first place.', icon: Trophy, color: 'text-gold' },
 		top_contributor: { label: 'Top contributor', about: 'One of the three people with the most published projects, two or more.', icon: Layers, color: 'text-primary' },
 		top_fan: { label: 'Top fan', about: 'One of the three people who commented on or reviewed the most projects of others in the last 30 days, three or more.', icon: Heart, color: 'text-destructive fill-destructive' },

@@ -18,7 +18,7 @@
 		['Student ID', user.student_id ?? 'Released'],
 		['Birthdate', date(user.birthdate)],
 		['Phone', user.phone],
-		['Affiliation', AFFILIATION[user.person.affiliation]],
+		['Affiliation', AFFILIATION[user.person.affiliation] ?? user.person.affiliation],
 		['Department', user.person.department.name],
 		['Email', `${user.email ?? 'None'}${user.email_confirmed ? ' (confirmed)' : ' (not confirmed)'}`],
 		['Registered', date(user.created_at)]
