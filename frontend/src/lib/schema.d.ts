@@ -390,7 +390,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** The only badge that is given by hand. Administrators may give it to themselves. */
+        /** The only badge that is given by hand, by the main administrator, who may take it too. */
         put: operations["set_founder"];
         post?: never;
         delete?: never;
@@ -1655,6 +1655,7 @@ export interface components {
                 deletion_requested: boolean;
                 /** Format: int64 */
                 invitations: number;
+                owner: boolean;
                 person: components["schemas"]["Person"];
                 role: string;
                 suspended: boolean;
@@ -2159,6 +2160,7 @@ export interface components {
             deletion_requested: boolean;
             /** Format: int64 */
             invitations: number;
+            owner: boolean;
             person: components["schemas"]["Person"];
             role: string;
             suspended: boolean;

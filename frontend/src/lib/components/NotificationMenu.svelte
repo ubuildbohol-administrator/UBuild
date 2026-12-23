@@ -59,10 +59,12 @@
 				.channel(`user:${id}`, { config: { private: true } })
 				.on('broadcast', { event: 'notification' }, async ({ payload }) => {
 					unread++;
-					if (open || payload.kind === 'submission') await load();
-					const item = payload.kind === 'submission' && items?.find((n) => n.id === payload.id);
+					const work = payload.kind === 'submission' || payload.kind === 'signup';
+					if (open || work) await load();
+					const item = work && items?.find((n) => n.id === payload.id);
 					if (!item) return;
-					toast(`${item.title} is waiting for review.`, 'success', `/admin/projects/${item.project_id}`);
+					if (item.kind === 'signup') toast(`${item.actor?.name ?? 'Someone'} is waiting to be verified.`, 'success', item.actor ? `/admin/users/${item.actor.id}` : '/admin/users?status=pending');
+					else toast(`${item.title} is waiting for review.`, 'success', `/admin/projects/${item.project_id}`);
 					invalidate('ubuild:queue'); // the open administration page shows it too
 				})
 				.subscribe();

@@ -130,6 +130,7 @@ impl JwtVerifier {
 pub struct Viewer {
     pub id: Uuid,
     pub role: String,
+    owner: bool,
     pub verified: bool,
     pub suspended: bool,
     code_needed: bool,
@@ -154,6 +155,11 @@ impl Viewer {
     }
     pub fn admin(&self) -> Result<Uuid> {
         self.require(self.role == "administrator")
+    }
+    /// The one administrator without limits.
+    pub fn owner(&self) -> Result<Uuid> {
+        let id = self.admin()?;
+        if self.owner { Ok(id) } else { Err(AppError::rule(StatusCode::FORBIDDEN, "main_admin_only")) }
     }
     fn require(&self, allowed: bool) -> Result<Uuid> {
         self.active()?;
@@ -180,7 +186,7 @@ impl FromRequestParts<AppState> for Viewer {
         let viewer = json_opt!(
             tx,
             Viewer,
-            "select jsonb_build_object('id', id, 'role', app.role_of(id), 'verified', verification_status = 'verified',
+            "select jsonb_build_object('id', id, 'role', app.role_of(id), 'owner', app.is_owner(), 'verified', verification_status = 'verified',
                'suspended', suspended_at is not null, 'code_needed', two_step and not $2,
                'session_ended', $3::uuid is not null and not app.session_live($3)) from profiles where id = $1",
             token.user,

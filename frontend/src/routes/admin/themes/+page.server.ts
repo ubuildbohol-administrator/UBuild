@@ -1,12 +1,12 @@
-import { error } from '@sveltejs/kit';
 import { act, get } from '#lib/server/api.ts';
+import { requireOwner } from '#lib/server/guard.ts';
 import { remember } from '#lib/server/season.ts';
 import { isSeason } from '#lib/seasons.ts';
 import type { Site } from '#lib/types.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
-	if ((await event.parent()).me.role !== 'administrator') error(403, 'Only administrators can do that.');
+	await requireOwner(event);
 	// This page must show the real one, not what this server remembers.
 	const { theme } = await get<Site>(event, '/site', { anonymous: true });
 	if (isSeason(theme)) remember(theme);

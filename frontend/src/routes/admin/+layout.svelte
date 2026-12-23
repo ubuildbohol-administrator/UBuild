@@ -25,8 +25,12 @@
 		...(admin
 			? [
 					{ href: '/admin/blog', label: 'Blog', icon: Newspaper },
-					{ href: '/admin/users', label: 'Users', icon: UsersRound },
-					{ href: '/admin/cards', label: 'Card requests', icon: IdCard, count: data.overview.card_requests },
+					{ href: '/admin/users', label: 'Users', icon: UsersRound, count: data.overview.pending_users },
+					{ href: '/admin/cards', label: 'Card requests', icon: IdCard, count: data.overview.card_requests }
+				]
+			: []),
+		...(data.me.owner
+			? [
 					{ href: '/admin/taxonomy/departments', label: 'Departments', icon: Building2 },
 					{ href: '/admin/taxonomy/categories', label: 'Categories', icon: Shapes },
 					{ href: '/admin/taxonomy/tags', label: 'Tags', icon: Tag },

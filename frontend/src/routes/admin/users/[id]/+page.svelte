@@ -38,13 +38,15 @@
 	{#if user.verification_note}<p><strong>Note on verification:</strong> {user.verification_note}</p>{/if}
 	{#if user.suspension_reason}<p><strong>Reason for suspension:</strong> {user.suspension_reason}</p>{/if}
 
-	<section aria-labelledby="founder-title" class="space-y-3">
-		<div><h2 id="founder-title">Founder badge</h2><p class="text-muted-foreground mt-1 text-sm">For the people who started UBuild. It shows on their public profile. All other badges are earned automatically.</p></div>
-		<form method="POST" action="?/founder" use:enhance={submit({ success: user.founder ? 'Founder badge removed.' : 'Founder badge given.' })}>
-			{#if !user.founder}<input type="hidden" name="founder" value="yes" />{/if}
-			<Button type="submit" variant="outline" size="sm">{user.founder ? 'Remove Founder badge' : 'Give Founder badge'}</Button>
-		</form>
-	</section>
+	{#if data.me.owner}
+		<section aria-labelledby="founder-title" class="space-y-3">
+			<div><h2 id="founder-title">Founder badge</h2><p class="text-muted-foreground mt-1 text-sm">For the people who started UBuild. It shows on their public profile. All other badges are earned automatically.</p></div>
+			<form method="POST" action="?/founder" use:enhance={submit({ success: user.founder ? 'Founder badge removed.' : 'Founder badge given.' })}>
+				{#if !user.founder}<input type="hidden" name="founder" value="yes" />{/if}
+				<Button type="submit" variant="outline" size="sm">{user.founder ? 'Remove Founder badge' : 'Give Founder badge'}</Button>
+			</form>
+		</section>
+	{/if}
 	{#if !self}
 		<section aria-labelledby="affiliation-title" class="space-y-3">
 			<h2 id="affiliation-title">Affiliation</h2>
@@ -58,13 +60,15 @@
 				{/if}
 			</div>
 		</section>
-		<section aria-labelledby="role-title" class="space-y-3">
-			<h2 id="role-title">Role</h2>
-			<form method="POST" action="?/role" class="flex flex-wrap gap-2" use:enhance={submit({ success: 'Role changed.' })}>
-				<select name="role" aria-label="Role" value={user.role} class="field-input !w-48">{#each Object.entries(ROLE) as [value, label] (value)}<option {value}>{label}</option>{/each}</select>
-				<Button type="submit" variant="outline" class="h-10">Change role</Button>
-			</form>
-		</section>
+		{#if data.me.owner}
+			<section aria-labelledby="role-title" class="space-y-3">
+				<h2 id="role-title">Role</h2>
+				<form method="POST" action="?/role" class="flex flex-wrap gap-2" use:enhance={submit({ success: 'Role changed.' })}>
+					<select name="role" aria-label="Role" value={user.role} class="field-input !w-48">{#each Object.entries(ROLE) as [value, label] (value)}<option {value}>{label}</option>{/each}</select>
+					<Button type="submit" variant="outline" class="h-10">Change role</Button>
+				</form>
+			</section>
+		{/if}
 		<section aria-labelledby="access-title" class="space-y-3">
 			<h2 id="access-title">Access</h2>
 			<div class="flex flex-wrap gap-2">
@@ -74,7 +78,7 @@
 						<Field id="reason" label="Reason">{#snippet children(c)}<textarea {...c} name="reason" required rows="3" maxlength="500" class="field-input"></textarea>{/snippet}</Field>
 					</ConfirmForm>
 				{/if}
-				{#if data.wants_deletion}<ConfirmForm action="?/delete" trigger="Delete account" title="Delete this account for good?" text="This person asked for it. Their details, votes, reviews and own projects are removed. Team projects pass to another contributor. This cannot be undone." confirm="Delete account" success="Account deleted." danger />{/if}
+				{#if data.wants_deletion && data.me.owner}<ConfirmForm action="?/delete" trigger="Delete account" title="Delete this account for good?" text="This person asked for it. Their details, votes, reviews and own projects are removed. Team projects pass to another contributor. This cannot be undone." confirm="Delete account" success="Account deleted." danger />{/if}
 			</div>
 		</section>
 	{/if}

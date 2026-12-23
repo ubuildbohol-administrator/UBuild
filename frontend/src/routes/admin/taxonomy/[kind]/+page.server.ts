@@ -1,5 +1,5 @@
 import { act, list, query, text } from '#lib/server/api.ts';
-import { requireAdmin } from '#lib/server/guard.ts';
+import { requireOwner } from '#lib/server/guard.ts';
 import type { TaxonomyItem } from '#lib/types.ts';
 import { error } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
@@ -7,7 +7,7 @@ import type { Actions, PageServerLoad } from './$types';
 const TITLES: Record<string, string> = { departments: 'Departments', categories: 'Categories', tags: 'Tags' };
 
 export const load: PageServerLoad = async (event) => {
-	await requireAdmin(event);
+	await requireOwner(event);
 	const { kind } = event.params;
 	const title = TITLES[kind];
 	if (!title) error(404, 'This page does not exist.');

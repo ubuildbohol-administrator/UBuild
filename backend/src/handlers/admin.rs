@@ -55,6 +55,7 @@ pub async fn users(State(state): State<AppState>, viewer: Viewer, Query(q): Quer
 #[utoipa::path(get, path = "/v1/admin/users/{id}", tag = "admin", security(("bearer" = [])), params(("id" = Uuid, Path)), responses((status = 200, body = Data<AdminIdentity>), (status = 403, body = ErrorResponse)))]
 pub async fn user(State(state): State<AppState>, viewer: Viewer, Path(id): Path<Uuid>) -> Result<Response> {
     let mut tx = state.db.begin(Some(viewer.admin()?)).await?;
+    exec!(tx, "select app.require_over($1)", id)?;
     let identity = json_opt!(tx, AdminIdentity, "select app.reveal_identity($1)", id)?;
     tx.commit().await?;
     Ok(ok(identity.ok_or_else(|| AppError::rule(StatusCode::NOT_FOUND, "user_not_found"))?))
@@ -83,13 +84,13 @@ pub async fn set_role(
     if !matches!(input.role.as_str(), "member" | "moderator" | "administrator") {
         return Err(AppError::field("role", "Choose Member, Moderator or Administrator."));
     }
-    let mut tx = state.db.begin(Some(viewer.admin()?)).await?;
+    let mut tx = state.db.begin(Some(viewer.owner()?)).await?;
     exec!(tx, "select app.set_role($1, $2)", id, input.role)?;
     tx.commit().await?;
     Ok(done())
 }
 
-/// The only badge that is given by hand. Administrators may give it to themselves.
+/// The only badge that is given by hand, by the main administrator, who may take it too.
 #[utoipa::path(put, path = "/v1/admin/users/{id}/founder", tag = "admin", security(("bearer" = [])), params(("id" = Uuid, Path)), request_body = FounderInput, responses((status = 204), (status = 403, body = ErrorResponse)))]
 pub async fn set_founder(
     State(state): State<AppState>,
@@ -97,7 +98,7 @@ pub async fn set_founder(
     Path(id): Path<Uuid>,
     Body(input): Body<FounderInput>,
 ) -> Result<Response> {
-    let mut tx = state.db.begin(Some(viewer.admin()?)).await?;
+    let mut tx = state.db.begin(Some(viewer.owner()?)).await?;
     exec!(tx, "select app.set_founder($1, $2)", id, input.founder)?;
     tx.commit().await?;
     state.cache.clear();
@@ -121,7 +122,7 @@ pub async fn suspend(
 /// Carries out a deletion the person asked for. Team projects are handed over first; the rest goes with the account.
 #[utoipa::path(delete, path = "/v1/admin/users/{id}", tag = "admin", security(("bearer" = [])), params(("id" = Uuid, Path)), responses((status = 204), (status = 409, body = ErrorResponse)))]
 pub async fn delete_user(State(state): State<AppState>, viewer: Viewer, Path(id): Path<Uuid>) -> Result<Response> {
-    let mut tx = state.db.begin(Some(viewer.admin()?)).await?;
+    let mut tx = state.db.begin(Some(viewer.owner()?)).await?;
     exec!(tx, "select app.prepare_deletion($1)", id)?;
     tx.commit().await?;
     supabase::delete_user(&state, id).await?;
@@ -294,7 +295,7 @@ pub async fn set_card(
 
 #[utoipa::path(put, path = "/v1/admin/site", tag = "admin", security(("bearer" = [])), request_body = ThemeInput, responses((status = 204), (status = 403, body = ErrorResponse), (status = 422, body = ErrorResponse)))]
 pub async fn set_theme(State(state): State<AppState>, viewer: Viewer, Body(input): Body<ThemeInput>) -> Result<Response> {
-    let mut tx = state.db.begin(Some(viewer.admin()?)).await?;
+    let mut tx = state.db.begin(Some(viewer.owner()?)).await?;
     exec!(tx, "select app.set_theme($1)", input.theme)?;
     tx.commit().await?;
     state.cache.clear();
@@ -304,7 +305,7 @@ pub async fn set_theme(State(state): State<AppState>, viewer: Viewer, Body(input
 #[utoipa::path(get, path = "/v1/admin/audit", tag = "admin", security(("bearer" = [])), params(ListQuery), responses((status = 200, body = Page<AuditEntry>), (status = 403, body = ErrorResponse)))]
 pub async fn audit(State(state): State<AppState>, viewer: Viewer, Query(q): Query<ListQuery>) -> Result<Response> {
     let n = page_no(q.page);
-    let mut tx = state.db.begin(Some(viewer.admin()?)).await?;
+    let mut tx = state.db.begin(Some(viewer.owner()?)).await?;
     let rows: Vec<(Db<AuditEntry>, i64)> = sqlx::query_as(
         "select to_jsonb(a) || jsonb_build_object('actor', app.person(a.actor_id)), count(*) over () from audit_logs a where $1::text is null or a.action like $1 || '%' order by a.id desc limit 50 offset $2",
     )
@@ -319,7 +320,7 @@ pub async fn audit(State(state): State<AppState>, viewer: Viewer, Query(q): Quer
 /// Archives any finished week the scheduled job has not reached yet. Safe to repeat.
 #[utoipa::path(post, path = "/v1/admin/leaderboard/archive", tag = "admin", security(("bearer" = [])), responses((status = 200, body = Data<i32>, description = "Weeks archived just now")))]
 pub async fn archive_weeks(State(state): State<AppState>, viewer: Viewer) -> Result<Response> {
-    let mut tx = state.db.begin(Some(viewer.admin()?)).await?;
+    let mut tx = state.db.begin(Some(viewer.owner()?)).await?;
     let weeks: i32 = sqlx::query_scalar("select app.archive_weeks()").fetch_one(&mut *tx).await?;
     tx.commit().await?;
     state.cache.clear();
@@ -361,7 +362,7 @@ pub async fn taxonomy(
               where $1::text is null or position(lower($1) in lower(t.name)) > 0 order by lower(t.name) limit 50 offset $2",
     };
     let n = page_no(q.page);
-    let mut tx = state.db.begin(Some(viewer.admin()?)).await?;
+    let mut tx = state.db.begin(Some(viewer.owner()?)).await?;
     let rows: Vec<(Db<TaxonomyItem>, i64)> =
         sqlx::query_as(sql).bind(validation::optional(q.q)).bind((n - 1) * 50).fetch_all(&mut *tx).await?;
     let (items, total) = split_total(rows);
@@ -406,7 +407,7 @@ pub async fn add_taxonomy(
 ) -> Result<Response> {
     let kind = Kind::parse(&kind)?;
     let i = check_taxonomy(kind, input)?;
-    let mut tx = state.db.begin(Some(viewer.admin()?)).await?;
+    let mut tx = state.db.begin(Some(viewer.owner()?)).await?;
     let id: Uuid = match kind {
         Kind::Departments => {
             sqlx::query_scalar("insert into departments (name, slug, abbr, color, icon, is_active, sort_order) values ($1, app.slugify($1), $2, $3, $4, $5, $6) returning id")
@@ -442,7 +443,7 @@ pub async fn edit_taxonomy(
 ) -> Result<Response> {
     let kind = Kind::parse(&kind)?;
     let i = check_taxonomy(kind, input)?;
-    let mut tx = state.db.begin(Some(viewer.admin()?)).await?;
+    let mut tx = state.db.begin(Some(viewer.owner()?)).await?;
     let changed = match kind {
         Kind::Departments => exec!(
             tx,

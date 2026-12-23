@@ -47,6 +47,7 @@ fn message_for(code: &str) -> &'static str {
         "forbidden" => "You do not have permission to do this.",
         "owner_only" => "Only the project owner can do this.",
         "own_project" => "You cannot do this on a project you are part of.",
+        "main_admin_only" => "Only the main administrator can do this.",
         "self_action" => "You cannot do this to your own account.",
         "project_not_found" => "That project does not exist or is not available.",
         "project_archived" => "This project is archived. Restore it first.",

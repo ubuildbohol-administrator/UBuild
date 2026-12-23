@@ -12,7 +12,7 @@
 			{ n: o.pending_projects, label: 'projects to review', href: '/admin/review', show: true },
 			{ n: o.open_reports, label: 'open reports', href: '/admin/reports', show: true },
 			{ n: o.pending_users, label: 'people to verify', href: '/admin/users?status=pending', show: admin },
-			{ n: o.deletion_requests, label: 'deletion requests', href: '/admin/users?status=deletion', show: admin }
+			{ n: o.deletion_requests, label: 'deletion requests', href: '/admin/users?status=deletion', show: data.me.owner }
 		].filter((t) => t.show)
 	);
 </script>
@@ -28,7 +28,7 @@
 		<h2 id="totals" class="mb-3">Platform</h2>
 		<dl class="blocks grid-cols-3">{#each [['Members', o.users], ['Published projects', o.published_projects], ['Suspended', o.suspended_users]] as const as [label, value] (label)}<div><dt class="text-muted-foreground text-sm">{label}</dt><dd class="num text-xl font-bold">{count(value)}</dd></div>{/each}</dl>
 	</section>
-	{#if admin}
+	{#if data.me.owner}
 		<section aria-labelledby="weeks">
 			<h2 id="weeks">Leaderboard archive</h2>
 			<p class="text-muted-foreground mt-1 mb-3">Finished weeks are archived automatically within ten minutes. Use this only if a week is missing. Repeating it changes nothing.</p>

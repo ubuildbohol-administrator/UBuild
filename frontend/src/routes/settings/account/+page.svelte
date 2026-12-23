@@ -26,7 +26,7 @@
 		{ label: 'Your projects', text: 'Approvals, requested changes and weekly places', kinds: ['project_approved', 'project_rejected', 'leaderboard'] },
 		{ label: 'Reviews', text: 'New stars and reviews on your projects', kinds: ['review'] },
 		{ label: 'Teams', text: 'Invitations, and answers to yours', kinds: ['invitation', 'invitation_accepted'] },
-		...(data.me.role === 'member' ? [] : [{ label: 'Administration', text: 'Projects to review and card requests', kinds: ['submission', 'card_request'] }])
+		...(data.me.role === 'member' ? [] : [{ label: 'Administration', text: 'Projects to review, new members and card requests', kinds: ['submission', 'signup', 'card_request'] }])
 	]);
 </script>
 

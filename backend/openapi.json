@@ -1634,7 +1634,7 @@
         "tags": [
           "admin"
         ],
-        "summary": "The only badge that is given by hand. Administrators may give it to themselves.",
+        "summary": "The only badge that is given by hand, by the main administrator, who may take it too.",
         "operationId": "set_founder",
         "parameters": [
           {
@@ -5971,6 +5971,7 @@
             "required": [
               "person",
               "role",
+              "owner",
               "verification_status",
               "suspended",
               "two_step",
@@ -5992,6 +5993,9 @@
               "invitations": {
                 "type": "integer",
                 "format": "int64"
+              },
+              "owner": {
+                "type": "boolean"
               },
               "person": {
                 "$ref": "#/components/schemas/Person"
@@ -7945,6 +7949,7 @@
         "required": [
           "person",
           "role",
+          "owner",
           "verification_status",
           "suspended",
           "two_step",
@@ -7966,6 +7971,9 @@
           "invitations": {
             "type": "integer",
             "format": "int64"
+          },
+          "owner": {
+            "type": "boolean"
           },
           "person": {
             "$ref": "#/components/schemas/Person"

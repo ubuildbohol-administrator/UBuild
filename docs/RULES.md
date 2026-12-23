@@ -23,7 +23,7 @@ The public version is the `/rules` page. The rules live in PostgreSQL (`app.set_
 
 ## Badges
 
-- Worked out by `app.badges` from public activity, except Founder, which an administrator gives (`app.set_founder`, audited), and Administrator, which follows the role.
+- Worked out by `app.badges` from public activity, except Founder, which the main administrator gives (`app.set_founder`, audited), and Administrator, which follows the role.
 - Private, unverified and suspended accounts show none and take no place in the rankings.
 
 ## Weeks and rankings

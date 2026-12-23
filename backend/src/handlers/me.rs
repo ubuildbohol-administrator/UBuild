@@ -14,7 +14,7 @@ use crate::{
     validation::{self, Checker},
 };
 
-pub const NOTIFICATION_KINDS: [&str; 11] = [
+pub const NOTIFICATION_KINDS: [&str; 12] = [
     "project_approved",
     "project_rejected",
     "comment",
@@ -26,6 +26,7 @@ pub const NOTIFICATION_KINDS: [&str; 11] = [
     "verification",
     "submission",
     "card_request",
+    "signup",
 ];
 
 #[utoipa::path(get, path = "/v1/me", tag = "me", security(("bearer" = [])), responses((status = 200, body = Data<Me>), (status = 401, body = ErrorResponse)))]
@@ -34,7 +35,7 @@ pub async fn me(State(state): State<AppState>, viewer: Viewer) -> Result<Respons
     let me = json_opt!(
         tx,
         Me,
-        "select jsonb_build_object('person', app.person(p.id), 'role', app.role_of(p.id), 'verification_status', p.verification_status, 'verification_note', d.verification_note,
+        "select jsonb_build_object('person', app.person(p.id), 'role', app.role_of(p.id), 'owner', app.is_owner(), 'verification_status', p.verification_status, 'verification_note', d.verification_note,
            'suspended', p.suspended_at is not null, 'two_step', p.two_step, 'unread', (select count(*) from notifications where user_id = p.id and read_at is null),
            'invitations', (select count(*) from project_members where user_id = p.id and status = 'invited'),
            'deletion_requested', exists (select from deletion_requests where user_id = p.id),

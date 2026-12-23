@@ -22,6 +22,13 @@ export async function requireAdmin(event: RequestEvent) {
 	return me;
 }
 
+/** Things only the main administrator may change. */
+export async function requireOwner(event: RequestEvent) {
+	const me = await requireAdmin(event);
+	if (!me.owner) error(403, 'Only the main administrator can open this page.');
+	return me;
+}
+
 /** Only paths on this site, so a crafted link cannot send people elsewhere. */
 export function safeNext(value: string | null, fallback = '/dashboard') {
 	return value && /^\/(?![/\\])/.test(value) && !value.includes('\\') ? value : fallback;

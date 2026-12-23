@@ -292,13 +292,117 @@ async fn unverified_and_suspended_people_are_limited() {
     app.put(&format!("/v1/admin/users/{admin}/suspension"), admin, json!({ "suspended": true, "reason": "x" }))
         .await
         .expect(403, "self_action");
-    app.put(&format!("/v1/admin/users/{admin}/role"), admin, json!({ "role": "member" })).await.expect(403, "self_action");
+    let owner = app.owner().await;
+    app.put(&format!("/v1/admin/users/{owner}/role"), owner, json!({ "role": "member" })).await.expect(403, "self_action");
+}
+
+#[tokio::test]
+async fn only_the_main_administrator_has_no_limits() {
+    let app = app().await;
+    let (owner, admin, colleague) = (app.owner().await, app.staff("administrator").await, app.staff("moderator").await);
+    let member = app.verified("CS").await;
+    let users = "/v1/admin/users";
+    assert_eq!(app.get("/v1/me", owner).await.data()["owner"], true);
+    assert_eq!(app.get("/v1/me", admin).await.data()["owner"], false);
+
+    for (method, url, body) in [
+        ("PUT", format!("{users}/{member}/role"), json!({ "role": "administrator" })),
+        ("PUT", format!("{users}/{member}/founder"), json!({ "founder": true })),
+        ("DELETE", format!("{users}/{member}"), Value::Null),
+        ("PUT", "/v1/admin/site".into(), json!({ "theme": "christmas" })),
+        ("GET", "/v1/admin/audit".into(), Value::Null),
+        ("GET", "/v1/admin/taxonomy/tags".into(), Value::Null),
+        ("POST", "/v1/admin/taxonomy/tags".into(), json!({ "name": "x", "is_active": true })),
+        ("POST", "/v1/admin/leaderboard/archive".into(), Value::Null),
+        // The team's own accounts.
+        ("GET", format!("{users}/{colleague}"), Value::Null),
+        ("GET", format!("{users}/{owner}"), Value::Null),
+        ("POST", format!("{users}/{owner}/verification"), json!({ "approve": false, "note": "x" })),
+        ("PUT", format!("{users}/{owner}/suspension"), json!({ "suspended": true, "reason": "x" })),
+        ("PUT", format!("{users}/{colleague}/suspension"), json!({ "suspended": true, "reason": "x" })),
+    ] {
+        app.call(method, &url, Some(admin), body).await.expect(403, "main_admin_only");
+    }
+    // The daily work stays open to them.
+    app.get(&format!("{users}/{member}"), admin).await.done();
+    app.put(&format!("{users}/{member}/suspension"), admin, json!({ "suspended": true, "reason": "Spam" })).await.done();
+    app.put(&format!("{users}/{member}/suspension"), admin, json!({ "suspended": false })).await.done();
+    app.get("/v1/admin/cards", admin).await.done();
+
+    // The database refuses too, whatever the API asks.
+    for sql in [
+        "select app.set_role($1, 'administrator')",
+        "select app.set_founder($1, true)",
+        "select app.prepare_deletion($1)",
+        "select app.set_theme('christmas') where $1::uuid is not null",
+        "insert into tags (name, slug) select 'Hijacked', 'hijacked' where $1::uuid is not null",
+    ] {
+        let mut tx = app.state.db.begin(Some(admin)).await.unwrap();
+        assert!(sqlx::query(sql).bind(member).execute(&mut *tx).await.is_err(), "{sql}");
+    }
+    let mut tx = app.state.db.begin(Some(admin)).await.unwrap();
+    let seen: i64 = sqlx::query_scalar("select count(*) from audit_logs").fetch_one(&mut *tx).await.unwrap();
+    assert_eq!(seen, 0);
+    drop(tx);
+
+    // And the main administrator can: appoint, see and dismiss.
+    app.put(&format!("{users}/{member}/role"), owner, json!({ "role": "moderator" })).await.done();
+    app.get(&format!("{users}/{member}"), owner).await.done();
+    app.put(&format!("{users}/{member}/suspension"), owner, json!({ "suspended": true, "reason": "x" })).await.done();
+    // Suspended staff still belong to the main administrator.
+    app.put(&format!("{users}/{member}/suspension"), admin, json!({ "suspended": false })).await.expect(403, "main_admin_only");
+    app.put(&format!("{users}/{member}/role"), owner, json!({ "role": "member" })).await.done();
+}
+
+#[tokio::test]
+async fn administrators_hear_about_people_to_verify() {
+    let app = app().await;
+    let (admin, moderator) = (app.staff("administrator").await, app.staff("moderator").await);
+    let told = async |who: Uuid, about: Uuid| -> i64 {
+        sqlx::query_scalar("select count(*) from notifications where kind = 'signup' and user_id = $1 and actor_id = $2")
+            .bind(who)
+            .bind(about)
+            .fetch_one(&app.admin)
+            .await
+            .unwrap()
+    };
+    // Nothing before the email is confirmed, because nobody can be verified until then.
+    let person = Uuid::new_v4();
+    sqlx::query(
+        "with u as (insert into auth.users (instance_id, id, aud, role, email, created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new)
+           values ('00000000-0000-0000-0000-000000000000', $1, 'authenticated', 'authenticated', $1::text || '@example.test', now(), now(), '', '', '', '') returning id) select id from u",
+    )
+    .bind(person)
+    .execute(&app.admin)
+    .await
+    .unwrap();
+    sqlx::query(
+        "select app.create_account($1, jsonb_build_object('first_name', 'New', 'surname', 'Person', 'birthdate', '2003-01-02', 'phone', '09170000000',
+           'student_id', null, 'affiliation', 'student', 'department_id', (select id from departments limit 1)))",
+    )
+    .bind(person)
+    .execute(&app.admin)
+    .await
+    .unwrap();
+    assert_eq!(told(admin, person).await, 0);
+    sqlx::query("update auth.users set email_confirmed_at = now() where id = $1").bind(person).execute(&app.admin).await.unwrap();
+    assert_eq!((told(admin, person).await, told(moderator, person).await), (1, 0));
+    let notice = app.get("/v1/me/notifications", admin).await.data().as_array().unwrap().iter().find(|n| n["kind"] == "signup").cloned();
+    assert!(notice.is_some_and(|n| n["actor"]["name"].is_string() && !n.to_string().contains("0917")));
+
+    // Changed details need a second look, and the unread notice is replaced instead of repeated.
+    let member = app.newcomer("CS").await;
+    app.post(&format!("/v1/admin/users/{member}/verification"), admin, json!({ "approve": true })).await.done();
+    let mut identity = app.get("/v1/me/identity", member).await.data();
+    identity["surname"] = json!("Changed");
+    app.put("/v1/me/identity", member, identity).await.done();
+    assert_eq!(told(admin, member).await, 1);
 }
 
 #[tokio::test]
 async fn deleting_an_account_hands_over_team_projects() {
     let app = app().await;
-    let (owner, mate, admin) = (app.verified("CS").await, app.verified("ME").await, app.staff("administrator").await);
+    let (owner, mate, admin) = (app.verified("CS").await, app.verified("ME").await, app.owner().await);
     let (team, _) = app.published(owner).await;
     let (solo, _) = app.published(owner).await;
     let handle = app.get("/v1/me", mate).await.data()["person"]["handle"].clone();

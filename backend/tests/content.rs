@@ -167,14 +167,15 @@ async fn usernames_can_be_changed_but_not_shared_or_faked() {
 }
 
 #[tokio::test]
-async fn badges_come_from_activity_and_only_administrators_name_a_founder() {
+async fn badges_come_from_activity_and_only_the_main_administrator_names_a_founder() {
     let app = app().await;
     let (person, admin) = (app.verified("CPE").await, app.staff("administrator").await);
     app.published(person).await;
     let handle = app.get("/v1/me/profile", person).await.data()["handle"].as_str().unwrap().to_owned();
     let path = format!("/v1/admin/users/{person}/founder");
     app.put(&path, person, json!({ "founder": true })).await.expect(403, "forbidden");
-    app.put(&path, admin, json!({ "founder": true })).await.done();
+    app.put(&path, admin, json!({ "founder": true })).await.expect(403, "main_admin_only");
+    app.put(&path, app.owner().await, json!({ "founder": true })).await.done();
     let badges = app.get(&format!("/v1/users/{handle}"), None).await.data()["badges"].clone();
     assert_eq!((&badges[0], badges.as_array().unwrap().contains(&json!("creator"))), (&json!("founder"), true));
 
@@ -346,7 +347,7 @@ async fn a_printed_card_is_requested_printed_and_handed_over() {
 }
 
 #[tokio::test]
-async fn one_account_is_the_ceo_and_administrators_pick_the_theme() {
+async fn one_account_is_the_ceo_and_picks_the_theme() {
     let app = app().await;
     let (boss, other) = (app.staff("administrator").await, app.staff("administrator").await);
     // In a transaction that is thrown away, because a database has room for only one.
@@ -367,6 +368,8 @@ async fn one_account_is_the_ceo_and_administrators_pick_the_theme() {
     drop(tx);
 
     app.put("/v1/admin/site", app.staff("moderator").await, json!({ "theme": "christmas" })).await.expect(403, "forbidden");
+    app.put("/v1/admin/site", other, json!({ "theme": "christmas" })).await.expect(403, "main_admin_only");
+    let boss = app.owner().await;
     app.put("/v1/admin/site", boss, json!({ "theme": "easter" })).await.expect(422, "unknown_theme");
     app.put("/v1/admin/site", boss, json!({ "theme": "christmas" })).await.done();
     assert_eq!(app.get("/v1/site", None).await.data()["theme"], "christmas");

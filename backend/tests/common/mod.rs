@@ -187,6 +187,17 @@ impl App {
         sqlx::query("insert into user_roles (user_id, role) values ($1, $2)").bind(id).bind(role).execute(&self.admin).await.unwrap();
         id
     }
+    /// The main administrator. A database has room for only one, so every test shares it.
+    pub async fn owner(&self) -> Uuid {
+        const FIND: &str = "select id from profiles where is_ceo";
+        if let Some(id) = sqlx::query_scalar(FIND).fetch_optional(&self.admin).await.unwrap() {
+            return id;
+        }
+        let id = self.staff("administrator").await;
+        // Another test may have been faster; then its account is the one.
+        let _ = sqlx::query("update profiles set is_ceo = true where id = $1").bind(id).execute(&self.admin).await;
+        sqlx::query_scalar(FIND).fetch_one(&self.admin).await.unwrap()
+    }
     pub async fn count(&self, sql: &'static str, id: Uuid) -> i64 {
         sqlx::query_scalar(sql).bind(id).fetch_one(&self.admin).await.unwrap()
     }

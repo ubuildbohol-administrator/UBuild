@@ -134,7 +134,7 @@ model! {
         last_used_at: DateTime<Utc>,
         current: bool,
     }
-    Me { person: Person, role: String, verification_status: String, verification_note: Option<String>, suspended: bool, two_step: bool, unread: i64, invitations: i64, deletion_requested: bool,
+    Me { person: Person, role: String, owner: bool, verification_status: String, verification_note: Option<String>, suspended: bool, two_step: bool, unread: i64, invitations: i64, deletion_requested: bool,
         /// The badge of the first 20 builders: offered, ready once they are on a published project, accepted, or null without an invitation.
         badge: Option<String> }
     MyProfile { handle: String, bio: String, github_url: Option<String>, linkedin_url: Option<String>, facebook_url: Option<String>, instagram_url: Option<String>, tiktok_url: Option<String>, youtube_url: Option<String>, x_url: Option<String>, portfolio_url: Option<String>, is_public: bool, show_achievements: bool }

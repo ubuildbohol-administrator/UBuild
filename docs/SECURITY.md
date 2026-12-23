@@ -27,7 +27,7 @@ Functions marked `security definer` read past row level security. Each one filte
 
 Retention: view records 90 days, read notifications 180 days, closed reports 2 years. The maintenance job deletes them.
 
-Deletion: a member asks in Settings, an administrator confirms in the member's admin page, and the account and registration details are removed immediately. Supabase
+Deletion: a member asks in Settings, the main administrator confirms in the member's admin page, and the account and registration details are removed immediately. Supabase
 backups keep a copy until they expire.
 
 Registration never says that an email or student ID is taken. Logs contain method, path, status, duration and a request id,
@@ -39,3 +39,14 @@ by counsel, and check whether the National Privacy Commission requires registrat
 ## Reporting a vulnerability
 
 Write privately to the maintainers. Do not open a public issue.
+
+## Who may do what in Administration
+
+One account is the main administrator (`profiles.is_ceo`, set only in the database). `app.require_role('owner')`, `app.require_over` and row level security enforce this, and the API checks it first.
+
+| Task | Moderator | Administrator | Main administrator |
+| --- | --- | --- | --- |
+| Review projects, reports and reviews | Yes | Yes | Yes |
+| Verify, reject and suspend members; Spotlight, blog, card requests | No | Yes | Yes |
+| Open, verify or suspend an account of the team | No | No | Yes |
+| Roles, account deletion, Founder badge, themes, departments, categories, tags, audit log, leaderboard archive | No | No | Yes |
