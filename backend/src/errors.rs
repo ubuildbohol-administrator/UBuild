@@ -70,6 +70,7 @@ fn message_for(code: &str) -> &'static str {
         "badge_needs_project" => "Publish a project first, then claim your badge.",
         "card_not_cancellable" => "Your card is already printed or was cancelled. Ask the UBuild team if something is wrong.",
         "card_state" => "This request changed in the meantime. Refresh the page.",
+        "unknown_theme" => "That theme does not exist.",
         "no_badge_offer" => "There is no invitation for this account.",
         "comment_not_found" => "That comment is no longer available.",
         "slow_down" => "You are posting too quickly. Wait a moment and try again.",

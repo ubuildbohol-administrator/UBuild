@@ -49,9 +49,7 @@ pub async fn sign_up(state: &AppState, email: &str, password: &str) -> Result<Si
     let status = response.status();
     match response.json::<Failure>().await.unwrap_or_default().error_code.as_str() {
         "user_already_exists" | "email_exists" => Ok(SignUp::Exists),
-        "weak_password" => {
-            Err(AppError::field("password", "Choose a stronger password: at least 10 characters, with letters and numbers."))
-        }
+        "weak_password" => Err(AppError::field("password", "This password is too easy to guess. Choose another one.")),
         "email_address_invalid" => Err(AppError::field("email", "Enter a valid email address.")),
         "over_email_send_rate_limit" | "over_request_rate_limit" => Err(AppError::new(
             StatusCode::TOO_MANY_REQUESTS,

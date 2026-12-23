@@ -31,6 +31,12 @@ Accessibility, best practices and SEO scored 100 on every page.
 The sample projects have no pictures or few, so a page with five large screenshots will transfer more. Those load late and in the size the
 screen needs.
 
+### Seasonal themes
+
+Measured on 23 December 2026, home page, phone profile, three runs each: 98 to 99 and LCP 1.7 s without a theme, 97 to 98 and LCP 1.8 s with
+Christmas (2 KB more). Scrolling Discover with a processor four times slower ran at 145 to 160 frames a second without it and 118 to 128 with
+it, and no task blocked the page for more than 50 ms. The falling pieces are fetched only after the page has loaded.
+
 ## API
 
 k6, no pauses between requests, against 3,000 projects, 99,000 votes, 24,000 comments and 9,000 reviews. "Clients" are far busier than

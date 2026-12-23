@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type APIRequestContext } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { as, open, RUN } from './helpers.ts';
 
 const MAIL = process.env.E2E_MAIL ?? 'http://localhost:54324';
@@ -42,8 +42,8 @@ test('register, confirm, get verified, reset the password, ask for deletion', as
 	test.setTimeout(150_000);
 	const email = `new-${RUN}@ubuild.test`;
 	const surname = `Tester ${RUN.replace(/\d/g, (d) => 'abcdefghij'[Number(d)]!)}`; // names refuse digits
-	const first = `First-${RUN}`;
-	const second = `Second-${RUN}-1`;
+	const first = 'wiggd872qaymu';
+	const second = 'notabot@214';
 	await open(page, '/register');
 	await page.getByLabel('First name').fill('Nena');
 	await page.getByLabel('Surname').fill(surname);
@@ -53,13 +53,13 @@ test('register, confirm, get verified, reset the password, ask for deletion', as
 	await expect(page.getByRole('textbox', { name: 'Student ID' })).toHaveValue(`${digits.slice(0, 2)}-${digits.slice(2, 6)}-${digits.slice(6, 8)}`);
 	await page.getByLabel('Department').selectOption({ label: 'Computer Science' });
 	await page.getByLabel('Email').fill(email);
-	await page.getByLabel('Password', { exact: true }).fill(`${first}-1`);
-	await page.getByLabel('Repeat password').fill(`${first}-2`);
+	await page.getByLabel('Password', { exact: true }).fill(first);
+	await page.getByLabel('Confirm password').fill(`${first}x`);
 	await page.getByRole('checkbox').check();
 	const create = page.getByRole('button', { name: 'Create account' });
 	await create.click();
 	await expect(page.getByText('The passwords are not the same.')).toBeVisible();
-	await page.getByLabel('Repeat password').fill(`${first}-1`);
+	await page.getByLabel('Confirm password').fill(first);
 	await create.click();
 	await expect(page.getByText(/nine digits/)).toBeVisible();
 	await page.getByRole('textbox', { name: 'Student ID' }).fill(digits);
@@ -75,8 +75,8 @@ test('register, confirm, get verified, reset the password, ask for deletion', as
 	await open(stranger, '/register');
 	for (const [label, value] of [['First name', 'Copy'], ['Surname', 'Cat'], ['Birthdate', '2003-01-01'], ['Phone number', '09175550001'], ['Student ID', digits], ['Email', `copy-${RUN}@ubuild.test`]] as const) await stranger.getByRole('textbox', { name: label }).fill(value);
 	await stranger.getByLabel('Department').selectOption({ index: 1 });
-	await stranger.getByLabel('Password', { exact: true }).fill(`${first}-1`);
-	await stranger.getByLabel('Repeat password').fill(`${first}-1`);
+	await stranger.getByLabel('Password', { exact: true }).fill(first);
+	await stranger.getByLabel('Confirm password').fill(first);
 	await stranger.getByRole('checkbox').check();
 	await stranger.getByRole('button', { name: 'Create account' }).click();
 	await expect(stranger.getByRole('heading', { name: 'Almost done' })).toBeVisible();
@@ -99,14 +99,14 @@ test('register, confirm, get verified, reset the password, ask for deletion', as
 	await stranger.goto(reset);
 	await expect(stranger).toHaveURL('/reset-password');
 	await stranger.getByLabel('New password', { exact: true }).fill(second);
-	await stranger.getByLabel('Repeat new password').fill(second);
+	await stranger.getByLabel('Confirm new password').fill(second);
 	await stranger.getByRole('button', { name: 'Save password' }).click();
 	await expect(stranger).toHaveURL('/dashboard');
 	await stranger.context().clearCookies();
 	await stranger.goto(reset);
 	await expect(stranger.getByText('expired or was already used')).toBeVisible();
 	await stranger.getByLabel('Email').fill(email);
-	await stranger.getByLabel('Password').fill(`${first}-1`);
+	await stranger.getByLabel('Password').fill(first);
 	await stranger.getByRole('button', { name: 'Sign in' }).click();
 	await expect(stranger.getByText('The email or password is not right.')).toBeVisible();
 	await stranger.getByLabel('Password').fill(second);
@@ -166,12 +166,12 @@ test('register, confirm, get verified, reset the password, ask for deletion', as
 	await expect(stranger.getByRole('button', { name: 'Turn off' })).toBeVisible();
 
 	// Changing the password signs everyone out, and signing in needs the code.
-	const third = `Third-${RUN}-1`;
+	const third = 'simple88';
 	await stranger.getByRole('button', { name: 'Change password' }).click();
 	const dialog = stranger.getByRole('dialog');
 	await dialog.getByLabel('Current password').fill(first);
 	await dialog.getByLabel('New password', { exact: true }).fill(third);
-	await dialog.getByLabel('Repeat new password').fill(third);
+	await dialog.getByLabel('Confirm new password').fill(third);
 	await dialog.getByRole('button', { name: 'Save password' }).click();
 	await expect(dialog.getByText('This is not your current password.')).toBeVisible();
 	await dialog.getByLabel('Current password').fill(second);
@@ -403,4 +403,31 @@ test('a printed card is requested, downloaded as a PDF and handed over', async (
 	await expect(request).toHaveCount(0);
 	await member.context().close();
 	await admin.context().close();
+});
+
+test('an administrator dresses up the site for everyone', async ({ browser }) => {
+	const admin = await (await browser.newContext({ storageState: as('admin') })).newPage();
+	const visitor = await (await browser.newContext()).newPage();
+	const html = (page: Page) => page.locator('html');
+	try {
+		await open(admin, '/admin/themes');
+		await admin.getByRole('button', { name: 'Use Christmas' }).click();
+		await expect(html(admin)).toHaveAttribute('data-season', 'christmas');
+		await open(visitor, '/');
+		await expect(html(visitor)).toHaveAttribute('data-season', 'christmas');
+		await expect(visitor.locator('.sky span').first()).toBeAttached();
+		await visitor.getByRole('button', { name: 'Stop falling decorations' }).click();
+		await expect(visitor.locator('.sky')).toHaveCount(0);
+		await visitor.emulateMedia({ reducedMotion: 'reduce' });
+		await visitor.evaluate(() => localStorage.removeItem('still'));
+		await open(visitor, '/');
+		await visitor.waitForTimeout(2000);
+		await expect(visitor.locator('.sky')).toHaveCount(0);
+	} finally {
+		await open(admin, '/admin/themes');
+		await admin.getByRole('button', { name: 'Use UBuild' }).click();
+		await expect(html(admin)).toHaveAttribute('data-season', 'none');
+	}
+	await admin.context().close();
+	await visitor.context().close();
 });

@@ -44,8 +44,12 @@ model! {
         avatar: Option<String>,
         affiliation: String, verified: bool,
         /// Carries the badge of the first 20 builders instead of the usual check mark.
-        pioneer: bool, department: Department,
+        pioneer: bool,
+        /// The one person who runs UBuild.
+        ceo: bool, department: Department,
     }
+    /// `theme` is none, christmas, new_year, valentines, graduation, fiesta or halloween.
+    Site { theme: String }
     Cover { id: Uuid, width: i32, height: i32, alt: Option<String> }
     ProjectCard {
         id: Uuid, slug: String, title: String, short_description: String, cover: Option<Cover>,
@@ -239,6 +243,7 @@ input! {
     PostInput { title: String, excerpt: String, body_md: String, published: bool }
     RemovalInput { reason: Option<String> }
     CardDecision { state: String }
+    ThemeInput { theme: String }
     ReportDecision { status: String, note: Option<String> }
     TaxonomyInput { name: String, abbr: Option<String>, color: Option<String>, icon: Option<String>, is_active: bool, sort_order: Option<i32> }
 }

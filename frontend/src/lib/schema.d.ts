@@ -298,6 +298,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/site": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["set_theme"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/taxonomy/{kind}": {
         parameters: {
             query?: never;
@@ -1287,6 +1303,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/site": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How the whole site looks at the moment, chosen by an administrator. */
+        get: operations["site"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/spotlight": {
         parameters: {
             query?: never;
@@ -1760,6 +1793,12 @@ export interface components {
                 message: string;
             };
         };
+        Data_Site: {
+            /** @description `theme` is none, christmas, new_year, valentines, graduation, fiesta or halloween. */
+            data: {
+                theme: string;
+            };
+        };
         Data_String: {
             data: string;
         };
@@ -1803,6 +1842,8 @@ export interface components {
                 affiliation: string;
                 /** @description Changes whenever the picture does; null when there is none. */
                 avatar?: string | null;
+                /** @description The one person who runs UBuild. */
+                ceo: boolean;
                 department: components["schemas"]["Department"];
                 handle: string;
                 /** Format: uuid */
@@ -2459,6 +2500,8 @@ export interface components {
             affiliation: string;
             /** @description Changes whenever the picture does; null when there is none. */
             avatar?: string | null;
+            /** @description The one person who runs UBuild. */
+            ceo: boolean;
             department: components["schemas"]["Department"];
             handle: string;
             /** Format: uuid */
@@ -2720,6 +2763,10 @@ export interface components {
             last_used_at: string;
             user_agent?: string | null;
         };
+        /** @description `theme` is none, christmas, new_year, valentines, graduation, fiesta or halloween. */
+        Site: {
+            theme: string;
+        };
         Stats: {
             /** Format: int64 */
             creators: number;
@@ -2760,6 +2807,9 @@ export interface components {
             sort_order: number;
             /** Format: int64 */
             uses: number;
+        };
+        ThemeInput: {
+            theme: string;
         };
         TwoStepInput: {
             on: boolean;
@@ -3475,6 +3525,43 @@ export interface operations {
                 content?: never;
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    set_theme: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ThemeInput"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5764,6 +5851,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    site: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_Site"];
                 };
             };
         };

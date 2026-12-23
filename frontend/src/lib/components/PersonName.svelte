@@ -25,14 +25,14 @@
 
 <svelte:window onscroll={place ? hide : undefined} onkeydown={place ? (event) => event.key === 'Escape' && hide() : undefined} />
 <span bind:this={link} class="inline-flex max-w-full min-w-0 items-center gap-1 {className}" role="presentation" onpointerenter={(e) => soon(e, true)} onpointerleave={(e) => soon(e, false)}>
-	<a href="/u/{person.handle}" class="truncate hover:underline">{person.name}</a>{#if person.verified}<Verified pioneer={person.pioneer} />{/if}
+	<a href="/u/{person.handle}" class="truncate hover:underline">{person.name}</a>{#if person.verified}<Verified pioneer={person.pioneer} ceo={person.ceo} />{/if}
 	{#if place}
 		<!-- In the browser's top layer, so no list or panel can cut it off. The link says the same to screen readers. -->
 		<span popover="manual" {@attach (el: HTMLElement) => el.showPopover()} style={place} class="card bg-popover text-popover-foreground shadow-lift fixed inset-auto m-0 w-76 rounded-xl border p-4 text-left text-sm font-normal whitespace-normal" aria-hidden="true">
 			<span class="flex items-center gap-3">
 				<Avatar {person} class="size-14 text-lg" />
 				<span class="min-w-0">
-					<span class="flex items-center gap-1 text-base font-bold"><span class="truncate">{person.name}</span>{#if person.verified}<Verified pioneer={person.pioneer} class="size-5" />{/if}</span>
+					<span class="flex items-center gap-1 text-base font-bold"><span class="truncate">{person.name}</span>{#if person.verified}<Verified pioneer={person.pioneer} ceo={person.ceo} class="size-5" />{/if}</span>
 					<span class="text-muted-foreground block truncate">@{person.handle}</span>
 				</span>
 			</span>

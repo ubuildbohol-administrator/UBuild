@@ -344,3 +344,32 @@ async fn a_printed_card_is_requested_printed_and_handed_over() {
     app.post("/v1/me/card/request", owner, Value::Null).await.done();
     app.delete("/v1/me/card/request", owner).await.done();
 }
+
+#[tokio::test]
+async fn one_account_is_the_ceo_and_administrators_pick_the_theme() {
+    let app = app().await;
+    let (boss, other) = (app.staff("administrator").await, app.staff("administrator").await);
+    // In a transaction that is thrown away, because a database has room for only one.
+    let mut tx = app.admin.begin().await.unwrap();
+    sqlx::query("update profiles set is_ceo = false where is_ceo").execute(&mut *tx).await.unwrap();
+    sqlx::query("update profiles set is_ceo = true where id = $1").bind(boss).execute(&mut *tx).await.unwrap();
+    let marks: Vec<bool> = sqlx::query_scalar("select (app.person(id) ->> 'ceo')::boolean from unnest($1::uuid[]) as id")
+        .bind(vec![boss, other])
+        .fetch_all(&mut *tx)
+        .await
+        .unwrap();
+    assert_eq!(marks, [true, false]);
+    assert!(sqlx::query("update profiles set is_ceo = true where id = $1").bind(other).execute(&mut *tx).await.is_err());
+    drop(tx);
+    // Not even an administrator can take the mark through the API's own database role.
+    let mut tx = app.state.db.begin(Some(other)).await.unwrap();
+    assert!(sqlx::query("update profiles set is_ceo = true where id = $1").bind(other).execute(&mut *tx).await.is_err());
+    drop(tx);
+
+    app.put("/v1/admin/site", app.staff("moderator").await, json!({ "theme": "christmas" })).await.expect(403, "forbidden");
+    app.put("/v1/admin/site", boss, json!({ "theme": "easter" })).await.expect(422, "unknown_theme");
+    app.put("/v1/admin/site", boss, json!({ "theme": "christmas" })).await.done();
+    assert_eq!(app.get("/v1/site", None).await.data()["theme"], "christmas");
+    app.put("/v1/admin/site", boss, json!({ "theme": "none" })).await.done();
+    assert_eq!(app.get("/v1/site", None).await.data()["theme"], "none");
+}

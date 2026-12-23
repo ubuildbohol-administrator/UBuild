@@ -277,6 +277,17 @@ pub async fn profile(State(state): State<AppState>, headers: HeaderMap, Path(han
     state.cache.json(format!("user:{handle}"), &headers, load).await
 }
 
+/// How the whole site looks at the moment, chosen by an administrator.
+#[utoipa::path(get, path = "/v1/site", tag = "site", responses((status = 200, body = Data<Site>)))]
+pub async fn site(State(state): State<AppState>, headers: HeaderMap) -> Result<Response> {
+    let load = async {
+        let mut tx = state.db.begin(None).await?;
+        let theme = sqlx::query_scalar("select theme from site_settings").fetch_one(&mut *tx).await?;
+        Ok(Data { data: Site { theme } })
+    };
+    state.cache.json("site".into(), &headers, load).await
+}
+
 /// The username behind the QR code of a virtual ID.
 #[utoipa::path(get, path = "/v1/cards/{code}", tag = "profiles", params(("code" = String, Path)), responses((status = 200, body = Data<String>), (status = 404, body = ErrorResponse)))]
 pub async fn card_owner(State(state): State<AppState>, Path(code): Path<String>) -> Result<Response> {

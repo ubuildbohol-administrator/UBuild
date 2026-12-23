@@ -17,7 +17,7 @@
 	{#if data.me}
 		<div class="bg-muted mb-5 flex items-center gap-3 rounded-lg p-3">
 			<Avatar person={data.me.person} class="size-11 text-sm" />
-			<p class="min-w-0 flex-1"><span class="text-muted-foreground block text-sm">Publishing as</span><span class="flex items-center gap-1 font-semibold"><span class="truncate">{data.me.person.name}</span>{#if data.me.person.verified}<Verified pioneer={data.me.person.pioneer} />{/if}</span></p>
+			<p class="min-w-0 flex-1"><span class="text-muted-foreground block text-sm">Publishing as</span><span class="flex items-center gap-1 font-semibold"><span class="truncate">{data.me.person.name}</span>{#if data.me.person.verified}<Verified pioneer={data.me.person.pioneer} ceo={data.me.person.ceo} />{/if}</span></p>
 		</div>
 	{/if}
 	<form method="POST" class="space-y-4" use:enhance={submit({ busy: (b) => (busy = b) })}>

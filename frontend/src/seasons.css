@@ -1,0 +1,131 @@
+/* Looks an administrator can give the whole site. app.css holds the usual one; these replace its colours and add a hat and
+   falling pieces. The attribute also works on part of a page, which is how the theme picker shows each one.
+   It is written twice to win over :root in app.css. */
+[data-season='christmas'][data-season] {
+	--background: light-dark(#eff5f1, #0b1713);
+	--foreground: light-dark(#13241c, #e8f2ec);
+	--card: light-dark(#ffffff, #14261f);
+	--muted: light-dark(#e2ede6, #20382e);
+	--muted-foreground: light-dark(#4a5f54, #a2bbae);
+	--primary: light-dark(#17613c, #8fdcb0);
+	--primary-foreground: light-dark(#ffffff, #06210f);
+	--block: light-dark(#b3202c, #b3202c);
+	--border: light-dark(#d8e5dd, #28453a);
+	--hat: url('/seasons/christmas-hat.svg');
+	--hat-turn: 12deg;
+	--hat-size: .94;
+	--bit: url('/seasons/flake.svg');
+	--bit-a: light-dark(#8fb3c9, #dcebf5);
+	--bit-b: light-dark(#a9c4b4, #b9d3e2);
+	--bit-c: light-dark(#c98a90, #ffffff);
+}
+[data-season='new_year'][data-season] {
+	--background: light-dark(#f2f3fa, #090c1a);
+	--foreground: light-dark(#141a33, #ebeefa);
+	--card: light-dark(#ffffff, #141a33);
+	--muted: light-dark(#e6e9f6, #212a4c);
+	--muted-foreground: light-dark(#50597a, #a6b0d2);
+	--primary: light-dark(#1f3fae, #f2c65a);
+	--primary-foreground: light-dark(#ffffff, #231a02);
+	--block: light-dark(#1b2a78, #2b3f9e);
+	--border: light-dark(#dfe3f2, #2a3459);
+	--hat: url('/seasons/new_year-hat.svg');
+	--hat-turn: 0deg;
+	--hat-size: .7;
+	--bit: none;
+	--bit-a: #f2b632;
+	--bit-b: light-dark(#1f3fae, #7f95ee);
+	--bit-c: #e0526f;
+}
+[data-season='valentines'][data-season] {
+	--background: light-dark(#fbf1f4, #1a0d13);
+	--foreground: light-dark(#331420, #f8e8ee);
+	--card: light-dark(#ffffff, #2a1620);
+	--muted: light-dark(#f6e3e9, #3d2230);
+	--muted-foreground: light-dark(#755061, #cfa6b6);
+	--primary: light-dark(#ad1f52, #ff9dbb);
+	--primary-foreground: light-dark(#ffffff, #3a0518);
+	--block: light-dark(#b8265a, #b8265a);
+	--border: light-dark(#f0dae1, #4a2a3a);
+	--hat: url('/seasons/valentines-hat.svg');
+	--hat-turn: 0deg;
+	--hat-size: .92;
+	--bit: url('/seasons/heart.svg');
+	--bit-a: #e0315f;
+	--bit-b: #f08aa8;
+	--bit-c: light-dark(#ad1f52, #ffc4d5);
+}
+[data-season='graduation'][data-season] {
+	--background: light-dark(#f5f3ec, #10121c);
+	--foreground: light-dark(#1c1f2e, #eeece4);
+	--card: light-dark(#ffffff, #1b1f2e);
+	--muted: light-dark(#ece8da, #292f44);
+	--muted-foreground: light-dark(#5d5a4c, #b3b1a5);
+	--primary: light-dark(#1b2a63, #f0c75e);
+	--primary-foreground: light-dark(#ffffff, #241b03);
+	--block: light-dark(#1b2a63, #2c3f8c);
+	--border: light-dark(#e4dfce, #333a54);
+	--hat: url('/seasons/graduation-hat.svg');
+	--hat-turn: -6deg;
+	--hat-size: 1.05;
+	--bit: none;
+	--bit-a: #f2b632;
+	--bit-b: light-dark(#1b2a63, #8fa2ea);
+	--bit-c: light-dark(#b9b39d, #ece8da);
+}
+[data-season='fiesta'][data-season] {
+	--background: light-dark(#fdf4e6, #171009);
+	--foreground: light-dark(#2e1e0c, #f8eedd);
+	--card: light-dark(#ffffff, #271c10);
+	--muted: light-dark(#f8e8cd, #3a2a18);
+	--muted-foreground: light-dark(#6b563b, #c9b494);
+	--primary: light-dark(#a83410, #ffb37e);
+	--primary-foreground: light-dark(#ffffff, #331402);
+	--block: light-dark(#0b6b6b, #0f7272);
+	--border: light-dark(#f0dfc2, #4a3720);
+	--hat: url('/seasons/fiesta-hat.svg');
+	--hat-turn: 0deg;
+	--hat-size: 1.1;
+	--bit: none;
+	--bit-a: #d8432b;
+	--bit-b: #f2b632;
+	--bit-c: #138a8a;
+}
+[data-season='halloween'][data-season] {
+	--background: light-dark(#f6f1ea, #120d18);
+	--foreground: light-dark(#241a2e, #f1e9f6);
+	--card: light-dark(#ffffff, #201829);
+	--muted: light-dark(#ece3d9, #33273f);
+	--muted-foreground: light-dark(#62546c, #b8a7c4);
+	--primary: light-dark(#a34300, #ffac62);
+	--primary-foreground: light-dark(#ffffff, #2e1400);
+	--block: light-dark(#41275c, #573679);
+	--border: light-dark(#e6dace, #413350);
+	--hat: url('/seasons/halloween-hat.svg');
+	--hat-turn: 8deg;
+	--hat-size: 1;
+	--bit: url('/seasons/bat.svg');
+	--bit-a: light-dark(#41275c, #8d6bb0);
+	--bit-b: #e8781e;
+	--bit-c: light-dark(#6d5880, #573679);
+}
+/* These depend on the colours above, so they are worked out again wherever a season starts. */
+[data-season] {
+	--popover: var(--card);
+	--popover-foreground: var(--foreground);
+	--accent: var(--muted);
+	--accent-foreground: var(--foreground);
+	--ring: var(--primary);
+}
+/* Sits on top of a profile picture. A picture from the server, so pages without a season never load one. */
+.hat::after {
+	content: '';
+	position: absolute;
+	left: 50%;
+	bottom: 74%;
+	width: calc(var(--hat-size, 1) * 82%);
+	aspect-ratio: 100 / 80;
+	background: var(--hat, none) center / contain no-repeat;
+	transform: translateX(-50%) rotate(var(--hat-turn, 0deg));
+	pointer-events: none;
+}

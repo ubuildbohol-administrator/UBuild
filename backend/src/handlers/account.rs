@@ -45,7 +45,7 @@ pub async fn register(State(state): State<AppState>, Body(input): Body<Register>
     let mut c = Checker::default();
     let email = c.parse(validation::email(&input.email), "email").unwrap_or_default();
     let strong = input.password.chars().any(char::is_alphabetic) && input.password.chars().any(char::is_numeric);
-    c.check((10..=72).contains(&input.password.len()) && strong, "password", "Use 10 to 72 characters, with letters and numbers.");
+    c.check((8..=72).contains(&input.password.len()) && strong, "password", "Use 8 to 72 characters, with letters and numbers.");
     c.check(input.consent, "consent", "Agree to the privacy notice to continue.");
     let identity = check_identity(
         &mut c,

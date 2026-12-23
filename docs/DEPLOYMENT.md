@@ -14,7 +14,7 @@ website by itself, so run `supabase db push` first when there are new migrations
 3. Give the API's role a password, in the SQL editor: `alter role ubuild_api login password '<long random password>';`
 4. **Authentication settings.** `supabase/config.toml` only configures the local stack, so set these in the dashboard:
    - Site URL: the website's address. Redirect URLs: `https://<website>/**`.
-   - Email confirmation on, secure password change on, minimum password length 10 with letters and digits.
+   - Email confirmation on, secure password change on, minimum password length 8 with letters and digits.
    - Keep new sign-ups **allowed**: the UBuild API registers people through them. An account made around UBuild has no profile and can do nothing.
    - Email templates: paste `supabase/templates/confirmation.html`, `recovery.html`, and `code.html` (called Magic Link there). That one also carries the badge invitation; copy its subject from `supabase/config.toml` too. The links must keep pointing at `/auth/confirm`.
    - A real SMTP service. The built-in one is only for trying things out.

@@ -4,6 +4,8 @@ import { error } from '@sveltejs/kit';
 import type { Handle, HandleFetch } from '@sveltejs/kit/hooks';
 import { createServerClient } from '@supabase/ssr';
 import { call, identity } from '#lib/server/api.ts';
+import { season } from '#lib/server/season.ts';
+import { SEASONS } from '#lib/seasons.ts';
 import type { Me } from '#lib/types.ts';
 
 const AUTH_COOKIE = 'ubuild-auth';
@@ -54,7 +56,12 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	const theme = event.cookies.get('theme') ?? '';
 	const response = await resolve(event, {
-		transformPageChunk: ({ html }) => html.replace('%theme%', THEMES.includes(theme) ? theme : 'system')
+		transformPageChunk: async ({ html }) => {
+			if (!html.includes('%theme%')) return html;
+			const look = await season(event);
+			const [light, dark] = SEASONS[look].bar;
+			return html.replace('%theme%', THEMES.includes(theme) ? theme : 'system').replace('%season%', look).replace('%bar-light%', light).replace('%bar-dark%', dark);
+		}
 	});
 	const { headers } = response;
 	if (headers.get('content-type')?.startsWith('text/html')) {

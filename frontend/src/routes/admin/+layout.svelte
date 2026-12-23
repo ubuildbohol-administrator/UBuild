@@ -5,6 +5,7 @@
 	import FolderOpen from '@lucide/svelte/icons/folder-open';
 	import House from '@lucide/svelte/icons/house';
 	import IdCard from '@lucide/svelte/icons/id-card';
+	import Palette from '@lucide/svelte/icons/palette';
 	import MessageSquare from '@lucide/svelte/icons/message-square';
 	import Newspaper from '@lucide/svelte/icons/newspaper';
 	import ScrollText from '@lucide/svelte/icons/scroll-text';
@@ -29,6 +30,7 @@
 					{ href: '/admin/taxonomy/departments', label: 'Departments', icon: Building2 },
 					{ href: '/admin/taxonomy/categories', label: 'Categories', icon: Shapes },
 					{ href: '/admin/taxonomy/tags', label: 'Tags', icon: Tag },
+					{ href: '/admin/themes', label: 'Themes', icon: Palette },
 					{ href: '/admin/audit', label: 'Audit log', icon: ScrollText }
 				]
 			: [])

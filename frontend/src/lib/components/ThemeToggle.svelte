@@ -3,6 +3,9 @@
 	import Moon from '@lucide/svelte/icons/moon';
 	import Sun from '@lucide/svelte/icons/sun';
 
+	import { page } from '$app/state';
+	import { SEASONS, type Season } from '#lib/seasons.ts';
+
 	const THEMES = [
 		['light', 'Light', Sun],
 		['dark', 'Dark', Moon],
@@ -16,7 +19,7 @@
 	$effect(() => {
 		for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
 			const dark = theme === 'system' ? meta.media.includes('dark') : theme === 'dark';
-			meta.content = dark ? '#0c111d' : '#f1f3f8';
+			meta.content = SEASONS[(page.data.season as Season | undefined) ?? 'none'].bar[dark ? 1 : 0];
 		}
 	});
 	function choose(value: string) {

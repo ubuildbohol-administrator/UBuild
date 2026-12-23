@@ -25,6 +25,7 @@ export type Leaderboard = S['Leaderboard'];
 export type Me = S['Me'];
 export type MemberCard = S['MemberCard'];
 export type CardRequest = S['CardRequest'];
+export type Site = S['Site'];
 export type Member = S['Member'];
 export type Meta = S['Meta'];
 export type MyProfile = S['MyProfile'];

@@ -38,7 +38,7 @@
 				<a href="/u/{me.person.handle}" {...props}>
 					<Avatar person={me.person} class="size-14 text-base" />
 					<span class="min-w-0 flex-1">
-						<span class="flex items-center gap-1.5 text-base leading-tight font-semibold"><span class="truncate">{me.person.name}</span>{#if me.person.verified}<Verified pioneer={me.person.pioneer} class="size-4.5" />{/if}</span>
+						<span class="flex items-center gap-1.5 text-base leading-tight font-semibold"><span class="truncate">{me.person.name}</span>{#if me.person.verified}<Verified pioneer={me.person.pioneer} ceo={me.person.ceo} class="size-4.5" />{/if}</span>
 						<span class="text-muted-foreground mt-0.5 block truncate text-sm">{email}</span>
 						{#if me.suspended || !verified}<span class="text-warning mt-0.5 block text-sm font-medium">{me.suspended ? 'Suspended' : `Verification: ${VERIFICATION[me.verification_status]}`}</span>{/if}
 						<span class="sr-only">See your public profile</span>

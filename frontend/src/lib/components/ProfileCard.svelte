@@ -21,7 +21,7 @@
 		<div class="min-w-0 flex-1">
 			<svelte:element this={link ? 'h2' : 'h1'} class="flex items-center gap-1.5 {link ? 'text-xl' : 'text-3xl sm:text-4xl'}">
 				{#if link}<a href="/u/{person.handle}" class="truncate group-hover:underline after:absolute after:inset-0">{person.name}</a>{:else}<span class="min-w-0">{person.name}</span>{/if}
-				{#if person.verified}<Verified pioneer={person.pioneer} class={link ? 'size-5' : 'size-7'} />{/if}
+				{#if person.verified}<Verified pioneer={person.pioneer} ceo={person.ceo} class={link ? 'size-5' : 'size-7'} />{/if}
 			</svelte:element>
 			<p class="text-muted-foreground mt-1 truncate">@{person.handle}</p>
 			{#if person.badges?.length}<div class="mt-3"><Badges badges={person.badges} max={link ? 3 : undefined} /></div>{/if}

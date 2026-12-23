@@ -23,8 +23,8 @@
 			<IdentityFields values={form?.values ?? {}} {errors} departments={data.departments} />
 			<div class="grid gap-4 border-t pt-6 sm:grid-cols-2">
 				<Field id="email" label="Email" error={errors.email} class="sm:col-span-2">{#snippet children(c)}<input {...c} name="email" type="email" autocomplete="email" required class="field-input" defaultValue={form?.values?.email ?? ''} />{/snippet}</Field>
-				<Field id="password" label="Password" hint="At least 10 characters, with letters and numbers." error={errors.password}>{#snippet children(c)}<PasswordInput {...c} name="password" autocomplete="new-password" required minlength={10} maxlength={72} />{/snippet}</Field>
-				<Field id="confirm" label="Repeat password" error={errors.confirm}>{#snippet children(c)}<PasswordInput {...c} name="confirm" autocomplete="new-password" required />{/snippet}</Field>
+				<Field id="password" label="Password" hint="At least 8 characters, with letters and numbers." error={errors.password}>{#snippet children(c)}<PasswordInput {...c} name="password" autocomplete="new-password" required minlength={8} maxlength={72} />{/snippet}</Field>
+				<Field id="confirm" label="Confirm password" error={errors.confirm}>{#snippet children(c)}<PasswordInput {...c} name="confirm" autocomplete="new-password" required />{/snippet}</Field>
 			</div>
 			<div>
 				<label class="flex items-start gap-2.5 text-sm">

@@ -1,10 +1,15 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import '@fontsource-variable/archivo';
+@import './seasons.css';
 
 /* light-dark() follows the visitor's system unless they pick a theme, with no script and no flash. */
 :root {
 	color-scheme: light dark;
+}
+:root,
+[data-season='none'] {
+	--hat: none;
 	--background: light-dark(#f1f3f8, #0c111d);
 	--foreground: light-dark(#131a2c, #e7ebf4);
 	--card: light-dark(#ffffff, #161e31);

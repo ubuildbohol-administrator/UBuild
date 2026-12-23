@@ -84,7 +84,7 @@ it('ProjectCard leads to the project and its creator, and works without a logo, 
 	const project = {
 		id: 'p', slug: 'demo', title: 'Demo', short_description: 'Short', department, category: { name: 'IoT', slug: 'iot' }, logo: null, cover: null, rating: null, review_count: 0, votes: 1, team_size: 1,
 		dev_status: 'concept', project_type: 'individual', published_at: '2026-12-22T00:00:00Z',
-		creator: { id: 'u', handle: 'ana', name: 'Ana Sample', department, affiliation: 'student', verified: true, pioneer: false, avatar: null }
+		creator: { id: 'u', handle: 'ana', name: 'Ana Sample', department, affiliation: 'student', verified: true, pioneer: false, ceo: false, avatar: null }
 	} satisfies Card;
 	render(ProjectCard, { project });
 	expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/projects/demo', '/u/ana']);

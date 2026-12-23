@@ -14,6 +14,24 @@
 	let { data, children } = $props();
 	// Lets automated tests (and nothing else) know that scripts have taken over the page.
 	$effect(() => void (document.documentElement.dataset.ready = 'yes'));
+	// The server writes this into the page; it changes here only when an administrator picks another theme.
+	$effect(() => void (document.documentElement.dataset.season = data.season));
+	let still = $state(false);
+	$effect(() => void (still = localStorage.getItem('still') === 'yes'));
+	/** The falling pieces, once this page has loaded and is idle. Nothing for people who asked for less motion or less data, or on weak devices. */
+	async function falling() {
+		if (typeof window === 'undefined') return;
+		const { connection, deviceMemory = 8 } = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches || connection?.saveData || deviceMemory < 2 || navigator.hardwareConcurrency < 3) return;
+		if (document.readyState !== 'complete') await new Promise((done) => addEventListener('load', done, { once: true }));
+		// Safari has no requestIdleCallback.
+		await new Promise<unknown>((done) => ('requestIdleCallback' in window ? requestIdleCallback(done, { timeout: 4000 }) : setTimeout(done, 1200)));
+		return (await import('#lib/components/Falling.svelte')).default;
+	}
+	function stir() {
+		still = !still;
+		localStorage.setItem('still', still ? 'yes' : 'no');
+	}
 	/** Pages about the visitor. On phones they end like an app's screens do, without the site's footer; the You tab has its links. */
 	const own = $derived(/^\/(dashboard|settings|admin|submit|sign-in|register|forgot-password|reset-password)/.test(page.url.pathname));
 	const notice = $derived.by(() => {
@@ -50,12 +68,16 @@
 				<a class="hover:underline" href="/tags">Tags</a>
 				<a class="hover:underline" href="/privacy">Privacy</a>
 			</nav>
-			<ThemeToggle />
+			<div class="flex items-center gap-3">
+				{#if data.season !== 'none'}<button type="button" class="hover:underline motion-reduce:hidden" onclick={stir}>{still ? 'Show falling decorations' : 'Stop falling decorations'}</button>{/if}
+				<ThemeToggle />
+			</div>
 		</div>
 	</footer>
 </div>
 <TabBar signedIn={!!data.me} />
 <InstallApp />
+{#if data.season !== 'none' && !still}{#key data.season}{#await falling() then Falling}{#if Falling}<Falling />{/if}{/await}{/key}{/if}
 <AskDialog />
 <Toasts />
 <svelte:head>

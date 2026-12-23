@@ -1189,6 +1189,50 @@
         ]
       }
     },
+    "/v1/admin/site": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "set_theme",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThemeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/admin/taxonomy/{kind}": {
       "get": {
         "tags": [
@@ -4737,6 +4781,26 @@
         ]
       }
     },
+    "/v1/site": {
+      "get": {
+        "tags": [
+          "site"
+        ],
+        "summary": "How the whole site looks at the moment, chosen by an administrator.",
+        "operationId": "site",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_Site"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/spotlight": {
       "get": {
         "tags": [
@@ -6514,6 +6578,26 @@
           }
         }
       },
+      "Data_Site": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "`theme` is none, christmas, new_year, valentines, graduation, fiesta or halloween.",
+            "required": [
+              "theme"
+            ],
+            "properties": {
+              "theme": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
       "Data_String": {
         "type": "object",
         "required": [
@@ -6674,6 +6758,7 @@
                 "affiliation",
                 "verified",
                 "pioneer",
+                "ceo",
                 "department"
               ],
               "properties": {
@@ -6686,6 +6771,10 @@
                     "null"
                   ],
                   "description": "Changes whenever the picture does; null when there is none."
+                },
+                "ceo": {
+                  "type": "boolean",
+                  "description": "The one person who runs UBuild."
                 },
                 "department": {
                   "$ref": "#/components/schemas/Department"
@@ -9176,6 +9265,7 @@
           "affiliation",
           "verified",
           "pioneer",
+          "ceo",
           "department"
         ],
         "properties": {
@@ -9188,6 +9278,10 @@
               "null"
             ],
             "description": "Changes whenever the picture does; null when there is none."
+          },
+          "ceo": {
+            "type": "boolean",
+            "description": "The one person who runs UBuild."
           },
           "department": {
             "$ref": "#/components/schemas/Department"
@@ -10183,6 +10277,18 @@
           }
         }
       },
+      "Site": {
+        "type": "object",
+        "description": "`theme` is none, christmas, new_year, valentines, graduation, fiesta or halloween.",
+        "required": [
+          "theme"
+        ],
+        "properties": {
+          "theme": {
+            "type": "string"
+          }
+        }
+      },
       "Stats": {
         "type": "object",
         "required": [
@@ -10335,6 +10441,18 @@
             "format": "int64"
           }
         }
+      },
+      "ThemeInput": {
+        "type": "object",
+        "required": [
+          "theme"
+        ],
+        "properties": {
+          "theme": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
       },
       "TwoStepInput": {
         "type": "object",

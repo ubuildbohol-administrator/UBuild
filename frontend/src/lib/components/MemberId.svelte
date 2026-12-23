@@ -25,8 +25,8 @@
 				<div class="flex items-center justify-between"><span class="logo"><Logo /></span></div>
 				<div class="flex items-center gap-[4cqw]">
 					<div class="relative shrink-0">
-						<Avatar person={person} class="size-[20cqw] text-[6.6cqw]" />
-						{#if person.verified}<Verified pioneer={person.pioneer} class="absolute -right-[1cqw] -bottom-[0.6cqw] size-[7.4cqw]" />{/if}
+						<Avatar {person} plain class="size-[20cqw] text-[6.6cqw]" />
+						{#if person.verified}<Verified pioneer={person.pioneer} ceo={person.ceo} class="absolute -right-[1cqw] -bottom-[0.6cqw] size-[7.4cqw]" />{/if}
 					</div>
 					<div class="min-w-0">
 						<p class="line-clamp-3 text-[4.9cqw] leading-[1.12] font-bold break-words">{person.name}</p>
