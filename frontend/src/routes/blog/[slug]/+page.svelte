@@ -18,7 +18,7 @@
 	<meta property="og:title" content={post.title} />
 	<meta property="og:description" content={post.excerpt} />
 	<meta property="og:type" content="article" />
-	{#if post.cover}<meta property="og:image" content="{PUBLIC_API_URL}/v1/media/posts/{post.cover}/card" />{/if}
+	<meta property="og:image" content={post.cover ? `${PUBLIC_API_URL}/v1/media/posts/${post.cover}/card` : `${page.url.origin}/share.png`} />
 </svelte:head>
 <article class="wrap py-8 sm:py-10">
 	<div class="mx-auto max-w-3xl">

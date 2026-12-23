@@ -61,6 +61,10 @@
 <svelte:head>
 	<!-- Opens the connection early, so the first click does not wait for it. -->
 	<link rel="preconnect" href={PUBLIC_API_URL} crossorigin="anonymous" />
+	<meta property="og:site_name" content="UBuild" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<!-- Projects and posts share a picture of their own. -->
+	{#if !/^\/(projects|blog)\/./.test(page.url.pathname)}<meta property="og:image" content="{page.url.origin}/share.png" />{/if}
 	{#if page.status >= 400}<meta name="robots" content="noindex" />{/if}
 </svelte:head>
 

@@ -2,6 +2,7 @@
 	import FolderOpen from '@lucide/svelte/icons/folder-open';
 	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 	import LogOut from '@lucide/svelte/icons/log-out';
+	import QrCode from '@lucide/svelte/icons/qr-code';
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import { enhance } from '$app/forms';
 	import { VERIFICATION } from '#lib/format.ts';
@@ -18,6 +19,7 @@
 	const links = $derived([
 		{ href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
 		{ href: '/dashboard/projects', label: 'My projects', icon: FolderOpen },
+		{ href: '/dashboard/id', label: 'My ID', icon: QrCode },
 		...(me.role === 'member' ? [] : [{ href: '/admin', label: 'Administration', icon: ShieldCheck }])
 	]);
 	const row = 'cursor-pointer gap-3 rounded-md px-3 py-2.5 font-medium [&_svg]:!size-4.5';

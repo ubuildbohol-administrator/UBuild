@@ -32,6 +32,8 @@ const dayTime = new Intl.DateTimeFormat('en-PH', { dateStyle: 'medium', timeStyl
 const number = new Intl.NumberFormat('en-PH');
 
 export const date = (value: string) => day.format(new Date(value));
+/** The number on a virtual ID, such as UBD-2026-00012. */
+export const memberNo = (card: { number: number; joined_at: string }) => `UBD-${date(card.joined_at).slice(-4)}-${String(card.number).padStart(5, '0')}`;
 export const dateTime = (value: string) => dayTime.format(new Date(value));
 export const count = (value: number) => number.format(value);
 export const plural = (n: number, one: string, many = `${one}s`) => `${count(n)} ${n === 1 ? one : many}`;

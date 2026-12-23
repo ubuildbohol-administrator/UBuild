@@ -127,6 +127,144 @@
         ]
       }
     },
+    "/v1/admin/cards": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "People who asked for a printed card, with what the card shows. `status` is requested, ready, handed_over or cancelled.",
+        "operationId": "cards",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_CardRequest"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/cards/{id}": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "set_card",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/admin/content": {
       "get": {
         "tags": [
@@ -1650,6 +1788,45 @@
         ]
       }
     },
+    "/v1/cards/{code}": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "summary": "The username behind the QR code of a virtual ID.",
+        "operationId": "card_owner",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_String"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/home": {
       "get": {
         "tags": [
@@ -2045,6 +2222,79 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Page_ProjectCard"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/me/card": {
+      "get": {
+        "tags": [
+          "me"
+        ],
+        "operationId": "card",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data_MemberCard"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/me/card/request": {
+      "post": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Asks for the printed card. Asking twice is still one card.",
+        "operationId": "request_card",
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "me"
+        ],
+        "operationId": "cancel_card",
+        "responses": {
+          "204": {},
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -4841,9 +5091,14 @@
           "deletion_requests",
           "users",
           "published_projects",
-          "suspended_users"
+          "suspended_users",
+          "card_requests"
         ],
         "properties": {
+          "card_requests": {
+            "type": "integer",
+            "format": "int64"
+          },
           "deletion_requests": {
             "type": "integer",
             "format": "int64"
@@ -5099,6 +5354,48 @@
           }
         }
       },
+      "CardDecision": {
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CardRequest": {
+        "type": "object",
+        "description": "`state` is requested, ready, handed_over or cancelled.",
+        "required": [
+          "id",
+          "person",
+          "card",
+          "state",
+          "created_at"
+        ],
+        "properties": {
+          "card": {
+            "$ref": "#/components/schemas/MemberCard"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "person": {
+            "$ref": "#/components/schemas/Person"
+          },
+          "state": {
+            "type": "string"
+          }
+        }
+      },
       "Category": {
         "type": "object",
         "required": [
@@ -5345,9 +5642,14 @@
               "deletion_requests",
               "users",
               "published_projects",
-              "suspended_users"
+              "suspended_users",
+              "card_requests"
             ],
             "properties": {
+              "card_requests": {
+                "type": "integer",
+                "format": "int64"
+              },
               "deletion_requests": {
                 "type": "integer",
                 "format": "int64"
@@ -5651,6 +5953,48 @@
               },
               "verification_status": {
                 "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "Data_MemberCard": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "What the virtual ID shows besides the person. The code is for the QR link only.",
+            "required": [
+              "number",
+              "code",
+              "joined_at",
+              "confirmed"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "confirmed": {
+                "type": "boolean",
+                "description": "Whether the university affiliation is confirmed."
+              },
+              "joined_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "number": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "request": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The printed card: requested, ready to collect, or null when there is no open request."
               }
             }
           }
@@ -7582,6 +7926,40 @@
           }
         }
       },
+      "MemberCard": {
+        "type": "object",
+        "description": "What the virtual ID shows besides the person. The code is for the QR link only.",
+        "required": [
+          "number",
+          "code",
+          "joined_at",
+          "confirmed"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "description": "Whether the university affiliation is confirmed."
+          },
+          "joined_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "request": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The printed card: requested, ready to collect, or null when there is no open request."
+          }
+        }
+      },
       "MemberInput": {
         "type": "object",
         "required": [
@@ -8108,6 +8486,51 @@
                   ]
                 },
                 "target_type": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        }
+      },
+      "Page_CardRequest": {
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "`state` is requested, ready, handed_over or cancelled.",
+              "required": [
+                "id",
+                "person",
+                "card",
+                "state",
+                "created_at"
+              ],
+              "properties": {
+                "card": {
+                  "$ref": "#/components/schemas/MemberCard"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "person": {
+                  "$ref": "#/components/schemas/Person"
+                },
+                "state": {
                   "type": "string"
                 }
               }

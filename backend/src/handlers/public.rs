@@ -277,6 +277,17 @@ pub async fn profile(State(state): State<AppState>, headers: HeaderMap, Path(han
     state.cache.json(format!("user:{handle}"), &headers, load).await
 }
 
+/// The username behind the QR code of a virtual ID.
+#[utoipa::path(get, path = "/v1/cards/{code}", tag = "profiles", params(("code" = String, Path)), responses((status = 200, body = Data<String>), (status = 404, body = ErrorResponse)))]
+pub async fn card_owner(State(state): State<AppState>, Path(code): Path<String>) -> Result<Response> {
+    let mut tx = state.db.begin(None).await?;
+    let handle: Option<String> = sqlx::query_scalar("select handle from profiles where card_code = $1 and suspended_at is null")
+        .bind(code)
+        .fetch_optional(&mut *tx)
+        .await?;
+    Ok(ok(handle.ok_or_else(|| AppError::rule(StatusCode::NOT_FOUND, "user_not_found"))?))
+}
+
 /// Finds people by name. Leaves out private profiles and anyone not verified, and never lists everybody.
 #[utoipa::path(get, path = "/v1/people", tag = "profiles", params(ListQuery), responses((status = 200, body = Page<FoundPerson>)))]
 pub async fn people(State(state): State<AppState>, headers: HeaderMap, Query(q): Query<ListQuery>) -> Result<Response> {

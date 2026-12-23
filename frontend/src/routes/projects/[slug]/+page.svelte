@@ -58,7 +58,7 @@
 	<meta property="og:title" content={project.title} />
 	<meta property="og:description" content={project.short_description} />
 	<meta property="og:type" content="article" />
-	{#if image}<meta property="og:image" content="{PUBLIC_API_URL}/v1/media/images/{image.id}/card" />{/if}
+	<meta property="og:image" content={image ? `${PUBLIC_API_URL}/v1/media/images/${image.id}/card` : `${page.url.origin}/share.png`} />
 </svelte:head>
 
 {#snippet vote()}

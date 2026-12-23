@@ -4,6 +4,7 @@
 	import Flag from '@lucide/svelte/icons/flag';
 	import FolderOpen from '@lucide/svelte/icons/folder-open';
 	import House from '@lucide/svelte/icons/house';
+	import IdCard from '@lucide/svelte/icons/id-card';
 	import MessageSquare from '@lucide/svelte/icons/message-square';
 	import Newspaper from '@lucide/svelte/icons/newspaper';
 	import ScrollText from '@lucide/svelte/icons/scroll-text';
@@ -24,6 +25,7 @@
 			? [
 					{ href: '/admin/blog', label: 'Blog', icon: Newspaper },
 					{ href: '/admin/users', label: 'Users', icon: UsersRound },
+					{ href: '/admin/cards', label: 'Card requests', icon: IdCard, count: data.overview.card_requests },
 					{ href: '/admin/taxonomy/departments', label: 'Departments', icon: Building2 },
 					{ href: '/admin/taxonomy/categories', label: 'Categories', icon: Shapes },
 					{ href: '/admin/taxonomy/tags', label: 'Tags', icon: Tag },

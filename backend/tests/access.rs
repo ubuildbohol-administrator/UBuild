@@ -162,6 +162,7 @@ async fn every_admin_endpoint_refuses_members() {
                 Some(r) if r.ends_with("/FounderInput") => json!({ "founder": true }),
                 Some(r) if r.ends_with("/SuspensionInput") => json!({ "suspended": true, "reason": "x" }),
                 Some(r) if r.ends_with("/ReportDecision") => json!({ "status": "resolved" }),
+                Some(r) if r.ends_with("/CardDecision") => json!({ "state": "ready" }),
                 Some(r) if r.ends_with("/TaxonomyInput") => json!({ "name": "x", "is_active": true }),
                 Some(r) if r.ends_with("/FeaturedInput") => json!({ "project_id": id, "featured": true }),
                 Some(r) if r.ends_with("/NewPost") => json!({ "title": "A title" }),

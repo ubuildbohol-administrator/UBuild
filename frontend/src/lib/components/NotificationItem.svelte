@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Bell from '@lucide/svelte/icons/bell';
+	import IdCard from '@lucide/svelte/icons/id-card';
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import { ago, dateTime } from '#lib/format.ts';
 	import type { Notification } from '#lib/types.ts';
@@ -11,8 +12,8 @@
 
 	const who = $derived(item.actor?.name ?? 'Someone');
 	// What a person did shows the person; news about a project shows the project.
-	const person = $derived(['review', 'comment', 'reply', 'invitation', 'invitation_accepted'].includes(item.kind) ? item.actor : null);
-	const Icon = $derived(item.kind === 'verification' ? ShieldCheck : Bell);
+	const person = $derived(['review', 'comment', 'reply', 'invitation', 'invitation_accepted', 'card_request'].includes(item.kind) ? item.actor : null);
+	const Icon = $derived(item.kind === 'verification' ? ShieldCheck : item.kind === 'card_ready' ? IdCard : Bell);
 	const title = $derived(item.title ?? 'your project');
 	const project = $derived(item.slug ? `/projects/${item.slug}` : undefined);
 	const view = $derived.by((): [string, string] => {
@@ -38,6 +39,10 @@
 				return [`${title} finished the week in place ${item.rank}. Congratulations!`, '/leaderboard/archive'];
 			case 'verification':
 				return item.approved ? ['Your university affiliation is verified. You can now publish, vote and review.', '/dashboard'] : [`Your affiliation could not be verified${item.note ? `: ${item.note}` : '.'}`, '/settings/identity?edit'];
+			case 'card_request':
+				return [`${who} requested a printed card.`, '/admin/cards'];
+			case 'card_ready':
+				return ['Your printed card is ready. You pay ₱100 when you receive it.', '/dashboard/id'];
 			case 'badge':
 				return [item.approved ? 'Your free verified badge is ready to claim.' : 'You are one of the first 20 members. Publish one project to claim a free verified badge.', '/settings/badge'];
 			default:

@@ -14,7 +14,7 @@ use crate::{
     validation::{self, Checker},
 };
 
-pub const NOTIFICATION_KINDS: [&str; 10] = [
+pub const NOTIFICATION_KINDS: [&str; 11] = [
     "project_approved",
     "project_rejected",
     "comment",
@@ -25,6 +25,7 @@ pub const NOTIFICATION_KINDS: [&str; 10] = [
     "leaderboard",
     "verification",
     "submission",
+    "card_request",
 ];
 
 #[utoipa::path(get, path = "/v1/me", tag = "me", security(("bearer" = [])), responses((status = 200, body = Data<Me>), (status = 401, body = ErrorResponse)))]
@@ -42,6 +43,35 @@ pub async fn me(State(state): State<AppState>, viewer: Viewer) -> Result<Respons
         viewer.id
     )?;
     Ok(ok(me.ok_or_else(AppError::unauthenticated)?))
+}
+
+#[utoipa::path(get, path = "/v1/me/card", tag = "me", security(("bearer" = [])), responses((status = 200, body = Data<MemberCard>)))]
+pub async fn card(State(state): State<AppState>, viewer: Viewer) -> Result<Response> {
+    let mut tx = state.db.begin(Some(viewer.id)).await?;
+    let card = json_opt!(
+        tx,
+        MemberCard,
+        "select jsonb_build_object('number', p.member_no, 'code', p.card_code, 'joined_at', p.created_at, 'confirmed', p.verification_status = 'verified', 'request', (select state from card_requests where user_id = p.id and state in ('requested', 'ready'))) from profiles p where p.id = $1",
+        viewer.id
+    )?;
+    Ok(ok(card.ok_or_else(AppError::unauthenticated)?))
+}
+
+/// Asks for the printed card. Asking twice is still one card.
+#[utoipa::path(post, path = "/v1/me/card/request", tag = "me", security(("bearer" = [])), responses((status = 204), (status = 403, body = ErrorResponse)))]
+pub async fn request_card(State(state): State<AppState>, viewer: Viewer) -> Result<Response> {
+    let mut tx = state.db.begin(Some(viewer.participant()?)).await?;
+    exec!(tx, "select app.request_card()")?;
+    tx.commit().await?;
+    Ok(done())
+}
+
+#[utoipa::path(delete, path = "/v1/me/card/request", tag = "me", security(("bearer" = [])), responses((status = 204), (status = 409, body = ErrorResponse)))]
+pub async fn cancel_card(State(state): State<AppState>, viewer: Viewer) -> Result<Response> {
+    let mut tx = state.db.begin(Some(viewer.active()?)).await?;
+    exec!(tx, "select app.cancel_card()")?;
+    tx.commit().await?;
+    Ok(done())
 }
 
 /// Claims the badge this person was invited to. Needs one published project.

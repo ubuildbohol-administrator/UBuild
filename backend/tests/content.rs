@@ -294,3 +294,46 @@ async fn the_first_twenty_are_invited_to_the_badge_and_accepting_shows_it() {
     assert!(a.is_some() && a != b);
     tx.rollback().await.unwrap();
 }
+
+#[tokio::test]
+async fn the_code_on_an_id_leads_to_its_owner_and_the_number_to_nobody() {
+    let app = app().await;
+    let (first, second) = (app.verified("CS").await, app.verified("CS").await);
+    let (a, b) = (app.get("/v1/me/card", first).await.data(), app.get("/v1/me/card", second).await.data());
+    assert!(a["number"].as_i64() < b["number"].as_i64() && a["code"] != b["code"]);
+    let link = format!("/v1/cards/{}", a["code"].as_str().unwrap());
+    assert_eq!(app.get(&link, None).await.data(), app.get("/v1/me", first).await.data()["person"]["handle"]);
+    app.get(&format!("/v1/cards/{}", a["number"]), None).await.expect(404, "user_not_found");
+    app.get("/v1/me/card", None).await.expect(401, "unauthenticated");
+    sqlx::query("update profiles set suspended_at = now() where id = $1").bind(first).execute(&app.admin).await.unwrap();
+    app.get(&link, None).await.expect(404, "user_not_found");
+}
+
+#[tokio::test]
+async fn a_printed_card_is_requested_printed_and_handed_over() {
+    let app = app().await;
+    let (owner, admin, moderator) = (app.verified("CS").await, app.staff("administrator").await, app.staff("moderator").await);
+    let pending = app.newcomer("CS").await;
+    app.post("/v1/me/card/request", pending, Value::Null).await.expect(403, "not_verified");
+    app.post("/v1/me/card/request", owner, Value::Null).await.done();
+    app.post("/v1/me/card/request", owner, Value::Null).await.done();
+    assert_eq!(app.count("select count(*) from card_requests where user_id = $1", owner).await, 1);
+    assert_eq!(app.count("select count(*) from notifications where kind = 'card_request' and user_id = $1", admin).await, 1);
+    assert_eq!(app.count("select count(*) from notifications where kind = 'card_request' and user_id = $1", moderator).await, 0);
+    assert_eq!(app.get("/v1/me/card", owner).await.data()["request"], "requested");
+
+    let id: Uuid = sqlx::query_scalar("select id from card_requests where user_id = $1").bind(owner).fetch_one(&app.admin).await.unwrap();
+    let path = format!("/v1/admin/cards/{id}");
+    app.get("/v1/admin/cards", owner).await.expect(403, "forbidden");
+    app.get("/v1/admin/cards", moderator).await.expect(403, "forbidden");
+    app.put(&path, owner, json!({ "state": "ready" })).await.expect(403, "forbidden");
+    app.put(&path, admin, json!({ "state": "handed_over" })).await.expect(409, "card_state");
+    app.put(&path, admin, json!({ "state": "ready" })).await.done();
+    assert_eq!(app.count("select count(*) from notifications where kind = 'card_ready' and user_id = $1", owner).await, 1);
+    app.delete("/v1/me/card/request", owner).await.expect(409, "card_not_cancellable");
+    app.put(&path, admin, json!({ "state": "handed_over" })).await.done();
+    assert!(app.get("/v1/me/card", owner).await.data()["request"].is_null());
+    // A lost card can be asked for again, and called off before it is printed.
+    app.post("/v1/me/card/request", owner, Value::Null).await.done();
+    app.delete("/v1/me/card/request", owner).await.done();
+}

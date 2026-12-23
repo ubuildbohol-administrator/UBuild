@@ -52,6 +52,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People who asked for a printed card, with what the card shows. `status` is requested, ready, handed_over or cancelled. */
+        get: operations["cards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/cards/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["set_card"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/content": {
         parameters: {
             query?: never;
@@ -398,6 +431,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cards/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The username behind the QR code of a virtual ID. */
+        get: operations["card_owner"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/home": {
         parameters: {
             query?: never;
@@ -522,6 +572,39 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["card"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/card/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Asks for the printed card. Asking twice is still one card. */
+        post: operations["request_card"];
+        delete: operations["cancel_card"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1306,6 +1389,8 @@ export interface components {
         };
         AdminOverview: {
             /** Format: int64 */
+            card_requests: number;
+            /** Format: int64 */
             deletion_requests: number;
             /** Format: int64 */
             open_reports: number;
@@ -1381,6 +1466,19 @@ export interface components {
             target_id?: string | null;
             target_type: string;
         };
+        CardDecision: {
+            state: string;
+        };
+        /** @description `state` is requested, ready, handed_over or cancelled. */
+        CardRequest: {
+            card: components["schemas"]["MemberCard"];
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            id: string;
+            person: components["schemas"]["Person"];
+            state: string;
+        };
         Category: {
             name: string;
             slug: string;
@@ -1445,6 +1543,8 @@ export interface components {
         };
         Data_AdminOverview: {
             data: {
+                /** Format: int64 */
+                card_requests: number;
                 /** Format: int64 */
                 deletion_requests: number;
                 /** Format: int64 */
@@ -1530,6 +1630,20 @@ export interface components {
                 unread: number;
                 verification_note?: string | null;
                 verification_status: string;
+            };
+        };
+        Data_MemberCard: {
+            /** @description What the virtual ID shows besides the person. The code is for the QR link only. */
+            data: {
+                code: string;
+                /** @description Whether the university affiliation is confirmed. */
+                confirmed: boolean;
+                /** Format: date-time */
+                joined_at: string;
+                /** Format: int32 */
+                number: number;
+                /** @description The printed card: requested, ready to collect, or null when there is no open request. */
+                request?: string | null;
             };
         };
         Data_Meta: {
@@ -2017,6 +2131,18 @@ export interface components {
             role_title: string;
             status: string;
         };
+        /** @description What the virtual ID shows besides the person. The code is for the QR link only. */
+        MemberCard: {
+            code: string;
+            /** @description Whether the university affiliation is confirmed. */
+            confirmed: boolean;
+            /** Format: date-time */
+            joined_at: string;
+            /** Format: int32 */
+            number: number;
+            /** @description The printed card: requested, ready to collect, or null when there is no open request. */
+            request?: string | null;
+        };
         MemberInput: {
             can_edit: boolean;
             role_title: string;
@@ -2148,6 +2274,18 @@ export interface components {
                 meta: Record<string, never>;
                 target_id?: string | null;
                 target_type: string;
+            }[];
+            meta: components["schemas"]["PageMeta"];
+        };
+        Page_CardRequest: {
+            data: {
+                card: components["schemas"]["MemberCard"];
+                /** Format: date-time */
+                created_at: string;
+                /** Format: uuid */
+                id: string;
+                person: components["schemas"]["Person"];
+                state: string;
             }[];
             meta: components["schemas"]["PageMeta"];
         };
@@ -2725,6 +2863,70 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cards: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                sort?: string | null;
+                status?: string | null;
+                kind?: string | null;
+                page?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_CardRequest"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    set_card: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardDecision"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3620,6 +3822,35 @@ export interface operations {
             };
         };
     };
+    card_owner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_String"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     home: {
         parameters: {
             query?: never;
@@ -3846,6 +4077,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_ProjectCard"];
+                };
+            };
+        };
+    };
+    card: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Data_MemberCard"];
+                };
+            };
+        };
+    };
+    request_card: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancel_card: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

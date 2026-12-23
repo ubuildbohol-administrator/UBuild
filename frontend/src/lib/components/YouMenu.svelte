@@ -6,6 +6,7 @@
 	import IdCard from '@lucide/svelte/icons/id-card';
 	import KeyRound from '@lucide/svelte/icons/key-round';
 	import LogOut from '@lucide/svelte/icons/log-out';
+	import QrCode from '@lucide/svelte/icons/qr-code';
 	import Scale from '@lucide/svelte/icons/scale';
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import Smartphone from '@lucide/svelte/icons/smartphone';
@@ -25,6 +26,7 @@
 	const groups: Row[][] = $derived([
 		[
 			{ href: '/dashboard/projects', label: 'My projects', icon: FolderOpen, count: projects, quiet: true },
+			{ href: '/dashboard/id', label: 'My ID', icon: QrCode },
 			{ href: '/dashboard/notifications', label: 'Notifications', icon: Bell, count: me.unread },
 			{ href: '/dashboard/invitations', label: 'Invitations', icon: UserPlus, count: me.invitations },
 			{ href: '/dashboard/bookmarks', label: 'Bookmarks', icon: Bookmark }

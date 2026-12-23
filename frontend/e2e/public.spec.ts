@@ -175,3 +175,11 @@ test('slow work shows that something is happening', async ({ page }) => {
 	await expect(page).toHaveURL('/leaderboard');
 	await expect(page.getByTestId('skeleton')).toHaveCount(0);
 });
+
+test('a shared link has a picture', async ({ request }) => {
+	for (const path of ['/', '/discover', PROJECT]) {
+		const pictures = [...(await (await request.get(path)).text()).matchAll(/property="og:image" content="([^"]+)"/g)];
+		expect(pictures, path).toHaveLength(1);
+		expect((await request.get(pictures[0]![1]!)).headers()['content-type'], path).toMatch(/^image\//);
+	}
+});

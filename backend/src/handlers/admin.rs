@@ -24,7 +24,8 @@ pub async fn overview(State(state): State<AppState>, viewer: Viewer) -> Result<R
         AdminOverview,
         "select jsonb_build_object('pending_users', (select count(*) from profiles where verification_status = 'pending'), 'pending_projects', (select count(*) from project_versions where state = 'pending'),
            'open_reports', (select count(*) from reports where status = 'open'), 'deletion_requests', (select count(*) from deletion_requests), 'users', (select count(*) from profiles),
-           'published_projects', (select count(*) from projects where state = 'published'), 'suspended_users', (select count(*) from profiles where suspended_at is not null))"
+           'published_projects', (select count(*) from projects where state = 'published'), 'suspended_users', (select count(*) from profiles where suspended_at is not null),
+           'card_requests', (select count(*) from card_requests where state = 'requested'))"
     )?;
     Ok(ok(overview.ok_or_else(|| AppError::internal("no overview"))?))
 }
@@ -252,6 +253,37 @@ pub async fn resolve_report(
     }
     let mut tx = state.db.begin(Some(viewer.staff()?)).await?;
     exec!(tx, "select app.resolve_report($1, $2, $3)", id, input.status, note(input.note))?;
+    tx.commit().await?;
+    Ok(done())
+}
+
+/// People who asked for a printed card, with what the card shows. `status` is requested, ready, handed_over or cancelled.
+#[utoipa::path(get, path = "/v1/admin/cards", tag = "admin", security(("bearer" = [])), params(ListQuery), responses((status = 200, body = Page<CardRequest>), (status = 403, body = ErrorResponse)))]
+pub async fn cards(State(state): State<AppState>, viewer: Viewer, Query(q): Query<ListQuery>) -> Result<Response> {
+    let n = page_no(q.page);
+    let mut tx = state.db.begin(Some(viewer.admin()?)).await?;
+    let rows: Vec<(Db<CardRequest>, i64)> = sqlx::query_as(
+        "select jsonb_build_object('id', r.id, 'person', app.person(p.id), 'state', r.state, 'created_at', r.created_at,
+           'card', jsonb_build_object('number', p.member_no, 'code', p.card_code, 'joined_at', p.created_at, 'confirmed', p.verification_status = 'verified', 'request', r.state)), count(*) over ()
+         from card_requests r join profiles p on p.id = r.user_id where r.state = $1 order by r.created_at, r.id limit 10 offset $2",
+    )
+    .bind(validation::optional(q.status).unwrap_or_else(|| "requested".into()))
+    .bind((n - 1) * 10)
+    .fetch_all(&mut *tx)
+    .await?;
+    let (items, total) = split_total(rows);
+    Ok(page(items, total, n, 10))
+}
+
+#[utoipa::path(put, path = "/v1/admin/cards/{id}", tag = "admin", security(("bearer" = [])), params(("id" = Uuid, Path)), request_body = CardDecision, responses((status = 204), (status = 409, body = ErrorResponse)))]
+pub async fn set_card(
+    State(state): State<AppState>,
+    viewer: Viewer,
+    Path(id): Path<Uuid>,
+    Body(input): Body<CardDecision>,
+) -> Result<Response> {
+    let mut tx = state.db.begin(Some(viewer.admin()?)).await?;
+    exec!(tx, "select app.set_card($1, $2)", id, input.state)?;
     tx.commit().await?;
     Ok(done())
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import BlockU from '#lib/components/BlockU.svelte';
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import LeaderboardItem from '#lib/components/LeaderboardItem.svelte';
@@ -20,6 +21,11 @@
 <svelte:head>
 	<title>UBuild | Student projects at the University of Bohol</title>
 	<meta name="description" content="Explore innovations, engineering projects, and creative works built by the University of Bohol community." />
+	<link rel="canonical" href="{page.url.origin}/" />
+	<meta property="og:title" content="UBuild | Student projects at the University of Bohol" />
+	<meta property="og:description" content="Explore innovations, engineering projects, and creative works built by the University of Bohol community." />
+	<meta property="og:url" content="{page.url.origin}/" />
+	<meta property="og:type" content="website" />
 </svelte:head>
 
 <section class="wrap grid items-center gap-x-12 gap-y-10 pt-8 pb-14 lg:grid-cols-2 lg:pt-12 lg:pb-20">

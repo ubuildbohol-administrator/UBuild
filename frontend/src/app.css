@@ -33,7 +33,7 @@
 	/* Height of the tab bar at the bottom of small screens. */
 	--tabs: 0px;
 	--radius: 16px;
-	--lift: 0 1px 2px light-dark(rgb(19 26 44 / 0.05), rgb(0 0 0 / 0.3)), 0 12px 32px -16px light-dark(rgb(19 26 44 / 0.16), rgb(0 0 0 / 0.5));
+	--lift: 0 1px 2px light-dark(rgb(0 0 0 / 0.07), rgb(0 0 0 / 0.3)), 0 3px 8px -4px light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.5));
 }
 @media (width < 64rem) {
 	:root {
@@ -64,8 +64,6 @@
 	--color-success: var(--success);
 	--color-warning: var(--warning);
 	--color-verified: var(--verified);
-	--color-pioneer: var(--pioneer);
-	--color-pioneer-rim: var(--pioneer-rim);
 	--color-gold: var(--gold);
 	--color-gold-foreground: var(--gold-foreground);
 	--color-block: var(--block);
@@ -284,7 +282,7 @@
 			background: var(--popover);
 			border: 1px solid var(--border);
 			border-radius: var(--radius);
-			box-shadow: 0 16px 40px -12px rgb(12 17 29 / 0.28);
+			box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.25);
 		}
 		select.field-input option {
 			align-items: center;

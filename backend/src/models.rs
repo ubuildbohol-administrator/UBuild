@@ -110,6 +110,17 @@ model! {
         owned: Vec<ProjectCard>, collaborations: Vec<ProjectCard>, achievements: Vec<Achievement>,
     }
 
+    /// What the virtual ID shows besides the person. The code is for the QR link only.
+    MemberCard {
+        number: i32, code: String, joined_at: DateTime<Utc>,
+        /// Whether the university affiliation is confirmed.
+        confirmed: bool,
+        /// The printed card: requested, ready to collect, or null when there is no open request.
+        request: Option<String>,
+    }
+    /// `state` is requested, ready, handed_over or cancelled.
+    CardRequest { id: Uuid, person: Person, card: MemberCard, state: String, created_at: DateTime<Utc> }
+
     /// A device this person is signed in on.
     Session {
         id: Uuid,
@@ -156,7 +167,7 @@ model! {
     ProjectEditor { id: Uuid, slug: String, state: String, published: bool, is_owner: bool, can_edit: bool, owner: Person, version: DraftVersion, members: Vec<Member> }
     Preview { editor: ProjectEditor, description_html: String }
 
-    AdminOverview { pending_users: i64, pending_projects: i64, open_reports: i64, deletion_requests: i64, users: i64, published_projects: i64, suspended_users: i64 }
+    AdminOverview { pending_users: i64, pending_projects: i64, open_reports: i64, deletion_requests: i64, users: i64, published_projects: i64, suspended_users: i64, card_requests: i64 }
     AdminUser { person: Person, verification_status: String, role: String, suspended: bool, deletion_requested: bool, created_at: DateTime<Utc> }
     AdminIdentity {
         person: Person, first_name: String, middle_name: Option<String>, surname: String, birthdate: NaiveDate, phone: String, student_id: Option<String>, email: Option<String>,
@@ -226,6 +237,7 @@ input! {
     NewPost { title: String }
     PostInput { title: String, excerpt: String, body_md: String, published: bool }
     RemovalInput { reason: Option<String> }
+    CardDecision { state: String }
     ReportDecision { status: String, note: Option<String> }
     TaxonomyInput { name: String, abbr: Option<String>, color: Option<String>, icon: Option<String>, is_active: bool, sort_order: Option<i32> }
 }

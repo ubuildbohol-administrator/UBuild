@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import { as, open, RUN } from './helpers.ts';
 
@@ -351,4 +352,55 @@ test('social accounts are linked one by one and keep what is typed elsewhere', a
 	await row.getByRole('button', { name: 'Remove' }).click();
 	await expect(row.getByText('Not linked')).toBeVisible();
 	await page.context().close();
+});
+
+test('the virtual ID turns over and its QR code leads to the profile', async ({ browser }) => {
+	const page = await (await browser.newContext({ storageState: as('ana') })).newPage();
+	await open(page, '/dashboard/id');
+	await expect(page.getByRole('region', { name: 'Front of the ID' })).toContainText(/UBD-\d{4}-\d{5}/);
+	await page.getByRole('button', { name: 'Show the back' }).click();
+	const qr = page.getByRole('img', { name: 'QR code that opens the public profile' });
+	await expect(qr).toBeVisible();
+	const link = await page.evaluate(async () => {
+		const { card } = await fetch('/dashboard/id/__data.json').then(async (r) => ({ card: await r.text() }));
+		return /"([0-9a-f]{12})"/.exec(card)![1];
+	});
+	const stranger = await (await browser.newContext()).newPage();
+	await stranger.goto(`/id/${link}`);
+	await expect(stranger.getByRole('heading', { level: 1, name: 'Ana Sample' })).toBeVisible();
+	await page.context().close();
+	await stranger.context().close();
+});
+
+test('a printed card is requested, downloaded as a PDF and handed over', async ({ browser }) => {
+	const member = await (await browser.newContext({ storageState: as('dan') })).newPage();
+	const admin = await (await browser.newContext({ storageState: as('admin') })).newPage();
+	await open(member, '/dashboard/id');
+	await member.getByRole('button', { name: 'Request a PVC card' }).click();
+	const ask = member.getByRole('dialog');
+	await expect(ask).toContainText('₱100');
+	await ask.getByRole('button', { name: 'Request for ₱100' }).click();
+	await expect(member.getByRole('heading', { name: 'Your printed card is on its way' })).toBeVisible();
+
+	await open(admin, '/dashboard/notifications');
+	await admin.getByRole('main').getByRole('link', { name: /Dan Sample requested a printed card/ }).first().click();
+	const request = admin.getByRole('listitem').filter({ has: admin.getByRole('link', { name: 'Dan Sample' }) });
+	const waiting = admin.waitForEvent('download');
+	await request.getByRole('button', { name: 'PDF with 3 mm to cut off' }).click();
+	const file = await waiting;
+	expect(file.suggestedFilename()).toMatch(/^UBD-\d{4}-\d{5}-to-cut\.pdf$/);
+	const pdf = (await readFile(await file.path())).toString('latin1');
+	expect(pdf.startsWith('%PDF-1.4')).toBe(true);
+	// 91.6 by 59.98 millimetres in points, twice: the front and the back.
+	expect(pdf.match(/MediaBox\[0 0 259\.654 170\.022\]/g)).toHaveLength(2);
+
+	await request.getByRole('button', { name: 'Mark as ready' }).click();
+	await expect(request).toHaveCount(0);
+	await member.reload();
+	await expect(member.getByRole('heading', { name: 'Your printed card is ready' })).toBeVisible();
+	await open(admin, '/admin/cards?status=ready');
+	await request.getByRole('button', { name: 'Paid and handed over' }).click();
+	await expect(request).toHaveCount(0);
+	await member.context().close();
+	await admin.context().close();
 });
