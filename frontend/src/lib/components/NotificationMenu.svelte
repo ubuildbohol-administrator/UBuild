@@ -93,7 +93,7 @@
 			{:else if !items}<div class="p-4"><SkeletonLoader label="Loading notifications" /></div>
 			{:else}
 				{#each items.slice(0, 8) as item (item.id)}<NotificationItem {item} onopen={() => { open = false; if (!item.read) read(item.id); }} />
-				{:else}<p class="text-muted-foreground p-6 text-center text-sm">Nothing yet. Comments, reviews and invitations show up here.</p>{/each}
+				{:else}<p class="text-muted-foreground p-6 text-center text-sm">Nothing yet. Reviews and invitations show up here.</p>{/each}
 			{/if}
 		</div>
 		<a href="/dashboard/notifications" onclick={() => (open = false)} class="link block border-t px-4 py-2.5 text-center text-sm">See all notifications</a>

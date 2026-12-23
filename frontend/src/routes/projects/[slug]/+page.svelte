@@ -3,7 +3,6 @@
 	import { page } from '$app/state';
 	import { PUBLIC_API_URL } from '$app/env/public';
 	import BookmarkButton from '#lib/components/BookmarkButton.svelte';
-	import CommentThread from '#lib/components/CommentThread.svelte';
 	import ProjectView from '#lib/components/ProjectView.svelte';
 	import RateBox from '#lib/components/RateBox.svelte';
 	import ReportDialog from '#lib/components/ReportDialog.svelte';
@@ -18,7 +17,7 @@
 	let { data } = $props();
 	const project = $derived(data.project);
 	const me = $derived(data.me);
-	// Null while the discussion and the reader's own votes are still on their way; see +page.ts.
+	// Null while the reviews and the reader's own votes are still on their way; see +page.ts.
 	// A refresh of the same project keeps what is already on screen until the new copy arrives.
 	let shown: { id: string; rest: Awaited<typeof data.rest> } | undefined;
 	let rest = $derived(!(data.rest instanceof Promise) ? data.rest : shown?.id === data.project.id ? shown.rest : null);
@@ -89,11 +88,6 @@
 {/snippet}
 
 <ProjectView {project} {vote} {actions}>
-	<section id="comments" class="panel p-5 sm:p-7" aria-labelledby="comments-title">
-		<h2 id="comments-title" class="mb-4">Comments</h2>
-		{#if rest}<CommentThread projectId={project.id} initial={rest.comments} signedIn={!!me} blocked={limited} staff={!!me && me.role !== 'member'} signInHref={signIn} />
-		{:else}{@render waiting('Loading comments')}{/if}
-	</section>
 	<section id="reviews" class="panel p-5 sm:p-7" aria-labelledby="reviews-title">
 		<h2 id="reviews-title" class="mb-4">Ratings and reviews</h2>
 		{#if rest}<ReviewSection {project} initial={rest.reviews} mine={rest.mine} signedIn={!!me} blocked={outsider('rate')} signInHref={signIn} />

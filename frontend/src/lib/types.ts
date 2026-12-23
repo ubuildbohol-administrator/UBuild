@@ -10,7 +10,6 @@ export type ArchivedWeek = S['ArchivedWeek'];
 export type AuditEntry = S['AuditEntry'];
 export type Category = S['Category'];
 export type CategoryOption = S['CategoryOption'];
-export type Comment = S['Comment'];
 export type ContentItem = S['ContentItem'];
 export type Cover = S['Cover'];
 export type Department = S['Department'];

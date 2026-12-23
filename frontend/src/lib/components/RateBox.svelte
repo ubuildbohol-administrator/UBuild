@@ -34,5 +34,5 @@
 	<a href="#reviews" class="block text-sm hover:underline"><RatingStars rating={project.rating} count={project.review_count} /></a>
 	{#if signInHref}<p class="text-sm"><a class="link" href={signInHref}>Sign in</a> to rate this project.</p>
 	{:else if blocked}<p class="text-muted-foreground text-sm">{blocked}</p>
-	{:else}<div><p class="font-semibold">{mine ? 'Your rating' : 'Rate this project'}</p><div class="-ml-1.5"><RateStars {value} busy={busy || mine === undefined} onrate={rate} /></div></div>{/if}
+	{:else}<div><p class="font-semibold">{mine ? 'Your rating' : 'Rate this project'}</p><div class="-ml-1.5"><RateStars {value} busy={busy || mine === undefined} onrate={rate} /></div>{#if !mine?.body}<a class="link text-sm" href="#reviews">Write a review</a>{/if}</div>{/if}
 </section>

@@ -2,7 +2,8 @@
 	import Star from '@lucide/svelte/icons/star';
 	import { plural } from '#lib/format.ts';
 
-	let { rating, count, size = 'size-4' }: { rating: number | null | undefined; count?: number; size?: string } = $props();
+	/** `bare` leaves out the number, for one person's whole stars. */
+	let { rating, count, size = 'size-4', bare = false }: { rating: number | null | undefined; count?: number; size?: string; bare?: boolean } = $props();
 </script>
 
 {#if rating}
@@ -13,7 +14,7 @@
 				{#each { length: 5 } as _, i (i)}<Star class="{size} fill-gold text-gold shrink-0" />{/each}
 			</span>
 		</span>
-		<span class="num font-semibold">{rating.toFixed(1)}</span>
+		{#if !bare}<span class="num font-semibold">{rating.toFixed(1)}</span>{/if}
 		{#if count !== undefined}<span class="text-muted-foreground num">{plural(count, 'rating')}</span>{/if}
 	</span>
 {:else}

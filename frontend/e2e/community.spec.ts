@@ -30,72 +30,57 @@ test.describe('a verified member', () => {
 	test('cannot vote for or review their own project', async ({ page }) => {
 		await open(page, '/projects/bamboo-covered-court');
 		await expect(page.getByRole('complementary').getByRole('button', { name: /Upvote/ })).toBeDisabled();
-		await expect(page.getByRole('button', { name: 'Write a review' })).toHaveCount(0);
+		await expect(page.getByLabel('Your review')).toHaveCount(0);
 		// Going around the page does not help.
 		const id = await page.evaluate(async () => (await (await fetch('/api/me/projects')).json()).data[0].id);
 		const status = await page.evaluate(async (project) => (await fetch(`/api/projects/${project}/vote`, { method: 'PUT' })).status, id);
 		expect(status).toBe(403);
 	});
 
-	test('comments, edits, replies and deletes', async ({ page }) => {
+	test('gives stars, writes a review, changes it and can take it back', async ({ page }) => {
 		await open(page, '/projects/jeepney-route-finder');
-		const text = `How often are routes updated? ${RUN}`;
-		await page.getByLabel('Add a comment').fill(text);
-		await page.getByRole('button', { name: 'Comment', exact: true }).click();
-		const comment = page.locator('li[id^="comment-"]', { hasText: text }).first();
-		await expect(comment).toBeVisible();
-		await comment.getByRole('button', { name: 'More for this comment' }).click();
-		await page.getByRole('menuitem', { name: 'Edit' }).click();
-		await page.getByLabel('Edit your comment').fill(`${text} (weekly?)`);
-		await page.getByRole('button', { name: 'Save' }).click();
-		await expect(comment.getByText('(edited)')).toBeVisible();
-		await comment.getByRole('button', { name: 'Reply' }).click();
-		await page.getByLabel('Your reply').fill(`Answering myself ${RUN}`);
-		await comment.getByRole('button', { name: 'Reply', exact: true }).last().click();
-		await expect(comment.getByText(`Answering myself ${RUN}`)).toBeVisible();
-		await comment.getByRole('button', { name: 'More for this comment' }).first().click();
-		await page.getByRole('menuitem', { name: 'Delete' }).click();
-		const sure = page.getByRole('dialog', { name: 'Delete this comment?' });
-		await sure.getByRole('button', { name: 'Cancel' }).click();
-		await expect(sure).toHaveCount(0);
-		await expect(comment.getByText('(edited)')).toBeVisible();
-		await comment.getByRole('button', { name: 'More for this comment' }).first().click();
-		await page.getByRole('menuitem', { name: 'Delete' }).click();
-		await sure.getByRole('button', { name: 'Delete' }).click();
-		// The reply keeps its place under the removed comment.
-		await expect(page.getByText(text, { exact: false })).toHaveCount(0);
-		await expect(page.getByText(`Answering myself ${RUN}`)).toBeVisible();
-		await page.reload();
-		await expect(page.getByText(`Answering myself ${RUN}`)).toBeVisible();
-	});
-
-	test('gives stars with one tap, adds a review and can change both', async ({ page }) => {
-		await open(page, '/projects/jeepney-route-finder');
-		const section = page.getByRole('region', { name: 'Reviews' });
+		const section = page.getByRole('region', { name: 'Ratings and reviews' });
 		const stars = (label: string) => section.getByRole('button', { name: label });
+		const remove = section.getByRole('button', { name: 'Remove' });
 		// Starting without a rating, whatever an earlier run left behind.
 		await expect(stars('5 stars, Excellent')).toBeVisible();
-		if (await section.getByRole('button', { name: 'Remove' }).count()) {
-			await section.getByRole('button', { name: 'Remove' }).click();
+		if (await remove.count()) {
+			await remove.click();
 			await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
-			await expect(section.getByRole('heading', { name: 'Rate this project' })).toBeVisible();
+			await expect(remove).toHaveCount(0);
 		}
-		// The stars beside the vote button and the ones further down are the same rating.
+		// The box grows with the text and cannot be dragged.
+		const box = page.getByLabel('Your review');
+		const height = () => box.evaluate((el) => el.clientHeight);
+		const small = await height();
+		await box.fill('A line.\n'.repeat(12));
+		expect(await height()).toBeGreaterThan(small * 2);
+		await expect(box).toHaveCSS('resize', 'none');
+		// The stars beside the vote button save at once and keep what is being typed below.
+		const text = `Found my route in seconds. ${RUN}`;
+		await page.getByLabel('Your review').fill(text);
 		await page.getByRole('complementary').getByRole('button', { name: '5 stars, Excellent' }).click();
 		await expect(page.getByText('Your rating was saved.')).toBeVisible();
-		await expect(section.getByRole('heading', { name: 'Your rating' })).toBeVisible();
-		await page.reload();
 		await expect(stars('5 stars, Excellent')).toHaveAttribute('aria-pressed', 'true');
-		await page.waitForFunction(() => document.documentElement.dataset.ready === 'yes');
+		await expect(page.getByLabel('Your review')).toHaveValue(text);
 
-		await section.getByRole('button', { name: 'Write a review' }).click();
-		await page.getByLabel('Your review').fill(`Found my route in seconds. ${RUN}`);
-		// Changing the stars while writing keeps the text.
 		await stars('4 stars, Very good').click();
-		await section.getByRole('button', { name: 'Publish review' }).click();
-		await expect(section.getByText(`Found my route in seconds. ${RUN}`)).toHaveCount(1);
-		await expect(stars('4 stars, Very good')).toHaveAttribute('aria-pressed', 'true');
-		await expect(section.getByRole('button', { name: 'Edit your review' })).toBeVisible();
+		await section.getByRole('button', { name: 'Post review' }).click();
+		const written = section.getByRole('article').filter({ hasText: text });
+		await expect(written).toHaveCount(1);
+		await expect(written.getByRole('img', { name: 'Rated 4.0 out of 5' })).toBeVisible();
+		await section.getByRole('button', { name: 'Edit' }).click();
+		await stars('3 stars, Good').click();
+		await section.getByRole('button', { name: 'Save review' }).click();
+		await expect(written.getByRole('img', { name: 'Rated 3.0 out of 5' })).toBeVisible();
+
+		const sure = page.getByRole('dialog', { name: 'Remove your rating?' });
+		await remove.click();
+		await sure.getByRole('button', { name: 'Cancel' }).click();
+		await expect(sure).toHaveCount(0);
+		await expect(written).toHaveCount(1);
+		await page.reload();
+		await expect(written).toHaveCount(1);
 
 		await open(page, '/leaderboard?period=rated');
 		await expect(page.getByRole('link', { name: 'Top rated' })).toHaveAttribute('aria-current', 'page');
@@ -121,7 +106,7 @@ test.describe('someone not verified yet', () => {
 		await open(page, '/projects/jeepney-route-finder');
 		await expect(page.getByText('waiting for verification')).toBeVisible();
 		await expect(page.getByRole('complementary').getByRole('button', { name: /Upvote/ })).toBeDisabled();
-		await expect(page.getByLabel('Add a comment')).toHaveCount(0);
+		await expect(page.getByLabel('Your review')).toHaveCount(0);
 		await open(page, '/submit');
 		await page.getByLabel('Project title').fill(`Pending draft ${RUN}`);
 		await page.getByRole('button', { name: 'Start draft' }).click();

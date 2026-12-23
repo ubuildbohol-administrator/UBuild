@@ -24,7 +24,7 @@
 	const others = $derived(data.sessions.filter((s) => !s.current));
 	const GROUPS = $derived([
 		{ label: 'Your projects', text: 'Approvals, requested changes and weekly places', kinds: ['project_approved', 'project_rejected', 'leaderboard'] },
-		{ label: 'Comments and reviews', text: 'Including replies to you', kinds: ['comment', 'reply', 'review'] },
+		{ label: 'Reviews', text: 'New stars and reviews on your projects', kinds: ['review'] },
 		{ label: 'Teams', text: 'Invitations, and answers to yours', kinds: ['invitation', 'invitation_accepted'] },
 		...(data.me.role === 'member' ? [] : [{ label: 'Administration', text: 'Projects that arrive for review', kinds: ['submission'] }])
 	]);

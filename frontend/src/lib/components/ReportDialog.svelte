@@ -5,7 +5,7 @@
 	import { Button } from './ui/button/index.ts';
 	import * as Dialog from './ui/dialog/index.ts';
 
-	let { type, id, open = $bindable(false) }: { type: 'project' | 'comment' | 'review'; id: string; open?: boolean } = $props();
+	let { type, id, open = $bindable(false) }: { type: 'project' | 'review'; id: string; open?: boolean } = $props();
 	let reason = $state('');
 	let details = $state('');
 	let busy = $state(false);

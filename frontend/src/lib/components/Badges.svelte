@@ -13,7 +13,7 @@
 		admin: { label: 'Administrator', about: 'Runs UBuild: checks accounts and keeps the site in order.', icon: ShieldCheck, color: 'text-primary' },
 		weekly_winner: { label: 'Weekly winner', about: 'Had a project that finished a week in first place.', icon: Trophy, color: 'text-gold' },
 		top_contributor: { label: 'Top contributor', about: 'One of the three people with the most published projects, two or more.', icon: Layers, color: 'text-primary' },
-		top_fan: { label: 'Top fan', about: 'One of the three people who commented on or reviewed the most projects of others in the last 30 days, three or more.', icon: Heart, color: 'text-destructive fill-destructive' },
+		top_fan: { label: 'Top fan', about: 'One of the three people who reviewed the most projects of others in the last 30 days, three or more.', icon: Heart, color: 'text-destructive fill-destructive' },
 		creator: { label: 'Creator', about: 'Published a project here, alone or in a team.', icon: Lightbulb, color: 'text-primary' },
 		early_member: { label: 'Early member', about: 'One of the first 100 people to join.', icon: Sprout, color: 'text-success' }
 	};

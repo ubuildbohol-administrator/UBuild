@@ -19,7 +19,7 @@
 	const notice = $derived.by(() => {
 		const me = data.me;
 		if (!me) return null;
-		if (me.suspended) return { text: 'Your account is suspended, so you cannot publish, vote or comment.', href: null };
+		if (me.suspended) return { text: 'Your account is suspended, so you cannot publish, vote or review.', href: null };
 		if (me.verification_status === 'pending') return { text: 'Your university affiliation is waiting for verification. Until then you can browse and prepare drafts.', href: null };
 		if (me.verification_status === 'rejected') return { text: 'Your affiliation could not be verified. Check your details and send them again.', href: '/settings/identity?edit' };
 		return null;

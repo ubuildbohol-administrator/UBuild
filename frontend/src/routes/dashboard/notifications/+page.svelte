@@ -28,5 +28,5 @@
 			{/each}
 		</ul>
 		<Pagination meta={data.paging} />
-	{:else}<EmptyState title="Nothing yet" text="Comments, reviews, invitations and decisions about your projects show up here." />{/if}
+	{:else}<EmptyState title="Nothing yet" text="Reviews, invitations and decisions about your projects show up here." />{/if}
 </div>

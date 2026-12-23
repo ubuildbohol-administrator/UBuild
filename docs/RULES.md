@@ -39,5 +39,5 @@ The public version is the `/rules` page. The rules live in PostgreSQL (`app.set_
 
 ## When someone leaves
 
-Deleting an account removes their votes, reviews and registration details. Their comments stay without a name. A team project
+Deleting an account removes their votes, reviews and registration details. A team project
 passes to the contributor who joined first; a project with no other contributor is deleted.

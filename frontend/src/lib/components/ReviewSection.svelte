@@ -24,9 +24,13 @@
 
 	let reviews = $derived(initial.data);
 	let pageNo = $derived(initial.meta.page);
-	let rating = $derived(mine?.rating ?? 0);
-	let body = $derived(mine?.body ?? '');
-	let writing = $state(false);
+	// Two steps, so a refresh that brings the same review back does not clear what is being typed.
+	const savedRating = $derived(mine?.rating ?? 0);
+	const savedBody = $derived(mine?.body ?? '');
+	let rating = $derived(savedRating);
+	let body = $derived(savedBody);
+	let editing = $state(false);
+	const writing = $derived(editing || !savedBody);
 	let busy = $state(false);
 	let error = $state('');
 	let reporting = $state<string>();
@@ -36,24 +40,13 @@
 		error = '';
 		try {
 			await request(method, `/projects/${project.id}/review`, method === 'PUT' ? { rating, body } : undefined);
-			writing = false;
+			editing = false;
 			toast(done);
 			await refreshAll();
 		} catch (cause) {
 			error = cause instanceof ApiError && cause.body.fields ? Object.values(cause.body.fields).join(' ') : messageOf(cause);
 		} finally {
 			busy = false;
-		}
-	}
-	/** Stars count at once. While someone is writing, they wait for the text. */
-	async function rate(stars: number) {
-		const before = rating;
-		rating = stars;
-		if (writing || stars === before) return;
-		await change('PUT', 'Your rating was saved.');
-		if (error) {
-			rating = before;
-			toast(error, 'error');
 		}
 	}
 	async function remove() {
@@ -94,35 +87,27 @@
 	{/if}
 
 	{#if !signedIn}
-		<p class="panel p-4"><a class="link" href={signInHref}>Sign in</a> to rate this project.</p>
+		<p class="panel p-4"><a class="link" href={signInHref}>Sign in</a> to rate and review this project.</p>
 	{:else if blocked}
 		<p class="panel text-muted-foreground p-4">{blocked}</p>
 	{:else}
-		<div class="panel space-y-4 p-5">
+		<form class="panel space-y-3 p-5" onsubmit={(event) => { event.preventDefault(); change('PUT', 'Your review was saved.'); }}>
 			<div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-				<div><h3 class="text-base">{mine ? 'Your rating' : 'Rate this project'}</h3><div class="-ml-1.5"><RateStars value={rating} {busy} onrate={rate} /></div></div>
-				{#if !writing}
-					<div class="flex flex-wrap gap-2">
-						<Button variant="outline" onclick={() => (writing = true)}>{mine?.body ? 'Edit your review' : 'Write a review'}</Button>
-						{#if mine}<Button variant="ghost" disabled={busy} onclick={remove}>Remove</Button>{/if}
-					</div>
-				{/if}
+				<div><h3 class="text-base">{savedBody ? 'Your review' : 'Write a review'}</h3><div class="-ml-1.5"><RateStars value={rating} {busy} onrate={(stars) => { rating = stars; editing = true; }} /></div></div>
+				{#if !writing}<div class="flex gap-2"><Button variant="outline" onclick={() => (editing = true)}>Edit</Button><Button variant="ghost" disabled={busy} onclick={remove}>Remove</Button></div>{/if}
 			</div>
 			{#if writing}
-				<form class="space-y-4" onsubmit={(event) => { event.preventDefault(); change('PUT', mine?.body ? 'Review updated.' : 'Review published.'); }}>
-					<div class="space-y-1.5">
-						<label for="review-body" class="text-sm font-semibold">Your review</label>
-						<textarea id="review-body" bind:value={body} minlength="10" maxlength="3000" required rows="4" class="field-input" aria-describedby="review-hint"></textarea>
-						<p id="review-hint" class="text-muted-foreground text-sm">{rating ? 'Say what works well and what could be better. At least 10 characters.' : 'Choose your stars above, then say what works well and what could be better.'}</p>
-					</div>
-					{#if error}<p class="text-destructive text-sm font-medium" role="alert">{error}</p>{/if}
-					<div class="flex flex-wrap gap-2">
-						<Button type="submit" aria-busy={busy} disabled={busy || !rating}>{mine?.body ? 'Save review' : 'Publish review'}</Button>
-						<Button variant="outline" onclick={() => { writing = false; rating = mine?.rating ?? 0; body = mine?.body ?? ''; }}>Cancel</Button>
-					</div>
-				</form>
+				<label for="review-body" class="sr-only">Your review</label>
+				<textarea id="review-body" bind:value={body} minlength="10" maxlength="3000" rows="3" class="field-input field-sizing-content min-h-24 resize-none" placeholder="What works well? What could be better?"></textarea>
+				{#if error}<p class="text-destructive text-sm font-medium" role="alert">{error}</p>{/if}
+				<div class="flex flex-wrap items-center gap-2">
+					<Button type="submit" aria-busy={busy} disabled={busy || !rating || (rating === savedRating && body.trim() === savedBody)}>{savedBody ? 'Save review' : 'Post review'}</Button>
+					{#if savedBody}<Button variant="outline" onclick={() => { editing = false; rating = savedRating; body = savedBody; }}>Cancel</Button>
+					{:else if mine}<Button variant="ghost" disabled={busy} onclick={remove}>Remove</Button>{/if}
+					{#if !rating}<span class="text-muted-foreground text-sm">Choose your stars first.</span>{/if}
+				</div>
 			{/if}
-		</div>
+		</form>
 	{/if}
 
 	{#if reviews.length}
@@ -131,7 +116,7 @@
 		</ul>
 		{#if reviews.length < initial.meta.total}<Button variant="outline" onclick={more}>Show more reviews</Button>{/if}
 	{:else if !project.review_count}
-		<EmptyState title="No ratings yet" text="Be the first to say how good the finished work is. Stars are separate from votes." />
+		<EmptyState title="No reviews yet" text="Be the first to give stars and say what you think." />
 	{/if}
 </div>
 

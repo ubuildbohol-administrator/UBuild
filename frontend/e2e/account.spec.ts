@@ -123,8 +123,8 @@ test('register, confirm, get verified, reset the password, ask for deletion', as
 	await page.goto('/dashboard');
 	await expect(page).toHaveURL(/\/sign-in/);
 
-	// Notifications are three switches that save themselves.
-	const reviews = stranger.getByRole('switch', { name: 'Comments and reviews' });
+	// Notifications are switches that save themselves.
+	const reviews = stranger.getByRole('switch', { name: 'Reviews' });
 	await reviews.click();
 	await expect(reviews).toHaveAttribute('aria-checked', 'false');
 	await open(stranger, '/settings/account');
@@ -219,11 +219,20 @@ test('a new notification appears without reloading', async ({ browser }) => {
 	await ben.waitForTimeout(3000); // the live channel joins in the background
 	const dan = await (await browser.newContext({ storageState: as('dan') })).newPage();
 	await open(dan, '/projects/hand-cranked-coconut-dehusker');
-	await dan.getByLabel('Add a comment').fill(`Which bearings did you use? ${RUN}`);
-	await dan.getByRole('button', { name: 'Comment', exact: true }).click();
+	const mine = dan.getByRole('region', { name: 'Ratings and reviews' });
+	await expect(mine.getByRole('button', { name: '5 stars, Excellent' })).toBeVisible();
+	// A review an earlier run left behind: only a new one tells the owner.
+	if (await mine.getByRole('button', { name: 'Remove' }).count()) {
+		await mine.getByRole('button', { name: 'Remove' }).click();
+		await dan.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
+		await expect(mine.getByRole('button', { name: 'Remove' })).toHaveCount(0);
+	}
+	await mine.getByRole('button', { name: '5 stars, Excellent' }).click();
+	await mine.getByLabel('Your review').fill(`The bearings run quietly. ${RUN}`);
+	await mine.getByRole('button', { name: 'Post review' }).click();
 	await expect.poll(unread, { timeout: 10_000 }).toBeGreaterThan(before);
 	await bell.click();
-	await expect(ben.getByRole('menu').getByText(/Dan Sample commented/).first()).toBeVisible();
+	await expect(ben.getByRole('menu').getByText(/Dan Sample rated/).first()).toBeVisible();
 });
 
 test.describe('administration', () => {
@@ -231,14 +240,22 @@ test.describe('administration', () => {
 	test('a report leads to removal and lands in the audit log', async ({ page, browser }) => {
 		const text = `Buy cheap followers ${RUN}`;
 		const dan = await (await browser.newContext({ storageState: as('dan') })).newPage();
-		await open(dan, '/projects/bamboo-covered-court');
-		await dan.getByLabel('Add a comment').fill(text);
-		await dan.getByRole('button', { name: 'Comment', exact: true }).click();
-		await expect(dan.getByText(text)).toBeVisible();
+		await open(dan, '/discover');
+		// A removed review cannot be written again, so every run needs a project Dan has not been removed from.
+		const slug = await dan.evaluate(async (body) => {
+			const { data } = await (await fetch('/api/projects')).json();
+			for (const project of data) {
+				if (project.slug === 'hand-cranked-coconut-dehusker') continue; // another test uses Dan's review there
+				const sent = await fetch(`/api/projects/${project.id}/review`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ rating: 1, body }) });
+				if (sent.ok) return project.slug as string;
+			}
+		}, text);
+		await open(dan, `/projects/${slug}`);
+		const written = dan.getByRole('region', { name: 'Ratings and reviews' }).getByRole('article').filter({ hasText: text });
+		await expect(written.getByRole('img', { name: 'Rated 1.0 out of 5' })).toBeVisible();
 		const ana = await (await browser.newContext({ storageState: as('ana') })).newPage();
-		await open(ana, '/projects/bamboo-covered-court');
-		await ana.locator('li[id^="comment-"]', { hasText: text }).getByRole('button', { name: 'More for this comment' }).click();
-		await ana.getByRole('menuitem', { name: 'Report' }).click();
+		await open(ana, `/projects/${slug}`);
+		await ana.getByRole('region', { name: 'Ratings and reviews' }).getByRole('article').filter({ hasText: text }).getByRole('button', { name: 'Report' }).click();
 		await ana.getByLabel('Spam or advertising').check();
 		await ana.getByRole('button', { name: 'Send report' }).click();
 		await expect(ana.getByText('A moderator will look at this.')).toBeVisible();
@@ -250,8 +267,8 @@ test.describe('administration', () => {
 		await expect(report).toHaveCount(0);
 		await ana.reload();
 		await expect(ana.getByText(text)).toHaveCount(0);
-		await page.goto('/admin/audit?kind=comment');
-		await expect(page.getByText('Comment removed').first()).toBeVisible();
+		await page.goto('/admin/audit?kind=review');
+		await expect(page.getByText('Review removed').first()).toBeVisible();
 	});
 	test('categories can be added and hidden', async ({ page }) => {
 		await open(page, '/admin/taxonomy/categories');

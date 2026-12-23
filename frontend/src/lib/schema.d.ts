@@ -59,7 +59,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Newest comments and reviews. `kind` narrows to comment or review. */
+        /** Newest written reviews. */
         get: operations["content"];
         put?: never;
         post?: never;
@@ -393,38 +393,6 @@ export interface paths {
         put?: never;
         post: operations["verify"];
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/comments/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["edit_comment"];
-        post?: never;
-        delete: operations["delete_comment"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/comments/{id}/vote": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["helpful"];
-        post?: never;
-        delete: operations["unhelpful"];
         options?: never;
         head?: never;
         patch?: never;
@@ -969,23 +937,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/projects/{id}/comments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Top-level comments, 15 a page, each with its replies. A removed comment stays as a placeholder only while it has replies. */
-        get: operations["comments"];
-        put?: never;
-        post: operations["add_comment"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/projects/{id}/draft": {
         parameters: {
             query?: never;
@@ -1423,24 +1374,6 @@ export interface components {
             name: string;
             slug: string;
         };
-        Comment: {
-            author?: components["schemas"]["Person"] | null;
-            body: string;
-            /** Format: date-time */
-            created_at: string;
-            deleted: boolean;
-            edited: boolean;
-            /** Format: int32 */
-            helpful_count: number;
-            /** Format: uuid */
-            id: string;
-            mine: boolean;
-            replies: components["schemas"]["Comment"][];
-            voted: boolean;
-        };
-        CommentInput: {
-            body: string;
-        };
         ContentItem: {
             author?: components["schemas"]["Person"] | null;
             body: string;
@@ -1509,23 +1442,6 @@ export interface components {
                 suspended_users: number;
                 /** Format: int64 */
                 users: number;
-            };
-        };
-        Data_Comment: {
-            data: {
-                author?: components["schemas"]["Person"] | null;
-                body: string;
-                /** Format: date-time */
-                created_at: string;
-                deleted: boolean;
-                edited: boolean;
-                /** Format: int32 */
-                helpful_count: number;
-                /** Format: uuid */
-                id: string;
-                mine: boolean;
-                replies: components["schemas"]["Comment"][];
-                voted: boolean;
             };
         };
         Data_Created: {
@@ -1669,8 +1585,6 @@ export interface components {
             data: components["schemas"]["ProjectCard"] & {
                 academic_year?: string | null;
                 additional_departments: components["schemas"]["Department"][];
-                /** Format: int64 */
-                comment_count: number;
                 /** Format: date */
                 completed_on?: string | null;
                 /** @description Sanitised HTML rendered from the author's Markdown. */
@@ -2126,11 +2040,6 @@ export interface components {
             /** Format: int32 */
             rating: number;
         };
-        NewComment: {
-            body: string;
-            /** Format: uuid */
-            parent_id?: string | null;
-        };
         NewPost: {
             title: string;
         };
@@ -2215,24 +2124,6 @@ export interface components {
                 meta: Record<string, never>;
                 target_id?: string | null;
                 target_type: string;
-            }[];
-            meta: components["schemas"]["PageMeta"];
-        };
-        Page_Comment: {
-            data: {
-                author?: components["schemas"]["Person"] | null;
-                body: string;
-                /** Format: date-time */
-                created_at: string;
-                deleted: boolean;
-                edited: boolean;
-                /** Format: int32 */
-                helpful_count: number;
-                /** Format: uuid */
-                id: string;
-                mine: boolean;
-                replies: components["schemas"]["Comment"][];
-                voted: boolean;
             }[];
             meta: components["schemas"]["PageMeta"];
         };
@@ -2508,8 +2399,6 @@ export interface components {
         ProjectDetail: components["schemas"]["ProjectCard"] & {
             academic_year?: string | null;
             additional_departments: components["schemas"]["Department"][];
-            /** Format: int64 */
-            comment_count: number;
             /** Format: date */
             completed_on?: string | null;
             /** @description Sanitised HTML rendered from the author's Markdown. */
@@ -2541,8 +2430,6 @@ export interface components {
             version: components["schemas"]["DraftVersion"];
         };
         ProjectStats: {
-            /** Format: int64 */
-            comments: number;
             /** Format: double */
             rating?: number | null;
             /** Format: int64 */
@@ -3700,110 +3587,6 @@ export interface operations {
             };
         };
     };
-    edit_comment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CommentInput"];
-            };
-        };
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    delete_comment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    helpful: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    unhelpful: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     home: {
         parameters: {
             query?: never;
@@ -4865,82 +4648,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    comments: {
-        parameters: {
-            query?: {
-                q?: string | null;
-                sort?: string | null;
-                status?: string | null;
-                kind?: string | null;
-                page?: number | null;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Page_Comment"];
-                };
-            };
-        };
-    };
-    add_comment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NewComment"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Data_Comment"];
-                };
-            };
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
             };
         };
     };

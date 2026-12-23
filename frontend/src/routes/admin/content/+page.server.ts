@@ -4,7 +4,7 @@ import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
 	const p = event.url.searchParams;
-	const result = await list<ContentItem[]>(event, query('/admin/content', { kind: p.get('kind'), page: p.get('page') }));
+	const result = await list<ContentItem[]>(event, query('/admin/content', { page: p.get('page') }));
 	return { items: result.data, paging: result.meta };
 };
 export const actions: Actions = {

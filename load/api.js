@@ -8,7 +8,7 @@ const API = __ENV.API || 'http://api:8080';
 const VUS = Number(__ENV.VUS || 50);
 const TIME = __ENV.TIME || '20s';
 const people = open('./tokens.txt').trim().split('\n');
-const per = Object.fromEntries(['home', 'discover', 'search', 'leaderboard', 'project', 'comments', 'me_project', 'vote'].map((n) => [n, new Trend(`t_${n}`, true)]));
+const per = Object.fromEntries(['home', 'discover', 'search', 'leaderboard', 'project', 'reviews', 'me_project', 'vote'].map((n) => [n, new Trend(`t_${n}`, true)]));
 
 const only = __ENV.ONLY;
 const scenarios = {
@@ -39,7 +39,7 @@ export function visitor() {
 	const n = 1 + pick(3000);
 	call('project', 'GET', `/projects/load-${n}`);
 	const [id] = (__ENV.IDS || '').split(',').slice(pick(40));
-	call('comments', 'GET', `/projects/${id}/comments`);
+	call('reviews', 'GET', `/projects/${id}/reviews`);
 }
 /** Votes are writes: every one reaches the database and updates its counter in one transaction. */
 export function member() {

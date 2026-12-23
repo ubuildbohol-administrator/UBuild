@@ -11,16 +11,17 @@
 </script>
 
 <article class="flex gap-3">
-	<Avatar person={review.reviewer} class="size-9 text-xs" />
+	<Avatar person={review.reviewer} class="size-10 text-xs" />
 	<div class="min-w-0 flex-1">
-		<header class="flex flex-wrap items-center gap-x-2 text-sm">
-			<PersonName person={review.reviewer} class="font-semibold" />
-			<DepartmentBadge department={review.reviewer.department} />
-			<time datetime={review.created_at} title={dateTime(review.created_at)} class="text-muted-foreground">{ago(review.created_at)}</time>
-			{#if review.edited}<span class="text-muted-foreground">(edited)</span>{/if}
+		<header>
+			<div class="flex flex-wrap items-center gap-x-2.5"><PersonName person={review.reviewer} class="font-semibold" /><RatingStars rating={review.rating} bare /></div>
+			<div class="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm">
+				<DepartmentBadge department={review.reviewer.department} />
+				<time datetime={review.created_at} title={dateTime(review.created_at)} class="text-muted-foreground">{ago(review.created_at)}</time>
+				{#if review.edited}<span class="text-muted-foreground">(edited)</span>{/if}
+			</div>
 		</header>
-		<div class="mt-1 text-sm"><RatingStars rating={review.rating} /></div>
-		<p class="mt-1 whitespace-pre-line">{review.body}</p>
+		<p class="mt-2 whitespace-pre-line">{review.body}</p>
 		{#if onreport}<Button variant="ghost" size="sm" class="text-muted-foreground -ml-2" onclick={onreport}>Report</Button>{/if}
 	</div>
 </article>

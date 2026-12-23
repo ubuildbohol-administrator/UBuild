@@ -18,7 +18,7 @@
 		{ href: '/admin', label: 'Overview', icon: House },
 		{ href: '/admin/review', label: 'Review', icon: ClipboardCheck, count: data.overview.pending_projects },
 		{ href: '/admin/projects', label: 'Projects', icon: FolderOpen },
-		{ href: '/admin/content', label: 'Comments and reviews', icon: MessageSquare },
+		{ href: '/admin/content', label: 'Reviews', icon: MessageSquare },
 		{ href: '/admin/reports', label: 'Reports', icon: Flag },
 		...(admin
 			? [

@@ -15,10 +15,11 @@
 				return [`${title} needs changes before it can be published.`, item.project_id ? `/dashboard/projects/${item.project_id}` : '/dashboard/projects'];
 			case 'submission':
 				return [`${title} is waiting for review.`, item.project_id ? `/admin/projects/${item.project_id}` : '/admin/review'];
+			// Older notices only; reviews replaced comments.
 			case 'comment':
-				return [`${who} commented on ${title}.`, `${project ?? '/dashboard/projects'}#comments`];
+				return [`${who} commented on ${title}.`, project ?? '/dashboard/projects'];
 			case 'reply':
-				return [`${who} replied to your comment on ${title}.`, `${project ?? '/dashboard/notifications'}#comments`];
+				return [`${who} replied to your comment on ${title}.`, project ?? '/dashboard/notifications'];
 			case 'review':
 				return [`${who} rated ${title}.`, `${project ?? '/dashboard/projects'}#reviews`];
 			case 'invitation':
@@ -28,7 +29,7 @@
 			case 'leaderboard':
 				return [`${title} finished the week in place ${item.rank}. Congratulations!`, '/leaderboard/archive'];
 			case 'verification':
-				return item.approved ? ['Your university affiliation is verified. You can now publish, vote and comment.', '/dashboard'] : [`Your affiliation could not be verified${item.note ? `: ${item.note}` : '.'}`, '/settings/identity?edit'];
+				return item.approved ? ['Your university affiliation is verified. You can now publish, vote and review.', '/dashboard'] : [`Your affiliation could not be verified${item.note ? `: ${item.note}` : '.'}`, '/settings/identity?edit'];
 			default:
 				return ['You have a new notification.', '/dashboard/notifications'];
 		}

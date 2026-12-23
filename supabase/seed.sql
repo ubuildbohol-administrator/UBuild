@@ -69,7 +69,6 @@ begin
   perform pg_temp.act_as(cara); perform app.set_vote(p1, true); perform app.set_vote(p4, true);
   perform pg_temp.act_as(dan); perform app.set_vote(p1, true); perform app.set_vote(p2, true);
   perform pg_temp.act_as(ana); perform app.set_vote(p4, true); perform app.set_vote(p3, true);
-  insert into public.comments (project_id, author_id, body) values (p4, ana, 'Does it cover the routes outside the city yet?');
   perform pg_temp.act_as(cara);
   insert into public.reviews (project_id, reviewer_id, rating, body) values (p1, cara, 5, 'Clear build notes, and the hour-long quiet period is a thoughtful touch.');
   perform pg_temp.act_as(admin); perform app.set_featured(p1, true); perform app.set_featured(p4, true); 

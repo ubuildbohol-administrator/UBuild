@@ -20,8 +20,7 @@
 					['Views', count(data.summary.stats.views)],
 					['Votes', count(data.summary.stats.votes)],
 					['This week', count(data.summary.stats.week_votes)],
-					['Comments', count(data.summary.stats.comments)],
-					['Reviews', count(data.summary.stats.reviews)],
+					['Ratings', count(data.summary.stats.reviews)],
 					['Rating', data.summary.stats.rating?.toFixed(1) ?? 'None']
 				] as const)
 			: []
@@ -40,7 +39,7 @@
 				{#if editor.state === 'archived'}
 					<form method="POST" action="?/restore" use:enhance={submit({ success: 'Project restored.' })}><Button type="submit" variant="outline" size="sm">Restore</Button></form>
 				{:else if editor.published}
-					<ConfirmForm action="?/archive" trigger="Archive" title="Archive this project?" text="It disappears from UBuild for everyone except your team. Votes and comments are kept, and you can restore it later." confirm="Archive" success="Project archived." />
+					<ConfirmForm action="?/archive" trigger="Archive" title="Archive this project?" text="It disappears from UBuild for everyone except your team. Votes and reviews are kept, and you can restore it later." confirm="Archive" success="Project archived." />
 				{:else}
 					<ConfirmForm action="?/delete" trigger="Delete draft" title="Delete this draft?" text="The draft and its images are deleted for good. This cannot be undone." confirm="Delete draft" success="Draft deleted." danger />
 				{/if}
@@ -52,7 +51,7 @@
 
 	{#if stats.length}
 		<section aria-label="Statistics">
-			<dl class="blocks grid-cols-3 sm:grid-cols-6">{#each stats as [label, value] (label)}<div><dt class="text-muted-foreground text-sm">{label}</dt><dd class="num text-xl font-bold">{value}</dd></div>{/each}</dl>
+			<dl class="blocks grid-cols-3 sm:grid-cols-5">{#each stats as [label, value] (label)}<div><dt class="text-muted-foreground text-sm">{label}</dt><dd class="num text-xl font-bold">{value}</dd></div>{/each}</dl>
 			<p class="text-muted-foreground mt-2 text-sm">Views count each device at most once a day, so they are not a number of people.</p>
 		</section>
 	{/if}

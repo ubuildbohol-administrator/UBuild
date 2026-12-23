@@ -8,13 +8,13 @@
 
 	let { data } = $props();
 	const live = $derived(data.projects.filter((p) => p.state === 'published'));
-	const sum = (key: 'views' | 'votes' | 'week_votes' | 'comments') => live.reduce((n, p) => n + p.stats[key], 0);
+	const sum = (key: 'views' | 'votes' | 'week_votes' | 'reviews') => live.reduce((n, p) => n + p.stats[key], 0);
 	const stats = $derived([
 		['Published', live.length],
 		['Views', sum('views')],
 		['Votes', sum('votes')],
 		['Votes this week', sum('week_votes')],
-		['Comments', sum('comments')]
+		['Ratings', sum('reviews')]
 	] as const);
 </script>
 

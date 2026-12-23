@@ -2,7 +2,6 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Department, ProjectCard as Card } from '#lib/types.ts';
 import { toasts } from '#lib/toast.svelte.ts';
-import CommentForm from './CommentForm.svelte';
 import ProjectCard from './ProjectCard.svelte';
 import RatingStars from './RatingStars.svelte';
 import StudentIdInput from './StudentIdInput.svelte';
@@ -73,15 +72,6 @@ it('YouTubeEmbed loads the player only after a click', async () => {
 	const src = container.querySelector('iframe')!.src;
 	expect(src).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ/);
 	expect(src).not.toMatch(/autoplay/);
-});
-
-it('CommentForm keeps the text and shows the reason when sending fails', async () => {
-	render(CommentForm, { label: 'Add a comment', button: 'Comment', onsend: () => Promise.reject(new Error('x')) });
-	const box = screen.getByLabelText('Add a comment') as HTMLTextAreaElement;
-	await fireEvent.input(box, { target: { value: 'Nice work' } });
-	await fireEvent.click(screen.getByRole('button', { name: 'Comment' }));
-	await screen.findByRole('alert');
-	expect(box.value).toBe('Nice work');
 });
 
 it('RatingStars says so when nobody rated yet', () => {
