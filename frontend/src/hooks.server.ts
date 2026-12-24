@@ -60,7 +60,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 			if (!html.includes('%theme%')) return html;
 			const look = await season(event);
 			const [light, dark] = SEASONS[look].bar;
-			return html.replace('%theme%', THEMES.includes(theme) ? theme : 'system').replace('%season%', look).replace('%bar-light%', light).replace('%bar-dark%', dark);
+			return html.replace('%theme%', THEMES.includes(theme) ? theme : 'system').replaceAll('%season%', look).replace('%bar-light%', light).replace('%bar-dark%', dark);
 		}
 	});
 	const { headers } = response;
