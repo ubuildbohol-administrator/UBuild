@@ -281,8 +281,9 @@ pub async fn profile(State(state): State<AppState>, headers: HeaderMap, Path(han
 pub async fn site(State(state): State<AppState>, headers: HeaderMap) -> Result<Response> {
     let load = async {
         let mut tx = state.db.begin(None).await?;
-        let theme = sqlx::query_scalar("select theme from site_settings").fetch_one(&mut *tx).await?;
-        Ok(Data { data: Site { theme } })
+        let (theme, maintenance): (String, bool) =
+            sqlx::query_as("select theme, maintenance from site_settings").fetch_one(&mut *tx).await?;
+        Ok(Data { data: Site { theme, maintenance } })
     };
     state.cache.json("site".into(), &headers, load).await
 }

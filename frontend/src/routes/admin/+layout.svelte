@@ -7,6 +7,7 @@
 	import IdCard from '@lucide/svelte/icons/id-card';
 	import Landmark from '@lucide/svelte/icons/landmark';
 	import Palette from '@lucide/svelte/icons/palette';
+	import Wrench from '@lucide/svelte/icons/wrench';
 	import MessageSquare from '@lucide/svelte/icons/message-square';
 	import Newspaper from '@lucide/svelte/icons/newspaper';
 	import ScrollText from '@lucide/svelte/icons/scroll-text';
@@ -37,6 +38,7 @@
 					{ href: '/admin/taxonomy/categories', label: 'Categories', icon: Shapes },
 					{ href: '/admin/taxonomy/tags', label: 'Tags', icon: Tag },
 					{ href: '/admin/themes', label: 'Themes', icon: Palette },
+					{ href: '/admin/maintenance', label: 'Maintenance', icon: Wrench },
 					{ href: '/admin/audit', label: 'Audit log', icon: ScrollText }
 				]
 			: [])

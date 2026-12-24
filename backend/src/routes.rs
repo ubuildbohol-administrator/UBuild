@@ -127,6 +127,7 @@ fn api() -> OpenApiRouter<AppState> {
         .routes(routes!(admin::resolve_report))
         .routes(routes!(admin::audit))
         .routes(routes!(admin::set_theme))
+        .routes(routes!(admin::set_maintenance))
         .routes(routes!(public::site))
         .routes(routes!(admin::cards))
         .routes(routes!(admin::set_card))

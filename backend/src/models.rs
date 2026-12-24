@@ -48,8 +48,8 @@ model! {
         /// The one person who runs UBuild.
         ceo: bool, department: Department,
     }
-    /// `theme` is none, christmas, new_year, valentines, graduation, fiesta or halloween.
-    Site { theme: String }
+    /// `theme` is none, christmas, new_year, valentines, graduation, fiesta or halloween. `maintenance` closes the site to visitors.
+    Site { theme: String, maintenance: bool }
     Cover { id: Uuid, width: i32, height: i32, alt: Option<String> }
     ProjectCard {
         id: Uuid, slug: String, title: String, short_description: String, cover: Option<Cover>,
@@ -261,6 +261,7 @@ input! {
     RemovalInput { reason: Option<String> }
     CardDecision { state: String }
     ThemeInput { theme: String }
+    MaintenanceInput { on: bool }
     ReportDecision { status: String, note: Option<String> }
     TaxonomyInput { name: String, abbr: Option<String>, color: Option<String>, icon: Option<String>, is_active: bool, sort_order: Option<i32> }
 }

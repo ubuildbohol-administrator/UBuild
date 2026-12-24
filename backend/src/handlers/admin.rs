@@ -307,6 +307,16 @@ pub async fn set_theme(State(state): State<AppState>, viewer: Viewer, Body(input
     Ok(done())
 }
 
+/// Closes the site to visitors, or opens it again. Staff keep their access either way.
+#[utoipa::path(put, path = "/v1/admin/maintenance", tag = "admin", security(("bearer" = [])), request_body = MaintenanceInput, responses((status = 204), (status = 403, body = ErrorResponse)))]
+pub async fn set_maintenance(State(state): State<AppState>, viewer: Viewer, Body(input): Body<MaintenanceInput>) -> Result<Response> {
+    let mut tx = state.db.begin(Some(viewer.owner()?)).await?;
+    exec!(tx, "select app.set_maintenance($1)", input.on)?;
+    tx.commit().await?;
+    state.cache.clear();
+    Ok(done())
+}
+
 #[utoipa::path(get, path = "/v1/admin/audit", tag = "admin", security(("bearer" = [])), params(ListQuery), responses((status = 200, body = Page<AuditEntry>), (status = 403, body = ErrorResponse)))]
 pub async fn audit(State(state): State<AppState>, viewer: Viewer, Query(q): Query<ListQuery>) -> Result<Response> {
     let n = page_no(q.page);

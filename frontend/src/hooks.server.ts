@@ -4,7 +4,8 @@ import { error } from '@sveltejs/kit';
 import type { Handle, HandleFetch } from '@sveltejs/kit/hooks';
 import { createServerClient } from '@supabase/ssr';
 import { call, identity } from '#lib/server/api.ts';
-import { season } from '#lib/server/season.ts';
+import { maintenance, season } from '#lib/server/season.ts';
+import { DOWN_PAGE } from '#lib/server/downPage.ts';
 import { SEASONS } from '#lib/seasons.ts';
 import type { Me } from '#lib/types.ts';
 
@@ -53,6 +54,16 @@ export const handle: Handle = async ({ event, resolve }) => {
 		await event.locals.supabase.auth.signOut({ scope: 'local' });
 		return null;
 	});
+
+	// With maintenance mode on, only staff get past this page, so they can still sign in and reach the admin to switch it off.
+	const path = event.url.pathname;
+	const alwaysOpen = path.startsWith('/api') || path.startsWith('/auth') || path.startsWith('/sign-in');
+	const navigating = event.request.method === 'GET' && (event.request.headers.get('sec-fetch-dest') === 'document' || !!event.request.headers.get('accept')?.includes('text/html'));
+	if (navigating && !alwaysOpen && (await maintenance(event))) {
+		const me = await event.locals.me();
+		if (!me || me.role === 'member')
+			return new Response(DOWN_PAGE, { status: 503, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'retry-after': '3600' } });
+	}
 
 	const theme = event.cookies.get('theme') ?? '';
 	const response = await resolve(event, {
