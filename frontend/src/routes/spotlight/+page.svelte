@@ -21,7 +21,7 @@
 <section class="stage" aria-labelledby="spotlight">
 	<SpotlightScene />
 	<div class="wrap">
-		<div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+		<div class="room flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
 			<h1 id="spotlight" class="text-xl sm:text-2xl">Spotlight of the week</h1>
 			{#if spotlight.since}<p class="text-muted-foreground text-sm">On the billboard since {date(spotlight.since)}</p>{/if}
 		</div>
@@ -101,6 +101,14 @@
 		position: relative;
 		z-index: 1;
 	}
+	/* A clean room for text that sits over the busy scene. */
+	.room {
+		padding: 0.75rem 1rem;
+		border-radius: 0.9rem;
+		background: linear-gradient(100deg, rgba(9, 13, 24, 0.72), rgba(9, 13, 24, 0.18) 85%);
+		backdrop-filter: blur(3px);
+		-webkit-backdrop-filter: blur(3px);
+	}
 	.rig {
 		margin-top: 1.25rem;
 	}
@@ -172,8 +180,11 @@
 		display: grid;
 		gap: 2rem;
 		margin-inline: 6%;
-		padding: 2rem 1.25rem 0;
+		padding: 2rem 1.25rem 1.75rem;
 		border-inline: 0.75rem solid var(--steel);
+		background: linear-gradient(rgba(9, 13, 24, 0.5), rgba(9, 13, 24, 0.82));
+		backdrop-filter: blur(3px);
+		-webkit-backdrop-filter: blur(3px);
 	}
 	@media (width >= 64rem) {
 		.face {
