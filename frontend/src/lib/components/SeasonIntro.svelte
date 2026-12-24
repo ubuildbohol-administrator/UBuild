@@ -8,16 +8,6 @@
 
 	let { season }: { season: Season } = $props();
 
-	const TITLE: Record<Season, string> = {
-		none: '',
-		christmas: 'Merry Christmas',
-		new_year: 'Happy New Year',
-		valentines: "Happy Valentine's",
-		graduation: 'Congratulations, Graduates!',
-		fiesta: 'Fiesta Time!',
-		halloween: 'Happy Halloween'
-	};
-
 	// Emblems ride the scene; each piece's style sets its colour, so one shape serves a whole season.
 	const STAR = '<svg viewBox="0 0 24 24"><path d="M12 1 14.7 9.3 23 12 14.7 14.7 12 23 9.3 14.7 1 12 9.3 9.3Z" fill="currentColor"/></svg>';
 	const HEART = '<svg viewBox="0 0 24 24"><path d="M12 21C12 21 2.6 14.3 2.6 8.1 2.6 5 5.2 3.4 7.8 4.5 9.7 5.3 12 7.7 12 7.7 12 7.7 14.3 5.3 16.2 4.5 18.8 3.4 21.4 5 21.4 8.1 21.4 14.3 12 21 12 21Z" fill="currentColor"/></svg>';
@@ -80,8 +70,6 @@
 
 {#if show}
 	<div class="intro" data-scene={season} aria-hidden="true">
-		<p class="title">{TITLE[season]}</p>
-
 		{#if season === 'christmas'}
 			<div class="santa">{@html SANTA}</div>
 		{:else if season === 'halloween'}
@@ -104,19 +92,6 @@
 		overflow: hidden;
 		pointer-events: none;
 		contain: strict;
-	}
-	.title {
-		position: absolute;
-		inset-inline: 0;
-		top: 32%;
-		text-align: center;
-		padding-inline: 1rem;
-		font-weight: 800;
-		font-size: clamp(1.9rem, 7vw, 4.2rem);
-		line-height: 1.05;
-		color: var(--block, var(--primary));
-		text-shadow: 0 2px 14px rgb(0 0 0 / 0.14);
-		animation: pop 3s ease both;
 	}
 	.santa,
 	.flyer,
@@ -173,24 +148,6 @@
 	}
 	.confetti:nth-child(3n + 2) {
 		background: var(--bit-c);
-	}
-	@keyframes pop {
-		0% {
-			opacity: 0;
-			transform: scale(0.8);
-		}
-		14% {
-			opacity: 1;
-			transform: scale(1);
-		}
-		82% {
-			opacity: 1;
-			transform: scale(1);
-		}
-		100% {
-			opacity: 0;
-			transform: scale(1.04);
-		}
 	}
 	@keyframes ride {
 		from {
