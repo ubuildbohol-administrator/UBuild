@@ -1,5 +1,9 @@
 <script lang="ts">
+	import anton from '@fontsource/anton/files/anton-latin-400-normal.woff2?url';
+	import caveat from '@fontsource/caveat/files/caveat-latin-700-normal.woff2?url';
+	import archivo from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
 	import Printer from '@lucide/svelte/icons/printer';
+	import { page } from '$app/state';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 
@@ -35,7 +39,8 @@
 		bubble: (b) => `<path d="M40 58 H200 a20 20 0 0 1 20 20 V150 a20 20 0 0 1 -20 20 H112 L82 200 V190 H40 a20 20 0 0 1 -20 -20 V78 a20 20 0 0 1 20 -20 Z" fill="${b}" ${DIE}/>`,
 		ticket: (b) => `<path d="M26 66 H214 V104 a14 14 0 0 0 0 28 V174 H26 V132 a14 14 0 0 0 0 -28 Z" fill="${b}" ${DIE}/>`,
 		blob: (b) => `<path d="M120 20 C170 16 206 54 208 102 C210 150 188 208 120 210 C64 212 30 170 28 116 C26 64 70 24 120 20 Z" fill="${b}" ${DIE}/>`,
-		ribbon: (b, d = '#0d1b3e') => `<path d="M42 150 H92 V196 L72 182 L52 196 Z" fill="${d}"/><path d="M198 150 H148 V196 L168 182 L188 196 Z" fill="${d}"/><rect x="30" y="78" width="180" height="76" rx="12" fill="${b}" ${DIE}/>`
+		// Drawn twice: one white edge around the whole ribbon, then the colours, so the tails stay joined to the banner.
+		ribbon: (b, d = '#0d1b3e') => [DIE, ''].map((e) => `<path d="M42 140 H92 V196 L72 182 L52 196 Z M198 140 H148 V196 L168 182 L188 196 Z" fill="${d}" ${e}/><rect x="30" y="78" width="180" height="76" rx="12" fill="${b}" ${e}/>`).join('')
 	};
 
 	const IC: Record<string, (c: string, a?: string) => string> = {
@@ -103,10 +108,10 @@
 	const S: Sticker[] = [
 		{ sh: 'circle', bg: P.blue, fg: P.white, ring: P.gold, gloss: true, icon: { n: 'blocku', c: P.gold, a: P.white, y: 92, s: 1.45 }, lines: [{ t: 'UBUILD', s: 30, sp: 3, f: P.white }], name: 'UBuild logo' },
 		{ sh: 'rrect', bg: P.cream, fg: P.blue, lines: [A('WHERE UB', { s: 34, y: 104, f: P.blue }), A('BUILDS.', { s: 52, y: 158, f: P.blue })], name: 'Where UB builds' },
-		{ sh: 'hex', bg: P.navy, fg: P.white, icon: { n: 'braces', c: P.gold, y: 94, s: 1.5 }, lines: [{ t: 'BUILT AT UB', s: 25, sp: 1, f: P.white }], name: 'Built at UB' },
+		{ sh: 'hex', bg: P.navy, fg: P.white, icon: { n: 'braces', c: P.gold, y: 94, s: 1.5 }, lines: [{ t: 'BUILT AT UB', s: 22, sp: 0.5, f: P.white }], name: 'Built at UB' },
 		{ sh: 'burst', bg: P.coral, fg: P.white, icon: { n: 'star', c: P.gold, y: 102, s: 1.35 }, lines: [A('SPOTLIGHT', { s: 23, y: 150, f: P.white }), { t: 'pick of the week', s: 13, it: true, f: '#ffe3d8', y: 172 }], name: 'Spotlight' },
 		{ sh: 'shield', bg: P.green, fg: P.white, icon: { n: 'check', c: P.white, y: 98, s: 1.4 }, lines: [A('VOTE', { s: 34, y: 158, f: P.white }), { t: 'for the build', s: 14, it: true, f: '#d6f3e4', y: 182 }], name: 'Vote' },
-		{ sh: 'circle', bg: P.gold, fg: P.ink, gloss: true, icon: { n: 'star', c: P.coral, a: P.coral, y: 90, s: 1.3 }, lines: [A('FIESTA', { s: 36, y: 158, f: P.ink }), { t: 'szn', s: 28, it: true, fn: 'script', f: P.blue, y: 190 }], name: 'Fiesta szn' },
+		{ sh: 'circle', bg: P.gold, fg: P.ink, gloss: true, icon: { n: 'star', c: P.coral, a: P.coral, y: 90, s: 1.3 }, lines: [A('FIESTA', { s: 36, y: 158, f: P.ink }), { t: 'season', s: 28, fn: 'script', f: P.blue, y: 190 }], name: 'Fiesta season' },
 		{ sh: 'pennant', bg: P.blue, fg: P.white, icon: { n: 'rocket', c: P.gold, a: P.coral, y: 84, s: 1.3 }, lines: [A('PROJECT', { s: 22, y: 138, f: P.white }), A('DROP', { s: 30, y: 168, f: P.gold })], name: 'Project drop' },
 		{ sh: 'shield', bg: P.navy, fg: P.white, icon: { n: 'trophy', c: P.gold, y: 96, s: 1.35 }, lines: [A('TOP 10', { s: 30, y: 156, f: P.gold }), { t: 'this week', s: 14, it: true, f: '#c7d2ee', y: 180 }], name: 'Top 10' },
 		{ sh: 'circle', bg: P.teal, fg: P.white, icon: { n: 'sun', c: P.gold, y: 90, s: 1.35 }, lines: [{ t: 'UB · BOHOL', s: 24, sp: 1, f: P.white, y: 162 }], name: 'UB · Bohol' },
@@ -160,7 +165,9 @@
 	const ROT = [-2.5, 1.5, -1, 2.5, -2, 1, 2, -1.5, 0.5, -3];
 	const STICKERS = S.map((s, i) => ({ id: i, name: s.name, svg: render(s), rot: ROT[i % ROT.length] ?? 0 }));
 
-	const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@700;800;900&family=Caveat:wght@700&display=swap" rel="stylesheet" />';
+	// Served by us, since the site's security policy blocks font hosts. The print page is a blob, so it needs full addresses.
+	const face = (family: string, weight: string, url: string) => `@font-face{font-family:${family};font-weight:${weight};src:url("${new URL(url, page.url.href)}") format("woff2")}`;
+	const FONTS = `<style>${face('Anton', '400', anton)}${face('Caveat', '700', caveat)}${face('Archivo', '100 900', archivo)}</style>`;
 
 	/** Prints the pack on its own page, away from the admin chrome, so "Save as PDF" gives a clean A4 sheet. */
 	function printSheet() {
@@ -180,9 +187,7 @@
 
 <svelte:head>
 	<title>Stickers | UBuild</title>
-	<link rel="preconnect" href="https://fonts.googleapis.com" />
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-	<link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@700&display=swap" rel="stylesheet" />
+	{@html FONTS}
 </svelte:head>
 <div class="space-y-5">
 	<div class="flex flex-wrap items-end justify-between gap-4">
