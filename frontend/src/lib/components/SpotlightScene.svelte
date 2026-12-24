@@ -414,13 +414,14 @@
 		height: 100%;
 		animation: bobp 0.5s ease-in-out infinite;
 	}
-	.pl .face {
-		transform: scaleX(-1);
-	}
 	.ped :global(svg) {
 		height: 100%;
 		display: block;
 		overflow: visible;
+	}
+	/* Mirror left-walkers on the svg itself, where the leg-bob transform can't override it. */
+	.pl :global(svg) {
+		transform: scaleX(-1);
 	}
 	.ped :global(.l) {
 		transform-box: fill-box;
@@ -654,6 +655,14 @@
 	@media (prefers-reduced-motion: reduce) {
 		.scene :global(*) {
 			animation: none !important;
+		}
+		/* Without motion the moving props would freeze as stray dots and a clump at the edge: drop them, keep the still night. */
+		.cars,
+		.peds,
+		.cards,
+		.motes,
+		.bokeh {
+			display: none;
 		}
 	}
 </style>

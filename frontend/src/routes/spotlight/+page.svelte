@@ -105,7 +105,7 @@
 	.room {
 		padding: 0.8rem 1.15rem;
 		border-radius: 1rem;
-		background: linear-gradient(100deg, rgba(7, 10, 20, 0.92), rgba(7, 10, 20, 0.6) 92%);
+		background: linear-gradient(100deg, rgba(7, 10, 20, 0.93), rgba(7, 10, 20, 0.84) 92%);
 		border: 1px solid rgba(255, 255, 255, 0.08);
 		box-shadow:
 			inset 0 1px 0 rgba(255, 255, 255, 0.05),
