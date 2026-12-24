@@ -1,8 +1,10 @@
 <script lang="ts">
 	/**
-	 * The cinematic night city behind the Spotlight billboard: a graded sky, a moon, searchlights sweeping the sky in a loop,
-	 * twinkling stars, two parallax skylines with lit and neon windows, haze at the horizon, a road receding to the horizon
-	 * with scrolling lane lines and car-light trails, drifting project cards, pedestrians, drifting bokeh and a vignette.
+	 * The cinematic night city behind the Spotlight billboard: a graded sky, a corner moon, five searchlights sweeping the sky
+	 * in a continuous crossing loop (each with a bright core and a glowing lamp head), dust motes drifting through the beams,
+	 * twinkling stars, drifting horizon fog, two parallax skylines with lit and neon windows, a convergence flare with an
+	 * anamorphic streak, a road receding to the horizon with scrolling lane lines, car-light trails and wet reflections,
+	 * drifting project cards, pedestrians, bokeh, a film-grain and colour grade, and a vignette.
 	 * All 2D SVG + CSS transforms (no WebGL). Counts and effects drop on weak devices; everything stills for reduced motion.
 	 * Rendered on the client only, so the random layout never mismatches the server render.
 	 */
@@ -43,6 +45,7 @@
 	let cards = $state<string[]>([]);
 	let cars = $state<{ cls: string; style: string }[]>([]);
 	let bokeh = $state<string[]>([]);
+	let motes = $state<string[]>([]);
 
 	$effect(() => {
 		const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
@@ -73,6 +76,13 @@
 					const col = Math.random() < 0.5 ? 'rgba(255,200,120,.16)' : 'rgba(130,170,255,.14)';
 					return `width:${sz}px;height:${sz}px;left:${rand(5, 90)}%;top:${rand(8, 60)}%;background:radial-gradient(circle,${col},transparent 70%);--bx:${rand(-40, 40)}px;--by:${rand(-30, 20)}px;animation-duration:${rand(14, 26)}s;animation-delay:-${rand(0, 10)}s`;
 				});
+		motes = weak
+			? []
+			: Array.from(
+					{ length: narrow ? 14 : 26 },
+					() =>
+						`left:${rand(20, 80)}%;--s:${rand(1.5, 3.5).toFixed(1)}px;--dur:${rand(9, 20).toFixed(1)}s;--d:-${rand(0, 20).toFixed(1)}s;--dx:${rand(-30, 30) | 0}px;--o:${rand(0.3, 0.75).toFixed(2)}`
+				);
 		ready = true;
 	});
 </script>
@@ -80,18 +90,23 @@
 {#if ready}
 	<div class="scene {weak ? 'lite' : ''}" aria-hidden="true">
 		<div class="sky"></div>
+		<div class="stars">{#each stars as s, i (i)}<i class={s.split('|')[0]} style={s.split('|')[1]}></i>{/each}</div>
 		<div class="moon"></div>
+		<div class="fog"></div>
+		<div class="band far"><div class="tile">{@html far}</div><div class="tile">{@html far}</div></div>
+		<div class="band near"><div class="tile">{@html near}</div><div class="tile">{@html near}</div></div>
 		<div class="beams">
 			<div class="beam cool b1"></div>
 			<div class="beam warm b2"></div>
 			<div class="beam cool b3"></div>
+			<div class="beam warm b4"></div>
+			<div class="beam cool b5"></div>
 		</div>
+		{#if motes.length}<div class="motes">{#each motes as m, i (i)}<i style={m}></i>{/each}</div>{/if}
 		<div class="flare"></div>
-		<div class="stars">{#each stars as s, i (i)}<i class={s.split('|')[0]} style={s.split('|')[1]}></i>{/each}</div>
-		<div class="haze"></div>
-		<div class="band far"><div class="tile">{@html far}</div><div class="tile">{@html far}</div></div>
-		<div class="band near"><div class="tile">{@html near}</div><div class="tile">{@html near}</div></div>
+		<div class="streak"></div>
 		<div class="road">
+			<div class="reflect"></div>
 			<div class="lane"></div>
 			<div class="cars">{#each cars as c, i (i)}<span class="car {c.cls}" style={c.style}></span>{/each}</div>
 		</div>
@@ -99,6 +114,7 @@
 		<div class="cards">{#each cards as c, i (i)}<span class="card" style={c}><span class="cbob">{@html CARD}</span></span>{/each}</div>
 		<div class="peds">{#each peds as p, i (i)}<span class="ped {p.cls}" style={p.style}><span class="face">{@html PERSON}</span></span>{/each}</div>
 		<div class="grade"></div>
+		{#if !weak}<div class="grain"></div>{/if}
 		<div class="vignette"></div>
 	</div>
 {/if}
@@ -116,79 +132,21 @@
 		position: absolute;
 		inset: 0;
 		background:
-			radial-gradient(130% 80% at 50% 80%, rgba(255, 176, 88, 0.2), transparent 52%),
-			radial-gradient(90% 70% at 50% 72%, rgba(84, 120, 224, 0.22), transparent 60%),
-			linear-gradient(#05060f 0%, #0a1024 42%, #0e1a3a 70%, #15264c 100%);
+			radial-gradient(130% 80% at 50% 82%, rgba(255, 176, 88, 0.2), transparent 52%),
+			radial-gradient(90% 70% at 50% 74%, rgba(84, 120, 224, 0.22), transparent 60%),
+			linear-gradient(#04050d 0%, #0a1024 40%, #0e1a3a 68%, #15264c 100%);
 	}
 	.moon {
 		position: absolute;
-		top: 8%;
-		right: 13%;
-		width: 78px;
-		height: 78px;
+		top: 3%;
+		right: 6%;
+		width: 60px;
+		height: 60px;
 		border-radius: 50%;
 		background: radial-gradient(circle at 38% 36%, #fdf7e6, #efe6cb 55%, #d9cdab 100%);
 		box-shadow:
-			0 0 56px 14px rgba(253, 247, 230, 0.22),
-			inset -8px -8px 18px rgba(150, 140, 110, 0.4);
-	}
-	/* Searchlights sweeping the sky from behind the billboard. */
-	.beams {
-		position: absolute;
-		left: 0;
-		right: 0;
-		top: -6%;
-		bottom: 30%;
-	}
-	.beam {
-		position: absolute;
-		bottom: 0;
-		left: 50%;
-		width: 54vw;
-		height: 108%;
-		margin-left: -27vw;
-		transform-origin: 50% 100%;
-		clip-path: polygon(49% 100%, 51% 100%, 74% 0, 26% 0);
-		filter: blur(5px);
-		mix-blend-mode: screen;
-		will-change: transform;
-	}
-	.beam.warm {
-		background: linear-gradient(to top, rgba(255, 228, 170, 0.62), rgba(255, 228, 170, 0.16) 52%, transparent 80%);
-	}
-	.beam.cool {
-		background: linear-gradient(to top, rgba(158, 192, 255, 0.58), rgba(158, 192, 255, 0.14) 52%, transparent 80%);
-	}
-	.beam::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		clip-path: polygon(49.5% 100%, 50.5% 100%, 61% 0, 39% 0);
-		background: linear-gradient(to top, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.18) 45%, transparent 70%);
-	}
-	.b1 {
-		animation: sweep1 9s ease-in-out infinite alternate;
-	}
-	.b2 {
-		opacity: 0.95;
-		animation: sweep2 7s ease-in-out infinite alternate;
-	}
-	.b3 {
-		animation: sweep3 11s ease-in-out infinite alternate;
-	}
-	.flare {
-		position: absolute;
-		bottom: 33%;
-		left: 50%;
-		width: 180px;
-		height: 180px;
-		margin-left: -90px;
-		margin-bottom: -90px;
-		border-radius: 50%;
-		background: radial-gradient(circle, rgba(255, 235, 190, 0.5), transparent 68%);
-		filter: blur(6px);
-		mix-blend-mode: screen;
-		animation: flarepulse 5s ease-in-out infinite;
+			0 0 50px 12px rgba(253, 247, 230, 0.2),
+			inset -7px -7px 16px rgba(150, 140, 110, 0.4);
 	}
 	.stars i {
 		position: absolute;
@@ -203,14 +161,17 @@
 		height: 3px;
 		box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.8);
 	}
-	.haze {
+	.fog {
 		position: absolute;
-		left: 0;
-		right: 0;
-		bottom: 34%;
+		left: -20%;
+		right: -20%;
+		bottom: 33%;
 		height: 16%;
-		background: linear-gradient(to top, rgba(255, 186, 110, 0.16), rgba(120, 150, 230, 0.05) 60%, transparent);
-		filter: blur(5px);
+		background:
+			radial-gradient(60% 100% at 28% 100%, rgba(255, 190, 120, 0.14), transparent 72%),
+			radial-gradient(55% 100% at 72% 100%, rgba(130, 160, 255, 0.12), transparent 72%);
+		filter: blur(12px);
+		animation: fog 30s ease-in-out infinite alternate;
 	}
 	.band {
 		position: absolute;
@@ -220,15 +181,16 @@
 	}
 	.band.far {
 		bottom: 40%;
-		height: 26%;
-		opacity: 0.62;
-		filter: blur(0.6px) saturate(0.85);
+		height: 25%;
+		opacity: 0.5;
+		filter: blur(0.8px) saturate(0.8);
 		animation: scroll 120s linear infinite;
 	}
 	.band.near {
 		bottom: 35.5%;
 		height: 31%;
-		animation: scroll 70s linear infinite;
+		opacity: 0.92;
+		animation: scroll 72s linear infinite;
 	}
 	.tile {
 		flex: 0 0 50%;
@@ -240,6 +202,111 @@
 		height: 100%;
 		display: block;
 	}
+	/* Searchlights sweeping and crossing the sky from behind the billboard. */
+	.beams {
+		position: absolute;
+		inset: 0;
+		mix-blend-mode: screen;
+	}
+	.beam {
+		position: absolute;
+		bottom: 34%;
+		left: var(--x);
+		width: 44vw;
+		max-width: 720px;
+		height: 118vh;
+		margin-left: calc(min(44vw, 720px) / -2);
+		transform-origin: 50% 100%;
+		clip-path: polygon(48.5% 100%, 51.5% 100%, 68% 0, 32% 0);
+		filter: blur(7px);
+		will-change: transform;
+	}
+	.beam.cool {
+		background: linear-gradient(to top, rgba(158, 192, 255, 0.6), rgba(158, 192, 255, 0.13) 50%, transparent 78%);
+	}
+	.beam.warm {
+		background: linear-gradient(to top, rgba(255, 226, 166, 0.62), rgba(255, 226, 166, 0.14) 50%, transparent 78%);
+	}
+	/* The bright core of the beam. */
+	.beam::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		clip-path: polygon(49.4% 100%, 50.6% 100%, 59% 0, 41% 0);
+		background: linear-gradient(to top, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.2) 42%, transparent 68%);
+	}
+	/* The glowing lamp head the beam springs from. */
+	.beam::before {
+		content: '';
+		position: absolute;
+		left: 50%;
+		bottom: -16px;
+		width: 46px;
+		height: 46px;
+		margin-left: -23px;
+		border-radius: 50%;
+		background: radial-gradient(circle, #fff, rgba(255, 245, 210, 0.6) 36%, transparent 70%);
+		filter: blur(3px);
+	}
+	.b1 {
+		--x: 33%;
+		animation: sw1 10s ease-in-out infinite alternate;
+	}
+	.b2 {
+		--x: 45%;
+		animation: sw2 7.5s ease-in-out infinite alternate;
+	}
+	.b3 {
+		--x: 55%;
+		animation: sw3 12.5s ease-in-out infinite alternate;
+	}
+	.b4 {
+		--x: 67%;
+		animation: sw4 8.5s ease-in-out infinite alternate;
+	}
+	.b5 {
+		--x: 50%;
+		opacity: 0.7;
+		animation: sw5 15s ease-in-out infinite alternate;
+	}
+	/* Dust catching the light, drifting up through the beams. */
+	.motes i {
+		position: absolute;
+		bottom: 34%;
+		width: var(--s);
+		height: var(--s);
+		border-radius: 50%;
+		background: rgba(255, 250, 235, 0.9);
+		filter: blur(0.5px);
+		mix-blend-mode: screen;
+		animation: rise var(--dur) linear var(--d) infinite;
+	}
+	.flare {
+		position: absolute;
+		bottom: 33%;
+		left: 50%;
+		width: 200px;
+		height: 200px;
+		margin-left: -100px;
+		margin-bottom: -100px;
+		border-radius: 50%;
+		background: radial-gradient(circle, rgba(255, 235, 190, 0.5), transparent 66%);
+		filter: blur(7px);
+		mix-blend-mode: screen;
+		animation: flarepulse 5s ease-in-out infinite;
+	}
+	.streak {
+		position: absolute;
+		bottom: 33%;
+		left: 50%;
+		width: 62vw;
+		height: 3px;
+		margin-left: -31vw;
+		background: linear-gradient(90deg, transparent, rgba(150, 190, 255, 0.5) 35%, rgba(255, 255, 255, 0.7) 50%, rgba(150, 190, 255, 0.5) 65%, transparent);
+		filter: blur(1.5px);
+		mix-blend-mode: screen;
+		animation: flarepulse 5s ease-in-out infinite;
+	}
 	.road {
 		position: absolute;
 		left: 0;
@@ -249,6 +316,22 @@
 		clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
 		background: linear-gradient(#0f1830 0%, #0a1020 40%, #05080f 100%);
 		overflow: hidden;
+	}
+	/* Wet-road reflection of the lights above. */
+	.reflect {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 0;
+		height: 62%;
+		background:
+			radial-gradient(42% 90% at 50% 0, rgba(255, 205, 135, 0.2), transparent 72%),
+			repeating-linear-gradient(90deg, transparent 0 7.5%, rgba(160, 190, 255, 0.06) 7.5% 9%, transparent 9% 16.5%);
+		filter: blur(2px);
+		mix-blend-mode: screen;
+		-webkit-mask: linear-gradient(#000, transparent 85%);
+		mask: linear-gradient(#000, transparent 85%);
+		animation: shimmer 6s ease-in-out infinite;
 	}
 	.road::after {
 		content: '';
@@ -298,17 +381,8 @@
 		animation-iteration-count: infinite;
 		animation-direction: alternate;
 	}
-	.grade {
-		position: absolute;
-		inset: 0;
-		mix-blend-mode: overlay;
-		opacity: 0.18;
-		background: linear-gradient(120deg, #2b6cff 0%, transparent 45%, transparent 60%, #ff8a2b 100%);
-	}
-	.vignette {
-		position: absolute;
-		inset: 0;
-		background: radial-gradient(135% 115% at 50% 40%, transparent 54%, rgba(0, 0, 0, 0.6));
+	.cards {
+		opacity: 0.9;
 	}
 	.card {
 		position: absolute;
@@ -358,32 +432,85 @@
 		transform-origin: 50% 0;
 		animation: swingB 0.5s ease-in-out infinite;
 	}
-	/* Lighter load on weak devices: no bokeh, un-blurred beams. */
+	.grade {
+		position: absolute;
+		inset: 0;
+		mix-blend-mode: overlay;
+		opacity: 0.2;
+		background: linear-gradient(120deg, #2b6cff 0%, transparent 44%, transparent 58%, #ff8a2b 100%);
+	}
+	/* Fine film grain so the gradients never look flat. */
+	.grain {
+		position: absolute;
+		inset: 0;
+		opacity: 0.06;
+		mix-blend-mode: overlay;
+		pointer-events: none;
+		background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/></svg>");
+	}
+	.vignette {
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(135% 115% at 50% 38%, transparent 52%, rgba(0, 0, 0, 0.66));
+	}
+	/* Lighter load on weak devices: no bokeh, no motes, un-blurred beams, no grain. */
 	.lite .beam {
 		filter: none;
 	}
-	@keyframes sweep1 {
+	@keyframes sw1 {
 		from {
-			transform: rotate(-52deg);
+			transform: rotate(-46deg);
 		}
 		to {
-			transform: rotate(-10deg);
+			transform: rotate(-12deg);
 		}
 	}
-	@keyframes sweep2 {
+	@keyframes sw2 {
 		from {
-			transform: rotate(-15deg);
+			transform: rotate(-22deg);
 		}
 		to {
-			transform: rotate(15deg);
+			transform: rotate(16deg);
 		}
 	}
-	@keyframes sweep3 {
+	@keyframes sw3 {
 		from {
-			transform: rotate(52deg);
+			transform: rotate(-14deg);
 		}
 		to {
-			transform: rotate(10deg);
+			transform: rotate(22deg);
+		}
+	}
+	@keyframes sw4 {
+		from {
+			transform: rotate(12deg);
+		}
+		to {
+			transform: rotate(46deg);
+		}
+	}
+	@keyframes sw5 {
+		from {
+			transform: rotate(-7deg);
+		}
+		to {
+			transform: rotate(7deg);
+		}
+	}
+	@keyframes rise {
+		0% {
+			transform: translateY(0) translateX(0);
+			opacity: 0;
+		}
+		12% {
+			opacity: var(--o);
+		}
+		85% {
+			opacity: var(--o);
+		}
+		100% {
+			transform: translateY(-46vh) translateX(var(--dx));
+			opacity: 0;
 		}
 	}
 	@keyframes flarepulse {
@@ -394,7 +521,21 @@
 		}
 		50% {
 			opacity: 0.85;
-			transform: scale(1.12);
+			transform: scale(1.1);
+		}
+	}
+	@keyframes shimmer {
+		0%,
+		100% {
+			opacity: 0.55;
+		}
+		50% {
+			opacity: 1;
+		}
+	}
+	@keyframes fog {
+		to {
+			transform: translateX(6%);
 		}
 	}
 	@keyframes scroll {

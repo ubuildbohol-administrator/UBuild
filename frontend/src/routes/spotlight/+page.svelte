@@ -74,7 +74,7 @@
 
 <style>
 	.stage {
-		--night: #090d18;
+		--night: #070a14;
 		--steel: #3b465f;
 		--glow: #ffe2a3;
 		/* Set here one by one: the site's own tokens were already resolved for the visitor's theme. */
@@ -101,13 +101,17 @@
 		position: relative;
 		z-index: 1;
 	}
-	/* A clean room for text that sits over the busy scene. */
+	/* A clean, solid room so the title never fights the scene behind it. */
 	.room {
-		padding: 0.75rem 1rem;
-		border-radius: 0.9rem;
-		background: linear-gradient(100deg, rgba(9, 13, 24, 0.72), rgba(9, 13, 24, 0.18) 85%);
-		backdrop-filter: blur(3px);
-		-webkit-backdrop-filter: blur(3px);
+		padding: 0.8rem 1.15rem;
+		border-radius: 1rem;
+		background: linear-gradient(100deg, rgba(7, 10, 20, 0.92), rgba(7, 10, 20, 0.6) 92%);
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		box-shadow:
+			inset 0 1px 0 rgba(255, 255, 255, 0.05),
+			0 10px 30px -18px #000;
+		backdrop-filter: blur(7px);
+		-webkit-backdrop-filter: blur(7px);
 	}
 	.rig {
 		margin-top: 1.25rem;
@@ -182,9 +186,10 @@
 		margin-inline: 6%;
 		padding: 2rem 1.25rem 1.75rem;
 		border-inline: 0.75rem solid var(--steel);
-		background: linear-gradient(rgba(9, 13, 24, 0.5), rgba(9, 13, 24, 0.82));
-		backdrop-filter: blur(3px);
-		-webkit-backdrop-filter: blur(3px);
+		background: linear-gradient(rgba(7, 10, 20, 0.74), rgba(7, 10, 20, 0.93));
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+		backdrop-filter: blur(7px);
+		-webkit-backdrop-filter: blur(7px);
 	}
 	@media (width >= 64rem) {
 		.face {
