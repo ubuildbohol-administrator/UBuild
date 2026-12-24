@@ -101,17 +101,11 @@
 		position: relative;
 		z-index: 1;
 	}
-	/* A clean, solid room so the title never fights the scene behind it. */
-	.room {
-		width: fit-content;
-		max-width: 100%;
-		padding: 0.8rem 1.15rem;
-		border-radius: 1rem;
-		background: var(--night);
-		border: 1px solid rgba(255, 255, 255, 0.08);
-		box-shadow:
-			inset 0 1px 0 rgba(255, 255, 255, 0.05),
-			0 10px 30px -18px #000;
+	/* Plain text over the open sky: a card here reads as generic. A soft shadow keeps it legible. */
+	.room :where(h1, p) {
+		text-shadow:
+			0 2px 22px rgba(4, 10, 20, 0.72),
+			0 1px 3px rgba(0, 0, 0, 0.85);
 	}
 	.rig {
 		margin-top: 1.25rem;
@@ -180,14 +174,15 @@
 		margin-inline: 2%;
 		background: repeating-linear-gradient(90deg, var(--steel) 0 2px, transparent 2px 1.5rem), linear-gradient(var(--steel) 0 0) bottom / 100% 3px no-repeat;
 	}
+	/* No panel: the text floats so the street and the people walking behind it stay visible. */
 	.stand {
 		display: grid;
 		gap: 2rem;
 		margin-inline: 6%;
 		padding: 2rem 1.25rem 1.75rem;
-		border-inline: 0.75rem solid var(--steel);
-		background: var(--night);
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+		text-shadow:
+			0 1px 16px rgba(4, 10, 20, 0.92),
+			0 1px 3px rgba(0, 0, 0, 0.92);
 	}
 	@media (width >= 64rem) {
 		.face {
