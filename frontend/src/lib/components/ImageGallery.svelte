@@ -30,11 +30,11 @@
 	}
 </script>
 
-<!-- A swipeable strip on phones, a grid from tablets up. -->
+<!-- A swipeable strip on phones, a grid from tablets up. `relative` keeps the sr-only labels inside it, or they widen the whole page. -->
 <ul
 	bind:this={strip}
 	onscroll={() => (slide = Math.round(strip.scrollLeft / strip.clientWidth))}
-	class="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:p-0 {images.length > 2 ? 'lg:grid-cols-3' : ''}"
+	class="relative -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:p-0 {images.length > 2 ? 'lg:grid-cols-3' : ''}"
 >
 	{#each images as image, i (image.id)}
 		<li class="w-full shrink-0 snap-center sm:w-auto">

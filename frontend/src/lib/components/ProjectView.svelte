@@ -53,8 +53,9 @@
 				{#each project.additional_departments as department (department.id)}<DepartmentBadge {department} />{/each}
 				{#if project.category}<a href="/discover?category={project.category.slug}" class="text-muted-foreground text-sm hover:underline">{project.category.name}</a>{/if}
 			</div>
-			<div class="mt-5 flex items-center gap-4 sm:gap-6">
-				{#if project.logo}<ProjectTile {project} {draft} class="size-20 sm:size-28" />{/if}
+			<div class="mt-5 flex items-start gap-4 sm:gap-6">
+				<!-- The margin lines the logo up with the top of the title's letters, not of its line. -->
+				{#if project.logo}<ProjectTile {project} {draft} class="mt-1.5 size-20 sm:size-28" />{/if}
 				<div class="min-w-0"><h1 class="text-3xl sm:text-4xl">{project.title}</h1><p class="text-muted-foreground mt-2 text-lg">{project.short_description}</p></div>
 			</div>
 			{#if project.team[0] && project.team.length > 1}
