@@ -7,6 +7,7 @@
 	import IdCard from '@lucide/svelte/icons/id-card';
 	import Landmark from '@lucide/svelte/icons/landmark';
 	import Palette from '@lucide/svelte/icons/palette';
+	import Sticker from '@lucide/svelte/icons/sticker';
 	import Wrench from '@lucide/svelte/icons/wrench';
 	import MessageSquare from '@lucide/svelte/icons/message-square';
 	import Newspaper from '@lucide/svelte/icons/newspaper';
@@ -28,7 +29,8 @@
 			? [
 					{ href: '/admin/blog', label: 'Blog', icon: Newspaper },
 					{ href: '/admin/users', label: 'Users', icon: UsersRound, count: data.overview.pending_users },
-					{ href: '/admin/cards', label: 'Card requests', icon: IdCard, count: data.overview.card_requests }
+					{ href: '/admin/cards', label: 'Card requests', icon: IdCard, count: data.overview.card_requests },
+					{ href: '/admin/stickers', label: 'Stickers', icon: Sticker }
 				]
 			: []),
 		...(data.me.owner
