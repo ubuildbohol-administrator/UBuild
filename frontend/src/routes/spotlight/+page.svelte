@@ -6,6 +6,7 @@
 	import PersonName from '#lib/components/PersonName.svelte';
 	import ProjectImage from '#lib/components/ProjectImage.svelte';
 	import ProjectTile from '#lib/components/ProjectTile.svelte';
+	import SpotlightScene from '#lib/components/SpotlightScene.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { date, plural } from '#lib/format.ts';
 
@@ -18,6 +19,7 @@
 
 <!-- Always night here, so the lamps have something to light. -->
 <section class="stage" aria-labelledby="spotlight">
+	<SpotlightScene />
 	<div class="wrap">
 		<div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
 			<h1 id="spotlight" class="text-xl sm:text-2xl">Spotlight of the week</h1>
@@ -86,6 +88,7 @@
 		--primary: #b9c8ff;
 		--border: #28334d;
 		color-scheme: dark;
+		position: relative;
 		display: flex;
 		align-items: center;
 		min-height: calc(100dvh - 5rem - var(--tabs));
@@ -93,6 +96,10 @@
 		background: var(--night);
 		color: var(--foreground);
 		overflow: clip;
+	}
+	.wrap {
+		position: relative;
+		z-index: 1;
 	}
 	.rig {
 		margin-top: 1.25rem;
