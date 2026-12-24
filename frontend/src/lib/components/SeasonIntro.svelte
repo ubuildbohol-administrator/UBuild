@@ -33,6 +33,7 @@
 
 	let show = $state(false);
 	let bokeh = $state<string[]>([]);
+	let fore = $state<string[]>([]);
 	let motif = $state<string[]>([]);
 	let snow = $state<string[]>([]);
 	let confetti = $state<string[]>([]);
@@ -52,6 +53,8 @@
 			const s = rand(30, 90);
 			return `left:${rand(-5, 95)}%;top:${rand(-5, 90)}%;width:${s}px;height:${s}px;--glow:${glow};--d:${rand(4, 8)}s;--dx:${rand(-30, 30)}px;--dy:${rand(-20, 20)}px`;
 		});
+		// Out-of-focus foreground orbs: a shallow depth-of-field in front of the scene.
+		fore = Array.from({ length: narrow ? 2 : 3 }, () => `left:${rand(-10, 88)}%;top:${rand(-10, 78)}%;width:${rand(90, 150)}px;height:${rand(90, 150)}px;--glow:${glow};--d:${rand(5, 9)}s;--dx:${rand(-40, 40)}px;--dy:${rand(-25, 25)}px`);
 		const conf = (n: number, cols: string[]) => Array.from({ length: narrow ? Math.round(n * 0.65) : n }, (_, i) => `left:${rand(0, 98)}%;--size:${rand(0.4, 0.8)}rem;--ca:${cols[i % cols.length]};--dur:${rand(2.4, 3.4)}s;--delay:-${rand(0, 3)}s;--sp:${rand(0.6, 1.2)}s`);
 		const list = (n: number, extra: (i: number) => string) => Array.from({ length: narrow ? Math.round(n * 0.7) : n }, (_, i) => extra(i));
 
@@ -103,7 +106,7 @@
 
 		{#if season === 'christmas'}
 			{#each snow as st, i (i)}<span class="piece fall" style={st}>{@html FLAKE}</span>{/each}
-			<div class="hero"><div class="bob">{@html SANTA}</div></div>
+			<div class="hero"><div class="depth"><div class="bob">{@html SANTA}</div></div></div>
 		{:else if season === 'halloween'}
 			<div class="moon">{@html MOON}</div>
 			{#each motif as st, i (i)}<span class="piece fly" style={st}><span class="bobwrap">{@html BAT}</span></span>{/each}
@@ -119,6 +122,8 @@
 		{/if}
 
 		{#each confetti as c, i (i)}<span class="conf" style={c}></span>{/each}
+
+		<div class="fore">{#each fore as f, i (i)}<span class="foreorb" style={f}></span>{/each}</div>
 	</div>
 {/if}
 
@@ -139,7 +144,9 @@
 	.veil {
 		position: absolute;
 		inset: 0;
-		background: radial-gradient(75% 65% at 50% 42%, color-mix(in srgb, var(--glow) 40%, transparent), rgb(0 0 0 / 0.32) 92%);
+		background:
+			radial-gradient(135% 115% at 50% 46%, transparent 60%, rgb(0 0 0 / 0.2) 100%),
+			radial-gradient(44% 40% at 50% 40%, color-mix(in srgb, var(--glow) 24%, transparent), transparent 72%);
 		opacity: 0;
 		animation: veil 3s ease both;
 	}
@@ -166,11 +173,30 @@
 		left: 0;
 		translate: 0 -50%;
 		width: min(46vw, 380px);
-		animation: ride 3.4s cubic-bezier(0.36, 0, 0.5, 1) both;
-		filter: drop-shadow(0 8px 6px rgb(0 0 0 / 0.28));
+		perspective: 1000px;
+		animation: ride 3.6s cubic-bezier(0.36, 0, 0.5, 1) both;
+		filter: drop-shadow(0 10px 7px rgb(0 0 0 / 0.3));
+	}
+	/* The 3D fly-by: Santa banks and comes toward the camera as he crosses, then recedes. */
+	.depth {
+		transform-style: preserve-3d;
+		animation: depth 3.6s ease-in-out both;
 	}
 	.bob {
 		animation: bob 1.1s ease-in-out infinite;
+	}
+	.fore {
+		position: absolute;
+		inset: 0;
+		z-index: 3;
+	}
+	.foreorb {
+		position: absolute;
+		border-radius: 50%;
+		background: radial-gradient(circle, color-mix(in srgb, var(--glow) 65%, #fff), transparent 70%);
+		filter: blur(14px);
+		opacity: 0.32;
+		animation: drift var(--d) ease-in-out infinite alternate;
 	}
 	.hero :global(svg),
 	.piece :global(svg) {
@@ -263,6 +289,17 @@
 		}
 		to {
 			transform: translateX(122vw);
+		}
+	}
+	@keyframes depth {
+		0% {
+			transform: translateZ(-160px) translateY(10px) rotateY(16deg);
+		}
+		50% {
+			transform: translateZ(80px) translateY(-18px) rotateY(0deg);
+		}
+		100% {
+			transform: translateZ(-180px) translateY(12px) rotateY(-16deg);
 		}
 	}
 	@keyframes bob {
