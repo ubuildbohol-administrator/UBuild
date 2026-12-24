@@ -7,6 +7,7 @@
 	import AskDialog from '#lib/components/AskDialog.svelte';
 	import InstallApp from '#lib/components/InstallApp.svelte';
 	import Logo from '#lib/components/Logo.svelte';
+	import SeasonIntro from '#lib/components/SeasonIntro.svelte';
 	import SiteHeader from '#lib/components/SiteHeader.svelte';
 	import SlowPage from '#lib/components/SlowPage.svelte';
 	import TabBar from '#lib/components/TabBar.svelte';
@@ -83,6 +84,7 @@
 {#if season !== 'none' && !still}{#key season}{#await falling() then Falling}{#if Falling}<Falling />{/if}{/await}{/key}{/if}
 <AskDialog />
 <Toasts />
+<SeasonIntro {season} />
 <svelte:head>
 	<!-- Opens the connection early, so the first click does not wait for it. -->
 	<link rel="preconnect" href={PUBLIC_API_URL} crossorigin="anonymous" />
