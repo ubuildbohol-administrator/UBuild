@@ -103,15 +103,15 @@
 	}
 	/* A clean, solid room so the title never fights the scene behind it. */
 	.room {
+		width: fit-content;
+		max-width: 100%;
 		padding: 0.8rem 1.15rem;
 		border-radius: 1rem;
-		background: linear-gradient(100deg, rgba(7, 10, 20, 0.93), rgba(7, 10, 20, 0.84) 92%);
+		background: var(--night);
 		border: 1px solid rgba(255, 255, 255, 0.08);
 		box-shadow:
 			inset 0 1px 0 rgba(255, 255, 255, 0.05),
 			0 10px 30px -18px #000;
-		backdrop-filter: blur(7px);
-		-webkit-backdrop-filter: blur(7px);
 	}
 	.rig {
 		margin-top: 1.25rem;
@@ -186,10 +186,8 @@
 		margin-inline: 6%;
 		padding: 2rem 1.25rem 1.75rem;
 		border-inline: 0.75rem solid var(--steel);
-		background: linear-gradient(rgba(7, 10, 20, 0.74), rgba(7, 10, 20, 0.93));
+		background: var(--night);
 		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-		backdrop-filter: blur(7px);
-		-webkit-backdrop-filter: blur(7px);
 	}
 	@media (width >= 64rem) {
 		.face {

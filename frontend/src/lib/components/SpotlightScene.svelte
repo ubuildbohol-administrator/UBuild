@@ -1,7 +1,7 @@
 <script lang="ts">
 	/**
 	 * The cinematic night city behind the Spotlight billboard: a graded sky, a corner moon, five searchlights sweeping the sky
-	 * in a continuous crossing loop (each with a bright core and a glowing lamp head), dust motes drifting through the beams,
+	 * in a continuous crossing loop (each with a bright core), dust motes drifting through the beams,
 	 * twinkling stars, drifting horizon fog, two parallax skylines with lit and neon windows, a convergence flare with an
 	 * anamorphic streak, a road receding to the horizon with scrolling lane lines, car-light trails and wet reflections,
 	 * drifting project cards, pedestrians, bokeh, a film-grain and colour grade, and a vignette.
@@ -88,7 +88,7 @@
 </script>
 
 {#if ready}
-	<div class="scene {weak ? 'lite' : ''}" aria-hidden="true">
+	<div class="scene" aria-hidden="true">
 		<div class="sky"></div>
 		<div class="stars">{#each stars as s, i (i)}<i class={s.split('|')[0]} style={s.split('|')[1]}></i>{/each}</div>
 		<div class="moon"></div>
@@ -132,14 +132,15 @@
 		position: absolute;
 		inset: 0;
 		background:
+			linear-gradient(#1b2542, #0b111f) bottom / 100% 36% no-repeat,
 			radial-gradient(130% 80% at 50% 82%, rgba(255, 176, 88, 0.2), transparent 52%),
 			radial-gradient(90% 70% at 50% 74%, rgba(84, 120, 224, 0.22), transparent 60%),
 			linear-gradient(#04050d 0%, #0a1024 40%, #0e1a3a 68%, #15264c 100%);
 	}
 	.moon {
 		position: absolute;
-		top: 3%;
-		right: 6%;
+		top: 14%;
+		right: 1.5%;
 		width: 60px;
 		height: 60px;
 		border-radius: 50%;
@@ -147,6 +148,12 @@
 		box-shadow:
 			0 0 50px 12px rgba(253, 247, 230, 0.2),
 			inset -7px -7px 16px rgba(150, 140, 110, 0.4);
+	}
+	/* Only where the margin beside the billboard is wide enough to show all of it. */
+	@media (width < 84rem) {
+		.moon {
+			display: none;
+		}
 	}
 	.stars i {
 		position: absolute;
@@ -212,41 +219,28 @@
 		position: absolute;
 		bottom: 34%;
 		left: var(--x);
-		width: 44vw;
-		max-width: 720px;
+		width: 36vh;
 		height: 118vh;
-		margin-left: calc(min(44vw, 720px) / -2);
+		margin-left: -18vh;
 		transform-origin: 50% 100%;
-		clip-path: polygon(48.5% 100%, 51.5% 100%, 68% 0, 32% 0);
-		filter: blur(7px);
+		/* A cone that fades out sideways, so its edges are soft without a blur to pay for on every frame. */
+		background: conic-gradient(from -7deg at 50% 100%, transparent, rgb(var(--light) / 0.16) 4deg, rgb(var(--light) / 0.5) 7deg, rgb(var(--light) / 0.16) 10deg, transparent 14deg);
+		-webkit-mask: linear-gradient(to top, #000 35%, transparent 96%);
+		mask: linear-gradient(to top, #000 35%, transparent 96%);
 		will-change: transform;
 	}
 	.beam.cool {
-		background: linear-gradient(to top, rgba(158, 192, 255, 0.6), rgba(158, 192, 255, 0.13) 50%, transparent 78%);
+		--light: 158 192 255;
 	}
 	.beam.warm {
-		background: linear-gradient(to top, rgba(255, 226, 166, 0.62), rgba(255, 226, 166, 0.14) 50%, transparent 78%);
+		--light: 255 226 166;
 	}
 	/* The bright core of the beam. */
 	.beam::after {
 		content: '';
 		position: absolute;
 		inset: 0;
-		clip-path: polygon(49.4% 100%, 50.6% 100%, 59% 0, 41% 0);
-		background: linear-gradient(to top, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.2) 42%, transparent 68%);
-	}
-	/* The glowing lamp head the beam springs from. */
-	.beam::before {
-		content: '';
-		position: absolute;
-		left: 50%;
-		bottom: -16px;
-		width: 46px;
-		height: 46px;
-		margin-left: -23px;
-		border-radius: 50%;
-		background: radial-gradient(circle, #fff, rgba(255, 245, 210, 0.6) 36%, transparent 70%);
-		filter: blur(3px);
+		background: conic-gradient(from -2deg at 50% 100%, transparent, rgb(255 255 255 / 0.45) 2deg, transparent 4deg);
 	}
 	.b1 {
 		--x: 33%;
@@ -345,11 +339,23 @@
 	.lane {
 		position: absolute;
 		inset: 0;
-		background: repeating-linear-gradient(0deg, #e7cf8f 0 7%, transparent 7% 22%);
-		clip-path: polygon(48% 0, 52% 0, 63% 100%, 37% 100%);
+		clip-path: polygon(49.7% 0, 50.3% 0, 51.6% 100%, 48.4% 100%);
 		-webkit-mask: linear-gradient(transparent 1%, #000 42%);
 		mask: linear-gradient(transparent 1%, #000 42%);
+	}
+	/* One dash taller than the road, so sliding down by exactly one dash loops without a jump. */
+	.lane::before {
+		content: '';
+		position: absolute;
+		inset: -25% 0 0;
+		background: repeating-linear-gradient(0deg, #e7cf8f 0 6%, transparent 6% 20%);
 		animation: road 1.05s linear infinite;
+	}
+	/* A size container, so the cars can drive the road's full height on any screen. */
+	.cars {
+		position: absolute;
+		inset: 0;
+		container-type: size;
 	}
 	.car {
 		position: absolute;
@@ -454,10 +460,6 @@
 		inset: 0;
 		background: radial-gradient(135% 115% at 50% 38%, transparent 52%, rgba(0, 0, 0, 0.66));
 	}
-	/* Lighter load on weak devices: no bokeh, no motes, un-blurred beams, no grain. */
-	.lite .beam {
-		filter: none;
-	}
 	@keyframes sw1 {
 		from {
 			transform: rotate(-46deg);
@@ -546,7 +548,7 @@
 	}
 	@keyframes road {
 		to {
-			background-position-y: 29%;
+			transform: translateY(20%);
 		}
 	}
 	@keyframes tw {
@@ -567,7 +569,7 @@
 			opacity: 1;
 		}
 		100% {
-			transform: translate(42vw, 150px) scale(1.6);
+			transform: translate(42vw, 100cqh) scale(1.6);
 			opacity: 0;
 		}
 	}
@@ -580,7 +582,7 @@
 			opacity: 1;
 		}
 		100% {
-			transform: translate(-42vw, 150px) scale(1.6);
+			transform: translate(-42vw, 100cqh) scale(1.6);
 			opacity: 0;
 		}
 	}
