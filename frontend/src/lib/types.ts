@@ -1,6 +1,8 @@
 import type { components } from './schema.d.ts';
 
 type S = components['schemas'];
+/** One language of a project's source code and its share, as GitHub counts it. */
+export type Language = { name: string; percent: number; color: string };
 export type AdminIdentity = S['AdminIdentity'];
 export type AdminOverview = S['AdminOverview'];
 export type AdminProject = S['AdminProject'];

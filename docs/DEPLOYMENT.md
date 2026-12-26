@@ -48,6 +48,9 @@ be up to 30 seconds behind another. Requests get up to 30 seconds to finish on s
 **Container:** build `frontend/Dockerfile` and also set `ORIGIN=https://<website>`. Behind a proxy set
 [`ADDRESS_HEADER`](https://svelte.dev/docs/kit/adapter-node), or every visitor shares one rate limit.
 
+`GITHUB_TOKEN` is optional: project pages show the languages of a public GitHub repository, and without a token GitHub allows 60 lookups an hour
+per address, which Vercel shares between sites. Use a token with **no permissions**, or the languages of private repositories could show.
+
 `PROXY_SECRET` must equal the API's. The Supabase **secret** key never goes here.
 
 ## 4. First administrator

@@ -2,7 +2,7 @@
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import type { Snippet } from 'svelte';
 	import { date, DEV_STATUS } from '#lib/format.ts';
-	import type { ProjectDetail } from '#lib/types.ts';
+	import type { Language, ProjectDetail } from '#lib/types.ts';
 	import { pictures } from '#lib/pictures.ts';
 	import Avatar from './Avatar.svelte';
 	import Collab from './Collab.svelte';
@@ -10,6 +10,7 @@
 	import DepartmentBadge from './DepartmentBadge.svelte';
 	import ExpandableDescription from './ExpandableDescription.svelte';
 	import ImageGallery from './ImageGallery.svelte';
+	import LanguageBar from './LanguageBar.svelte';
 	import PersonName from './PersonName.svelte';
 	import ProjectTile from './ProjectTile.svelte';
 	import YouTubeEmbed from './YouTubeEmbed.svelte';
@@ -19,8 +20,8 @@
 		ProjectDetail,
 		'title' | 'logo' | 'short_description' | 'department' | 'additional_departments' | 'description_html' | 'dev_status' | 'project_type' | 'links' | 'tags' | 'images' | 'team' | 'started_on' | 'completed_on' | 'academic_year'
 	> & { category: { name: string; slug: string } | null; published_at?: string; updated_at?: string };
-	type Props = { project: Shown; draft?: boolean; vote?: Snippet; actions?: Snippet; children?: Snippet };
-	let { project, draft = false, vote, actions, children }: Props = $props();
+	type Props = { project: Shown; draft?: boolean; languages?: Language[]; vote?: Snippet; actions?: Snippet; children?: Snippet };
+	let { project, draft = false, languages = [], vote, actions, children }: Props = $props();
 
 	const links = $derived(
 		([
@@ -99,6 +100,7 @@
 				<ul class="space-y-1.5">{#each links as [label, url] (label)}<li><a class="link inline-flex items-center gap-1.5" href={url} target="_blank" rel="noopener nofollow ugc">{label}<ExternalLink class="size-3.5" aria-hidden="true" /><span class="sr-only">(opens in a new tab)</span></a></li>{/each}</ul>
 			</section>
 		{/if}
+		{#if languages.length}<LanguageBar {languages} />{/if}
 		{#if project.tags.length}
 			<section aria-label="Tags" class="panel p-5">
 				<h2 class="mb-2 text-base">Tags</h2>

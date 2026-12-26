@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { device } from './device.ts';
 import { week } from './format.ts';
 import { imageProblem } from './images.ts';
 import { waitFrom } from './server/code.ts';
 import { safeNext } from './server/guard.ts';
+import { languages, repository, shares } from './server/languages.ts';
 import { forgive, tooMany } from './server/throttle.ts';
 import { caretAfter, formatStudentId, isStudentId } from './student-id.ts';
 import { youtubeId } from './youtube.ts';
@@ -24,6 +25,32 @@ describe('student ID', () => {
 	it('keeps the cursor behind the digit just typed', () => {
 		expect(caretAfter('22-1', 3)).toBe(4);
 		expect(caretAfter('22-2124-474', 1)).toBe(1);
+	});
+});
+
+describe('project languages', () => {
+	it.each(['https://github.com/ana/tide-gauge', 'http://www.github.com/ana/tide-gauge.git', 'https://github.com/ana/tide-gauge/tree/main/src?x=1#y'])('reads %s', (url) =>
+		expect(repository(url)).toBe('ana/tide-gauge')
+	);
+	it.each([null, '', 'https://github.com/ana', 'https://gitlab.com/ana/x', 'https://github.com.evil.test/ana/x', 'https://github.com/ana/%2e%2e%2fx', 'https://github.com/ana/../..'])('refuses %j', (url) =>
+		expect(repository(url)).toBeNull()
+	);
+	it('turns bytes into shares, largest first', () => {
+		const found = shares({ CSS: 250, HTML: 700, COBOL: 50 });
+		expect(found.map((l) => [l.name, l.percent])).toEqual([['HTML', 70], ['CSS', 25], ['COBOL', 5]]);
+		expect(found[0]!.color).toBe('#e34c26');
+		expect(shares({})).toEqual([]);
+	});
+	it('remembers an answer, and does not mistake a refusal for an empty repository', async () => {
+		const fetchMock = vi.fn().mockResolvedValueOnce(new Response(null, { status: 403 })).mockResolvedValueOnce(Response.json({ Rust: 1 }));
+		vi.stubGlobal('fetch', fetchMock);
+		const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+		expect(await languages('ana/x')).toBeNull();
+		expect((await languages('ana/x'))?.[0]?.name).toBe('Rust');
+		await languages('ana/x');
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+		log.mockRestore();
+		vi.unstubAllGlobals();
 	});
 });
 

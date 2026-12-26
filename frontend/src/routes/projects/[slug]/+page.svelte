@@ -13,6 +13,7 @@
 	import VoteButton from '#lib/components/VoteButton.svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { request } from '#lib/client.ts';
+	import type { Language } from '#lib/types.ts';
 
 	let { data } = $props();
 	const project = $derived(data.project);
@@ -47,6 +48,18 @@
 	const id = $derived(project.id);
 	$effect(() => {
 		request('POST', `/projects/${id}/views`).catch(() => {});
+	});
+	// Read after the page is up, so a slow GitHub never holds it back. Without an answer the page simply has no language bar.
+	const languagesOf = $derived(project.links.github_url && `/projects/${project.slug}/languages`);
+	let languages = $state.raw<Language[]>([]);
+	$effect(() => {
+		languages = [];
+		if (!languagesOf) return;
+		const gone = new AbortController();
+		fetch(languagesOf, { signal: gone.signal })
+			.then(async (response) => response.ok && (languages = await response.json()))
+			.catch(() => {});
+		return () => gone.abort();
 	});
 	const image = $derived(project.images.find((i) => i.is_cover) ?? project.images[0]);
 </script>
@@ -87,7 +100,7 @@
 	{:else}<SkeletonLoader {label} />{/if}
 {/snippet}
 
-<ProjectView {project} {vote} {actions}>
+<ProjectView {project} {languages} {vote} {actions}>
 	<section id="reviews" class="panel p-5 sm:p-7" aria-labelledby="reviews-title">
 		<h2 id="reviews-title" class="mb-4">Ratings and reviews</h2>
 		{#if rest}<ReviewSection {project} initial={rest.reviews} mine={rest.mine} signedIn={!!me} blocked={outsider('rate')} signInHref={signIn} />
