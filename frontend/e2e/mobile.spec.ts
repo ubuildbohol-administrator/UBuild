@@ -68,7 +68,7 @@ test('works like an app: tabs, no pinch zoom, installable, and a page for no con
 
 	const manifest = await (await page.request.get('/manifest.webmanifest')).json();
 	expect(manifest.display).toBe('standalone');
-	for (const { src } of manifest.icons) expect((await page.request.get(src)).headers()['content-type'], src).toBe('image/png');
+	for (const { src, type } of manifest.icons) expect((await page.request.get(src)).headers()['content-type'], src).toBe(type);
 
 	await page.evaluate(() => navigator.serviceWorker.ready);
 	await context.setOffline(true);

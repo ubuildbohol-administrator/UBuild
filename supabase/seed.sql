@@ -37,6 +37,7 @@ declare admin uuid; modr uuid; ana uuid; ben uuid; cara uuid; dan uuid; p1 uuid;
 begin
   admin := pg_temp.person('admin@ubuild.test', 'Demo', 'Administrator', 'CPE', '19-0001-001', 'alumni');
   perform app.bootstrap_admin('admin@ubuild.test');
+  update public.profiles set is_ceo = true where id = admin; -- the main administrator, who appoints the others below
   modr := pg_temp.person('moderator@ubuild.test', 'Demo', 'Moderator', 'CS', '20-0002-002', 'alumni');
   ana := pg_temp.person('ana@ubuild.test', 'Ana', 'Sample', 'CPE', '22-1001-001');
   ben := pg_temp.person('ben@ubuild.test', 'Ben', 'Sample', 'ME', '22-1002-002');

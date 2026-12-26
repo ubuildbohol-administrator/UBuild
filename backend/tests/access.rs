@@ -164,6 +164,7 @@ async fn every_admin_endpoint_refuses_members() {
                 Some(r) if r.ends_with("/ReportDecision") => json!({ "status": "resolved" }),
                 Some(r) if r.ends_with("/CardDecision") => json!({ "state": "ready" }),
                 Some(r) if r.ends_with("/ThemeInput") => json!({ "theme": "christmas" }),
+                Some(r) if r.ends_with("/MaintenanceInput") => json!({ "on": true }),
                 Some(r) if r.ends_with("/TaxonomyInput") => json!({ "name": "x", "is_active": true }),
                 Some(r) if r.ends_with("/SenatorInput") => json!({ "seated": true }),
                 Some(r) if r.ends_with("/NewPost") => json!({ "title": "A title" }),

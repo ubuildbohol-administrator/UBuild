@@ -135,6 +135,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/maintenance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Closes the site to visitors, or opens it again. Staff keep their access either way. */
+        put: operations["set_maintenance"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/overview": {
         parameters: {
             query?: never;
@@ -307,23 +324,6 @@ export interface paths {
         };
         get?: never;
         put: operations["set_theme"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/maintenance": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** @description Closes the site to visitors, or opens it again. Staff keep their access either way. */
-        put: operations["set_maintenance"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1858,8 +1858,9 @@ export interface components {
             };
         };
         Data_Site: {
-            /** @description `theme` is none, christmas, new_year, valentines, graduation, fiesta or halloween. */
+            /** @description `theme` is none, christmas, new_year, valentines, graduation, fiesta or halloween. `maintenance` closes the site to visitors. */
             data: {
+                maintenance: boolean;
                 theme: string;
             };
         };
@@ -2193,6 +2194,9 @@ export interface components {
             other_url?: string | null;
             website_url?: string | null;
             youtube_id?: string | null;
+        };
+        MaintenanceInput: {
+            on: boolean;
         };
         MarkRead: {
             /**
@@ -2831,8 +2835,8 @@ export interface components {
         };
         /** @description `theme` is none, christmas, new_year, valentines, graduation, fiesta or halloween. `maintenance` closes the site to visitors. */
         Site: {
-            theme: string;
             maintenance: boolean;
+            theme: string;
         };
         /** @description The one project on the billboard this week. */
         Spotlight: {
@@ -2898,9 +2902,6 @@ export interface components {
         };
         ThemeInput: {
             theme: string;
-        };
-        MaintenanceInput: {
-            on: boolean;
         };
         TwoStepInput: {
             on: boolean;
@@ -3166,6 +3167,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Data_i32"];
+                };
+            };
+        };
+    };
+    set_maintenance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintenanceInput"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -3663,35 +3693,6 @@ export interface operations {
                 };
             };
             422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    set_maintenance: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MaintenanceInput"];
-            };
-        };
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            403: {
                 headers: {
                     [name: string]: unknown;
                 };

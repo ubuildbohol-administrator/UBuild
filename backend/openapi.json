@@ -437,6 +437,42 @@
         ]
       }
     },
+    "/v1/admin/maintenance": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Closes the site to visitors, or opens it again. Staff keep their access either way.",
+        "operationId": "set_maintenance",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaintenanceInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/admin/overview": {
       "get": {
         "tags": [
@@ -1237,42 +1273,6 @@
             }
           },
           "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/v1/admin/maintenance": {
-      "put": {
-        "tags": [
-          "admin"
-        ],
-        "description": "Closes the site to visitors, or opens it again. Staff keep their access either way.",
-        "operationId": "set_maintenance",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MaintenanceInput"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {},
-          "403": {
             "content": {
               "application/json": {
                 "schema": {
@@ -6766,11 +6766,15 @@
         "properties": {
           "data": {
             "type": "object",
-            "description": "`theme` is none, christmas, new_year, valentines, graduation, fiesta or halloween.",
+            "description": "`theme` is none, christmas, new_year, valentines, graduation, fiesta or halloween. `maintenance` closes the site to visitors.",
             "required": [
-              "theme"
+              "theme",
+              "maintenance"
             ],
             "properties": {
+              "maintenance": {
+                "type": "boolean"
+              },
               "theme": {
                 "type": "string"
               }
@@ -8040,6 +8044,18 @@
             ]
           }
         }
+      },
+      "MaintenanceInput": {
+        "type": "object",
+        "required": [
+          "on"
+        ],
+        "properties": {
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
       },
       "MarkRead": {
         "type": "object",
@@ -10465,11 +10481,11 @@
           "maintenance"
         ],
         "properties": {
-          "theme": {
-            "type": "string"
-          },
           "maintenance": {
             "type": "boolean"
+          },
+          "theme": {
+            "type": "string"
           }
         }
       },
@@ -10691,18 +10707,6 @@
         "properties": {
           "theme": {
             "type": "string"
-          }
-        },
-        "additionalProperties": false
-      },
-      "MaintenanceInput": {
-        "type": "object",
-        "required": [
-          "on"
-        ],
-        "properties": {
-          "on": {
-            "type": "boolean"
           }
         },
         "additionalProperties": false

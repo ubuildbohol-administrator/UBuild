@@ -164,13 +164,17 @@ test('an edit waits for review while the old version stays online; making it pri
 	const visitor = await (await browser.newContext()).newPage();
 	await visitor.goto(address!);
 	await expect(visitor.getByText('Watches grain moisture').first()).toBeVisible();
-	await dan.getByRole('button', { name: 'Make private' }).click();
-	await dan.getByRole('dialog').getByRole('button', { name: 'Make private' }).click();
-	await expect(dan.getByRole('heading', { name: 'Visibility: Private' })).toBeVisible();
+	const hide = async () => {
+		await dan.getByRole('button', { name: 'Make private' }).click();
+		await dan.getByRole('dialog').getByRole('button', { name: 'Make private' }).click();
+		await expect(dan.getByRole('heading', { name: 'Visibility: Private' })).toBeVisible();
+	};
+	await hide();
 	expect((await visitor.goto(address!))?.status()).toBe(404);
 	await dan.getByRole('button', { name: 'Make public' }).click();
 	await expect(dan.getByRole('heading', { name: 'Visibility: Public' })).toBeVisible();
 	expect((await visitor.goto(address!))?.status()).toBe(200);
+	await hide(); // so it does not turn up in the tests below
 });
 
 test('the collaboration mark opens everyone on the project', async ({ page }) => {
@@ -221,7 +225,7 @@ test('the main administrator appoints a senator, who votes for the Spotlight', a
 	await ben.getByRole('main').getByRole('link', { name: /You are now a UBuild senator/ }).first().click();
 	await expect(ben).toHaveURL('/dashboard/senate');
 	await ben.getByLabel('Search projects').fill('tide gauge');
-	await expect(ben.getByText('Your project', { exact: true })).toBeVisible(); // nobody votes for their own
+	await expect(ben.getByRole('listitem').filter({ hasText: 'Tide Gauge' }).getByText('Your project', { exact: true })).toBeVisible(); // nobody votes for their own
 	for (const title of ['Bamboo Covered Court', 'Jeepney Route Finder']) {
 		await ben.getByLabel('Search projects').fill(title);
 		await ben.getByRole('button', { name: `Vote for ${title}` }).click();
