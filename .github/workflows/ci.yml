@@ -34,6 +34,7 @@ jobs:
           DATABASE_URL: postgres://ubuild_api:ubuild_api_dev@127.0.0.1:54322/postgres
           TEST_OWNER_URL: postgres://postgres:postgres@127.0.0.1:54322/postgres
           SUPABASE_URL: http://127.0.0.1:54321
+          SUPABASE_JWT_ISSUER: http://127.0.0.1:54321/auth/v1
       - name: The API contract is up to date
         run: cargo run -q --locked -- openapi | diff - openapi.json
         working-directory: backend
