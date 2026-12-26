@@ -62,7 +62,7 @@
 	];
 	const LINKS = [
 		['website_url', 'Website or live demo'],
-		['github_url', 'Source code'],
+		['github_url', 'GitHub repo'],
 		['docs_url', 'Documentation'],
 		['download_url', 'Download'],
 		['other_url', 'Another link']

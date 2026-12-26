@@ -38,11 +38,11 @@ test('Dan writes a draft with links, video, tags and pictures', async ({ browser
 	await page.getByLabel('YouTube video').fill('https://vimeo.com/123');
 	await expect(page.getByText('This is not a YouTube video link.')).toBeVisible();
 	await page.getByLabel('YouTube video').fill('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
-	await page.getByLabel('Source code').fill('javascript:alert(1)');
+	await page.getByLabel('GitHub repo').fill('javascript:alert(1)');
 	await page.getByLabel(/^Tags/).fill('ESP32,rice drying,');
 	await page.getByRole('button', { name: 'Save and continue' }).click();
 	await expect(page.getByText('Links must start with http:// or https://.')).toBeVisible();
-	await page.getByLabel('Source code').fill('https://github.com/example/dryer');
+	await page.getByLabel('GitHub repo').fill('https://github.com/example/dryer');
 	await page.getByRole('button', { name: 'Save and continue' }).click();
 
 	await expect(page.getByRole('heading', { name: 'Pictures' })).toBeVisible();
