@@ -322,6 +322,39 @@ async fn reports_reach_moderators_and_close_once() {
 }
 
 #[tokio::test]
+async fn a_reported_project_stays_private_until_a_moderator_decides() {
+    let app = app().await;
+    let owner = app.verified("CS").await;
+    let (id, _) = app.published(owner).await;
+    let (reporter, moderator) = (app.verified("CS").await, app.staff("moderator").await);
+    let archive = format!("/v1/projects/{id}/archive");
+    let report = async || {
+        app.post("/v1/reports", reporter, json!({ "target_type": "project", "target_id": id, "reason": "spam" })).await.done();
+        let open: Uuid = sqlx::query_scalar("select id from reports where target_id = $1 and status = 'open'")
+            .bind(id)
+            .fetch_one(&app.admin)
+            .await
+            .unwrap();
+        format!("/v1/admin/reports/{open}")
+    };
+
+    // Dismissed: the owner is free again.
+    let first = report().await;
+    app.put(&archive, owner, json!({ "archived": true })).await.done();
+    app.put(&archive, owner, json!({ "archived": false })).await.expect(409, "report_open");
+    app.post(&first, moderator, json!({ "status": "dismissed" })).await.done();
+    app.put(&archive, owner, json!({ "archived": false })).await.done();
+
+    // Taken down after the owner had already hidden it: only the team can undo that.
+    let second = report().await;
+    app.put(&archive, owner, json!({ "archived": true })).await.done();
+    app.put(&archive, moderator, json!({ "archived": true })).await.done();
+    app.post(&second, moderator, json!({ "status": "resolved" })).await.done();
+    app.put(&archive, owner, json!({ "archived": false })).await.expect(403, "archived_by_moderator");
+    app.put(&archive, moderator, json!({ "archived": false })).await.done();
+}
+
+#[tokio::test]
 async fn views_are_counted_once_per_visitor_per_day() {
     let app = app().await;
     let owner = app.verified("CS").await;

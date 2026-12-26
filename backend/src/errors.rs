@@ -55,6 +55,7 @@ fn message_for(code: &str) -> &'static str {
         "project_not_found" => "That project does not exist or is not available.",
         "project_archived" => "This project is private. Make it public first.",
         "archived_by_moderator" => "A moderator made this project private. Contact the UBuild team to make it public.",
+        "report_open" => "Someone reported this project. You can make it public again once a moderator has looked at the report.",
         "under_review" => "This version is being reviewed. Withdraw it to make changes.",
         "not_under_review" => "This project is not waiting for review.",
         "nothing_to_submit" => "There is no draft to submit.",
