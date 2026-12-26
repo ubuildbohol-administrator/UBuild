@@ -28,7 +28,7 @@
 					{#if report.details}<p class="text-sm"><strong>Details:</strong> {report.details}</p>{/if}
 					{#if report.status === 'open'}
 						<div class="flex flex-wrap gap-2">
-							<ConfirmForm action="?/remove" trigger={report.target_type === 'project' ? 'Archive project' : 'Remove content'} title="Take this down?" text={report.target_type === 'project' ? 'The project is archived and only the UBuild team can restore it.' : 'It disappears from the project, and the report is closed.'} confirm="Take down" success="Taken down." danger>
+							<ConfirmForm action="?/remove" trigger={report.target_type === 'project' ? 'Make project private' : 'Remove content'} title="Take this down?" text={report.target_type === 'project' ? 'The project becomes private and only the UBuild team can make it public again.' : 'It disappears from the project, and the report is closed.'} confirm="Take down" success="Taken down." danger>
 								<input type="hidden" name="id" value={report.id} /><input type="hidden" name="kind" value={report.target_type} /><input type="hidden" name="target" value={report.target_id} />
 								<Field id="note" label="Note for the team" optional>{#snippet children(c)}<input {...c} name="note" maxlength="500" class="field-input" />{/snippet}</Field>
 							</ConfirmForm>

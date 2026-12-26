@@ -13,7 +13,7 @@
 		['changes', 'Changes requested', (p) => p.state === 'rejected' || p.working_state === 'rejected'],
 		['published', 'Published', (p) => p.state === 'published'],
 		['collaborations', 'Collaborations', (p) => !p.is_owner],
-		['archived', 'Archived', (p) => p.state === 'archived']
+		['archived', 'Private', (p) => p.state === 'archived']
 	];
 	const view = $derived(VIEWS.find(([key]) => key === (page.url.searchParams.get('show') ?? '')) ?? VIEWS[0]!);
 	const shown = $derived(data.projects.filter(view[2]));

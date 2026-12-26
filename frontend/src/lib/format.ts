@@ -11,7 +11,7 @@ export const PROJECT_STATE: Record<string, string> = {
 	pending_review: 'Pending Review',
 	published: 'Published',
 	rejected: 'Rejected',
-	archived: 'Archived'
+	archived: 'Private'
 };
 export const AFFILIATION: Record<string, string> = { student: 'Student', alumni: 'Alumni' };
 export const VERIFICATION: Record<string, string> = { pending: 'Pending', verified: 'Verified', rejected: 'Rejected' };

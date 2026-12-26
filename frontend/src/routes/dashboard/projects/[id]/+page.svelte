@@ -36,11 +36,7 @@
 			<Button variant="outline" size="sm" href="/dashboard/projects/{editor.id}/preview">Preview</Button>
 			{#if editor.state === 'published'}<Button variant="outline" size="sm" href="/projects/{editor.slug}">View public page</Button>{/if}
 			{#if editor.is_owner}
-				{#if editor.state === 'archived'}
-					<form method="POST" action="?/restore" use:enhance={submit({ success: 'Project restored.' })}><Button type="submit" variant="outline" size="sm">Restore</Button></form>
-				{:else if editor.published}
-					<ConfirmForm action="?/archive" trigger="Archive" title="Archive this project?" text="It disappears from UBuild for everyone except your team. Votes and reviews are kept, and you can restore it later." confirm="Archive" success="Project archived." />
-				{:else}
+				{#if !editor.published}
 					<ConfirmForm action="?/delete" trigger="Delete draft" title="Delete this draft?" text="The draft and its images are deleted for good. This cannot be undone." confirm="Delete draft" success="Draft deleted." danger />
 				{/if}
 			{:else if mine}
@@ -48,6 +44,23 @@
 			{/if}
 		</div>
 	</header>
+
+	<!-- "archived" is the stored name of a published project that was made private. -->
+	<section aria-labelledby="visibility" class="panel flex flex-wrap items-center justify-between gap-3 p-4">
+		<div class="min-w-0">
+			<h2 id="visibility" class="text-base">Visibility: {editor.state === 'published' ? 'Public' : 'Private'}</h2>
+			<p class="text-muted-foreground text-sm">
+				{#if editor.state === 'published'}Everyone can find and open this project.
+				{:else if editor.state === 'archived'}Only your team and moderators can see it. Votes and reviews are kept. Make it public to edit it.
+				{:else}Only your team and moderators can see it until it is published. After that, the owner can switch between public and private.{/if}
+			</p>
+		</div>
+		{#if editor.is_owner && editor.state === 'published'}
+			<ConfirmForm action="?/archive" trigger="Make private" title="Make this project private?" text="Only your team and moderators will see it. Votes and reviews are kept, and you can make it public again. An update waiting for review goes back to a draft, and a running Spotlight feature ends." confirm="Make private" success="Your project is private." />
+		{:else if editor.is_owner && editor.state === 'archived'}
+			<form method="POST" action="?/restore" use:enhance={submit({ success: 'Your project is public.' })}><Button type="submit" size="sm">Make public</Button></form>
+		{/if}
+	</section>
 
 	{#if stats.length}
 		<section aria-label="Statistics">

@@ -24,7 +24,8 @@ Browser ──cookie──▶ SvelteKit server ──Bearer token──▶ Rust 
 A project points to its published version. Editing a published project creates a new draft version, and the public keeps seeing the old one
 until a moderator approves the new one. Team changes do not need review.
 
-States: draft → pending review → published or rejected (with a reason, then resubmitted) → archived.
+States: draft → pending review → published or rejected (with a reason, then resubmitted) → archived, which the website calls private:
+the owner or a moderator switches a published project between the two.
 
 ## Spotlight, blog and people
 

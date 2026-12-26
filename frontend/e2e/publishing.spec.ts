@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { as, open, RUN } from './helpers.ts';
 
-// One story told in order: draft, team, review, changes, approval, archive.
+// One story told in order: draft, team, review, changes, approval, private.
 test.describe.configure({ mode: 'serial' });
 const TITLE = `Rice Dryer Monitor ${RUN}`;
 let draft = '';
@@ -153,7 +153,7 @@ test('the published page shows everything, and the gallery works from the keyboa
 	await expect(lightbox).toBeHidden();
 });
 
-test('an edit waits for review while the old version stays online; archiving hides it', async ({ browser }) => {
+test('an edit waits for review while the old version stays online; making it private hides it', async ({ browser }) => {
 	const dan = await (await browser.newContext({ storageState: as('dan') })).newPage();
 	await open(dan, draft);
 	await dan.getByRole('button', { name: 'Edit project' }).click();
@@ -164,10 +164,13 @@ test('an edit waits for review while the old version stays online; archiving hid
 	const visitor = await (await browser.newContext()).newPage();
 	await visitor.goto(address!);
 	await expect(visitor.getByText('Watches grain moisture').first()).toBeVisible();
-	await dan.getByRole('button', { name: 'Archive' }).click();
-	await dan.getByRole('dialog').getByRole('button', { name: 'Archive' }).click();
-	await expect(dan.getByRole('button', { name: 'Restore' })).toBeVisible();
+	await dan.getByRole('button', { name: 'Make private' }).click();
+	await dan.getByRole('dialog').getByRole('button', { name: 'Make private' }).click();
+	await expect(dan.getByRole('heading', { name: 'Visibility: Private' })).toBeVisible();
 	expect((await visitor.goto(address!))?.status()).toBe(404);
+	await dan.getByRole('button', { name: 'Make public' }).click();
+	await expect(dan.getByRole('heading', { name: 'Visibility: Public' })).toBeVisible();
+	expect((await visitor.goto(address!))?.status()).toBe(200);
 });
 
 test('the collaboration mark opens everyone on the project', async ({ page }) => {

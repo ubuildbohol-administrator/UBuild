@@ -14,7 +14,7 @@
 <svelte:head><title>Projects | UBuild administration</title></svelte:head>
 <div class="space-y-4">
 	<h1>Projects</h1>
-	<ListFilter options={[['', 'All'], ['published', 'Published'], ['archived', 'Archived']]} search="Search by title" />
+	<ListFilter options={[['', 'All'], ['published', 'Published'], ['archived', 'Private']]} search="Search by title" />
 	{#if data.projects.length}
 		<div class="table-wrap" tabindex="0" role="region" aria-label="Projects">
 			<table class="data-table">
@@ -28,9 +28,9 @@
 							<td class="num">{count(project.votes)}</td>
 							<td>
 								<div class="flex gap-1">
-									<form method="POST" action="?/archive" use:enhance={submit({ success: project.state === 'archived' ? 'Project restored.' : 'Project archived.' })}>
+									<form method="POST" action="?/archive" use:enhance={submit({ success: project.state === 'archived' ? 'Project is public.' : 'Project is private.' })}>
 										<input type="hidden" name="project" value={project.id} /><input type="hidden" name="archived" value={project.state === 'archived' ? '' : 'yes'} />
-										<Button type="submit" variant="ghost" size="sm">{project.state === 'archived' ? 'Restore' : 'Archive'}</Button>
+										<Button type="submit" variant="ghost" size="sm">{project.state === 'archived' ? 'Make public' : 'Make private'}</Button>
 									</form>
 								</div>
 							</td>

@@ -26,7 +26,7 @@
 	const links = $derived(
 		([
 			['Website', project.links.website_url],
-			['Source code', project.links.github_url],
+			['GitHub repo', project.links.github_url],
 			['Documentation', project.links.docs_url],
 			['Download', project.links.download_url],
 			['More', project.links.other_url]
